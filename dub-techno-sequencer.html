@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer</title>
+  <title>Dub Techno Sequencer · v5.3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #0b0e12;
@@ -35,13 +38,13 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Space Grotesk', 'Bahnschrift', 'DIN Alternate', 'Avenir Next', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
       font-size: 13px;
     }
 
     .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: 'JetBrains Mono', 'Cascadia Mono', 'SF Mono', 'Consolas', monospace;
       font-variant-numeric: tabular-nums;
     }
 
@@ -69,10 +72,10 @@
 
     .transport-top {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .brand {
@@ -103,6 +106,31 @@
       white-space: nowrap;
     }
 
+    .brand-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .brand-ver {
+      font-size: 0.64rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 4px;
+      padding: 1px 5px;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .scope-cluster {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
     .scope-box {
       width: 150px;
       height: 36px;
@@ -111,12 +139,50 @@
       border-radius: 6px;
       overflow: hidden;
       flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .scope-box:hover {
+      border-color: var(--border-strong);
     }
 
     .scope-box canvas {
       width: 100%;
       height: 100%;
       display: block;
+    }
+
+    .scope-modes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px;
+    }
+
+    .scope-mode-btn {
+      padding: 1px 5px;
+      font-size: 0.58rem;
+      line-height: 1.25;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .scope-mode-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .scope-mode-btn.active {
+      background: rgba(224, 159, 62, 0.16);
+      color: var(--accent);
+      border-color: rgba(224, 159, 62, 0.5);
     }
 
     .transport-controls {
@@ -1148,15 +1214,26 @@
         <div class="brand">
           <span class="brand-dot"></span>
           <div>
-            <h1>Dub Techno Sequencer</h1>
+            <div class="brand-title-row">
+              <h1>Dub Techno Sequencer</h1>
+              <span class="brand-ver mono" title="Build version">v5.3</span>
+            </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
-          <div class="scope-box" title="Live oscilloscope">
-            <canvas id="scopeCanvas"></canvas>
+          <div class="scope-cluster" title="Live oscilloscope (click canvas to cycle mode)">
+            <div class="scope-box">
+              <canvas id="scopeCanvas"></canvas>
+            </div>
+            <div class="scope-modes mono" role="group" aria-label="Oscilloscope mode">
+              <button type="button" class="scope-mode-btn active" data-scope="wav" title="Waveform">WAV</button>
+              <button type="button" class="scope-mode-btn" data-scope="bar" title="Level Bars">BAR</button>
+              <button type="button" class="scope-mode-btn" data-scope="spc" title="FFT Spectrum">SPC</button>
+              <button type="button" class="scope-mode-btn" data-scope="glw" title="Phosphor Glow">GLW</button>
+            </div>
           </div>
         </div>
 
-        <div class="transport-controls">
+        <div class="transport-controls" style="flex-wrap:nowrap;">
           <select id="presetSelect" title="Select preset">
             <option value="Kit_01_Chord_Dub">Kit 01 · Chord Dub</option>
             <option value="Kit_02_Tape_Pulse">Kit 02 · Tape Pulse</option>
@@ -1164,29 +1241,7 @@
             <option value="Kit_04_Deep_Echo">Kit 04 · Deep Echo</option>
           </select>
 
-          <div class="ctrl-pill">
-            <label for="bpm">BPM</label>
-            <input type="range" id="bpm" min="90" max="145" step="1" value="122" />
-            <span id="v_bpm" class="val mono">122</span>
-          </div>
-
-          <div class="ctrl-pill">
-            <label for="swing">Swing</label>
-            <input type="range" id="swing" min="0" max="65" step="1" value="14" />
-            <span id="v_swing" class="val mono">14%</span>
-          </div>
-
-          <div class="ctrl-pill">
-            <label for="rootMidi">Root</label>
-            <select id="rootMidi" style="padding:2px 4px;border:0;background:transparent;" class="mono"></select>
-            <select id="scale" style="padding:2px 4px;border:0;background:transparent;">
-              <option value="dorian">Dorian</option>
-              <option value="minor">Minor</option>
-              <option value="phrygian">Phrygian</option>
-            </select>
-          </div>
-		  
-		  <div class="ctrl-pill" title="Master output gain">
+          <div class="ctrl-pill" title="Master output gain">
             <label for="masterVolTop">Master</label>
             <input type="range" id="masterVolTop" min="0" max="1.5" step="0.01" value="0.78" />
             <span id="v_masterVolTop" class="val mono" style="min-width:32px;">0.78</span>
@@ -1220,6 +1275,30 @@
         </div>
 
         <div class="bank-group">
+          <div class="ctrl-pill">
+            <label for="bpm">BPM</label>
+            <input type="range" id="bpm" min="90" max="145" step="1" value="122" />
+            <span id="v_bpm" class="val mono">122</span>
+          </div>
+
+          <div class="ctrl-pill">
+            <label for="swing">Swing</label>
+            <input type="range" id="swing" min="0" max="65" step="1" value="14" />
+            <span id="v_swing" class="val mono">14%</span>
+          </div>
+
+          <div class="ctrl-pill">
+            <label for="rootMidi">Root</label>
+            <select id="rootMidi" style="padding:2px 4px;border:0;background:transparent;" class="mono"></select>
+            <select id="scale" style="padding:2px 4px;border:0;background:transparent;">
+              <option value="dorian">Dorian</option>
+              <option value="minor">Minor</option>
+              <option value="phrygian">Phrygian</option>
+            </select>
+          </div>
+
+          <span class="sep" aria-hidden="true"></span>
+
           <span id="barStepReadout" class="mono" style="font-size:0.78rem;color:var(--muted);">Bar: <strong style="color:var(--text);">1</strong> · Step: <strong style="color:var(--accent);">01/16</strong></span>
         </div>
       </div>
@@ -3380,10 +3459,31 @@
         }
       }
 
+      const SCOPE_MODES = ['wav', 'bar', 'spc', 'glw'];
+      let scopeMode = 'wav';
+
+      function setScopeMode(mode) {
+        if (!SCOPE_MODES.includes(mode)) return;
+        scopeMode = mode;
+        document.querySelectorAll('.scope-mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.scope === mode);
+        });
+      }
+
+      document.querySelectorAll('.scope-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setScopeMode(btn.dataset.scope));
+      });
+
+      document.getElementById('scopeCanvas').addEventListener('click', () => {
+        const nextIdx = (SCOPE_MODES.indexOf(scopeMode) + 1) % SCOPE_MODES.length;
+        setScopeMode(SCOPE_MODES[nextIdx]);
+      });
+
       function startScopeLoop() {
         const canvas = document.getElementById('scopeCanvas');
         const ctx2d = canvas.getContext('2d');
-        const data = new Uint8Array(analyserNode.frequencyBinCount);
+        const timeData = new Uint8Array(analyserNode.frequencyBinCount);
+        const freqData = new Uint8Array(analyserNode.frequencyBinCount);
 
         function draw() {
           const rect = canvas.getBoundingClientRect();
@@ -3396,31 +3496,71 @@
           }
           const cs = getComputedStyle(document.documentElement);
           const bg = cs.getPropertyValue('--scope-bg').trim() || '#090c10';
-          const wave = cs.getPropertyValue('--scope-wave').trim() || '#38bdf8';
-          const grid = cs.getPropertyValue('--scope-grid').trim() || '#1e2631';
+          const wave = cs.getPropertyValue('--scope-wave').trim() || '#e09f3e';
+          const grid = cs.getPropertyValue('--scope-grid').trim() || '#1b1f26';
 
           ctx2d.fillStyle = bg;
           ctx2d.fillRect(0, 0, w, h);
 
-          ctx2d.strokeStyle = grid;
-          ctx2d.lineWidth = 1;
-          ctx2d.beginPath();
-          ctx2d.moveTo(0, h / 2);
-          ctx2d.lineTo(w, h / 2);
-          ctx2d.stroke();
+          ctx2d.save();
+          if (scopeMode === 'bar') {
+            analyserNode.getByteTimeDomainData(timeData);
+            const bars = 24;
+            const bin = Math.floor(timeData.length / bars);
+            const gap = 2 * dpr;
+            const bw = Math.max(1, (w - gap * (bars + 1)) / bars);
+            ctx2d.fillStyle = wave;
+            for (let b = 0; b < bars; b++) {
+              let peak = 0;
+              for (let j = 0; j < bin; j++) {
+                const v = Math.abs(timeData[b * bin + j] - 128) / 128;
+                if (v > peak) peak = v;
+              }
+              const bh = Math.max(2 * dpr, peak * (h - 4 * dpr));
+              ctx2d.fillRect(gap + b * (bw + gap), h - bh - 2 * dpr, bw, bh);
+            }
+          } else if (scopeMode === 'spc') {
+            analyserNode.getByteFrequencyData(freqData);
+            const bars = 32;
+            const gap = 1.5 * dpr;
+            const bw = Math.max(1, (w - gap * (bars + 1)) / bars);
+            ctx2d.fillStyle = wave;
+            for (let b = 0; b < bars; b++) {
+              const idx = Math.floor(Math.pow(b / bars, 1.5) * (freqData.length * 0.65));
+              const v = freqData[idx] / 255;
+              const bh = Math.max(1.5 * dpr, v * (h - 4 * dpr));
+              ctx2d.globalAlpha = 0.35 + v * 0.65;
+              ctx2d.fillRect(gap + b * (bw + gap), h - bh - 2 * dpr, bw, bh);
+            }
+          } else {
+            ctx2d.strokeStyle = grid;
+            ctx2d.lineWidth = 1;
+            ctx2d.beginPath();
+            ctx2d.moveTo(0, h / 2);
+            ctx2d.lineTo(w, h / 2);
+            ctx2d.stroke();
 
-          analyserNode.getByteTimeDomainData(data);
-          ctx2d.strokeStyle = wave;
-          ctx2d.lineWidth = 1.6 * dpr;
-          ctx2d.beginPath();
-          const slice = w / data.length;
-          for (let i = 0; i < data.length; i++) {
-            const v = data[i] / 128.0;
-            const y = (v * h) / 2;
-            if (i === 0) ctx2d.moveTo(0, y);
-            else ctx2d.lineTo(i * slice, y);
+            analyserNode.getByteTimeDomainData(timeData);
+            if (scopeMode === 'glw') {
+              ctx2d.shadowColor = wave;
+              ctx2d.shadowBlur = 7 * dpr;
+              ctx2d.lineWidth = 1.8 * dpr;
+            } else {
+              ctx2d.lineWidth = 1.6 * dpr;
+            }
+            ctx2d.strokeStyle = wave;
+            ctx2d.beginPath();
+            const slice = w / timeData.length;
+            for (let i = 0; i < timeData.length; i++) {
+              const v = timeData[i] / 128.0;
+              const y = (v * h) / 2;
+              if (i === 0) ctx2d.moveTo(0, y);
+              else ctx2d.lineTo(i * slice, y);
+            }
+            ctx2d.stroke();
           }
-          ctx2d.stroke();
+          ctx2d.restore();
+
           requestAnimationFrame(draw);
         }
         requestAnimationFrame(draw);
