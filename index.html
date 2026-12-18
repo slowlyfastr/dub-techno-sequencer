@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.3</title>
+  <title>Dub Techno Sequencer · v5.4</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -849,11 +849,17 @@
 
     textarea.json-box {
       width: 100%;
-      min-height: 310px;
+      height: calc(100vh - 300px);
+      min-height: 420px;
       padding: 12px;
-      font-size: 0.78rem;
-      line-height: 1.45;
+      font-size: 0.74rem;
+      line-height: 1.32;
       resize: vertical;
+    }
+
+    textarea.json-box.expanded {
+      height: 82vh;
+      min-height: 540px;
     }
 
     .actions-row {
@@ -1216,7 +1222,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.3</span>
+              <span class="brand-ver mono" title="Build version">v5.4</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -1834,14 +1840,16 @@
               <span class="lbl" style="color:var(--muted);font-size:0.74rem;">Preset name:</span>
               <input type="text" id="presetNameInput" class="mono" style="padding:4px 8px;width:190px;" />
             </div>
+            <button type="button" id="toggleJsonExpandBtn" class="btn-sm" title="Toggle expanded editor height">Expand</button>
           </div>
         </div>
         <textarea id="jsonArea" class="json-box mono" spellcheck="false"></textarea>
         <div class="actions-row">
           <button id="copyJsonBtn">Copy JSON</button>
-          <button id="applyJsonBtn" class="btn-active">Apply JSON</button>
+          <button id="applyJsonBtn" class="btn-active" title="Apply JSON (Ctrl+Enter)">Apply JSON</button>
           <button id="downloadJsonBtn">Download .json</button>
           <button id="loadJsonBtn">Load .json</button>
+          <span class="hint" style="margin-left:auto;">Tip: <strong class="mono">Ctrl+Enter</strong> applies JSON immediately</span>
           <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
         </div>
       </div>
@@ -4650,6 +4658,22 @@
       document.getElementById('applyJsonBtn').addEventListener('click', () => {
         try { applyJsonText(document.getElementById('jsonArea').value); }
         catch (err) { showToast('JSON syntax error: ' + err.message, true); }
+      });
+
+      document.getElementById('toggleJsonExpandBtn').addEventListener('click', () => {
+        const ta = document.getElementById('jsonArea');
+        const btn = document.getElementById('toggleJsonExpandBtn');
+        const isExpanded = ta.classList.toggle('expanded');
+        btn.textContent = isExpanded ? 'Compact' : 'Expand';
+        btn.classList.toggle('btn-active', isExpanded);
+      });
+
+      document.getElementById('jsonArea').addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          try { applyJsonText(e.target.value); }
+          catch (err) { showToast('JSON syntax error: ' + err.message, true); }
+        }
       });
       document.getElementById('downloadJsonBtn').addEventListener('click', () => {
         const blob = new Blob([document.getElementById('jsonArea').value], { type: 'application/json' });
