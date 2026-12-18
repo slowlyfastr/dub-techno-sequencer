@@ -908,6 +908,236 @@
         width: 100%;
       }
     }
+	
+	/* === ETAP 3: DUB TECHNO RACK / MIXER SKIN === */
+    :root {
+      --bg: #08090b;
+      --panel: #111317;
+      --panel-2: #0b0d10;
+      --border: #20242b;
+      --border-strong: #323842;
+      --text: #dde2e8;
+      --muted: #767f8c;
+      --accent: #e09f3e;
+      --scope-bg: #07080a;
+      --scope-wave: #e09f3e;
+      --scope-grid: #1b1f26;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 0%, rgba(224, 159, 62, 0.05), transparent 42%),
+        var(--bg);
+      letter-spacing: 0.01em;
+    }
+
+    .transport-bar,
+    .tabs-nav,
+    .card,
+    .plock-bar {
+      border-radius: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .transport-bar {
+      border-top: 2px solid rgba(224, 159, 62, 0.55);
+    }
+
+    .brand h1 {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.98rem;
+    }
+
+    .brand-dot {
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(224, 159, 62, 0.45);
+    }
+
+    .card-title {
+      letter-spacing: 0.11em;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .ctrl-pill,
+    .track-meta,
+    .auto-row,
+    .stem-card,
+    .cheatsheet,
+    button,
+    select,
+    input[type="number"],
+    textarea {
+      border-radius: 4px;
+    }
+
+    .pad {
+      border-radius: 3px;
+      background: #0c0e12;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .pad.active {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .pad.playhead {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .cheatsheet {
+      color: var(--muted);
+      font-size: 0.73rem;
+    }
+
+    .cheatsheet strong {
+      font-weight: 600;
+    }
+	
+	/* === ETAP 3B: MIKRO-DIODY I SPRZĘTOWE DETALE === */
+    .tab-btn.active {
+      box-shadow: 0 0 12px rgba(224, 159, 62, 0.28);
+    }
+
+    .track-btn.mute-on {
+      box-shadow: 0 0 8px rgba(248, 113, 113, 0.45);
+    }
+
+    .track-btn.solo-on {
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
+    }
+
+    .pad.beat-start:not(.active) {
+      border-top: 2px solid rgba(224, 159, 62, 0.28);
+    }
+
+    .pad.active::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 1px;
+      background: var(--track-color, var(--accent));
+      box-shadow: 0 0 6px var(--track-color, var(--accent));
+      pointer-events: none;
+    }
+
+    .pad.active .chance-badge {
+      left: 12px;
+    }
+	
+	/* === ETAP 3C: DIODY TORÓW, STONOWANE SUWAKI I BLOKI === */
+    /* 1. Świecące kwadratowe diody przy nazwach torów (KICK, SUB, CHORD, SNARE, CH, OH) */
+    .track-name .dot,
+    .card-title .dot,
+    .noise-strip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .track-row[data-track="kick"] .track-name .dot { color: var(--kick); }
+    .track-row[data-track="sub"] .track-name .dot { color: var(--sub); }
+    .track-row[data-track="chord"] .track-name .dot { color: var(--chord); }
+    .track-row[data-track="snare"] .track-name .dot { color: var(--snare); }
+    .track-row[data-track="ch"] .track-name .dot { color: var(--ch); }
+    .track-row[data-track="oh"] .track-name .dot { color: var(--oh); }
+    .noise-strip .dot { color: var(--noise); }
+
+    /* 2. Stonowane suwaki Vol / Dly (bez krzykliwego bursztynu) */
+    .mini-slider-wrap input[type="range"] {
+      background: #1c2026;
+      accent-color: #5c6573;
+    }
+    .mini-slider-wrap input[type="range"]::-webkit-slider-thumb {
+      background: #8c96a4;
+      border: 2px solid #0b0d10;
+      width: 11px;
+      height: 11px;
+    }
+    .mini-slider-wrap input[type="range"]:hover::-webkit-slider-thumb {
+      background: var(--text);
+    }
+
+    /* 3. Przygaszone tło zaznaczonych bloków sekwencera (zostawiamy jasne mini-diody) */
+    .pad.active .vel-fill {
+      opacity: 0.24;
+    }
+    .pad.active {
+      border-color: var(--border-strong);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+	
+    /* === ETAP 3D: STONOWANE WSZYSTKIE SUWAKI I ICH OPISY === */
+    input[type="range"] {
+      background: #1a1e24;
+      accent-color: #7c7162;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      background: #9a8d7a;
+      border: 2px solid #0b0d10;
+      width: 12px;
+      height: 12px;
+      box-shadow: none;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      background: #9a8d7a;
+      border: 2px solid #0b0d10;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      box-shadow: none;
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb,
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      background: #c7b499;
+    }
+
+    input[type="range"]:hover::-moz-range-thumb,
+    input[type="range"]:focus-visible::-moz-range-thumb {
+      background: #c7b499;
+    }
+
+    /* Wyciszenie opisów, wartości i etykiet obok suwaków */
+    .ctrl-pill label,
+    .ctrl-row span.lbl,
+    .plock-item .top,
+    .mini-slider-wrap span {
+      color: var(--muted);
+    }
+
+    .ctrl-pill .val,
+    .ctrl-row span.val,
+    .plock-item .top strong {
+      color: #b7a892;
+      font-weight: 600;
+    }
+
+    /* Również na pasku NOISE w sekwencerze */
+    #v_noiseQuickLevel {
+      color: #8b9a9e !important;
+      font-weight: 600;
+    }
+
+    /* Zachowanie wyraźnego kontrastu dla mniejszych suwaków Vol / Dly */
+    .mini-slider-wrap input[type="range"]::-webkit-slider-thumb {
+      width: 10px;
+      height: 10px;
+      background: #7c8592;
+      border-color: #0b0d10;
+    }
+
+    .mini-slider-wrap input[type="range"]:hover::-webkit-slider-thumb {
+      background: var(--text);
+    }
   </style>
 </head>
 <body>
