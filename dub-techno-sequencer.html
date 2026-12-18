@@ -887,6 +887,12 @@
               <option value="phrygian">Phrygian</option>
             </select>
           </div>
+		  
+		  <div class="ctrl-pill" title="Głośność wyjścia Master (z bezpiecznym limiterem)">
+            <label for="masterVolTop">Master</label>
+            <input type="range" id="masterVolTop" min="0" max="1.5" step="0.01" value="0.78" />
+            <span id="v_masterVolTop" class="val mono" style="min-width:32px;">0.78</span>
+          </div>
 
           <button id="playBtn" class="primary" title="Spacja = Play/Stop">▶ PLAY</button>
         </div>
@@ -1312,10 +1318,10 @@
             </div>
             <div class="ctrl-block" style="margin:0;">
               <div class="ctrl-row"><span class="lbl">Master Volume</span><span class="val mono" id="v_masterVol">0.78</span></div>
-              <input type="range" id="masterVol" min="0.1" max="1" step="0.01" value="0.78" />
+              <input type="range" id="masterVol" min="0" max="1.5" step="0.01" value="0.78" />
             </div>
           </div>
-          <p class="hint">Pogłos stereo IR + Soft Saturation → Dynamics Compressor → Master Gain → Analyser.</p>
+          <p class="hint">Pogłos stereo IR + Soft Saturation → Bus Compressor → Master Gain (0–1.5) → Safety Limiter &amp; Soft-Clip → Analyser.</p>
         </div>
       </div>
 
@@ -1953,13 +1959,50 @@
         return x - Math.floor(x);
       }
 
+      const DELAY_RETURN_GAIN = 1.2;
+      const REVERB_RETURN_GAIN = 1.15;
+
       function makeDistortionCurve(amount) {
-        const k = Math.max(0, amount) * 55;
-        const n = 256;
+        const drive = Math.max(0, amount);
+        const n = 257;
+        const curve = new Float32Array(n);
+        if (drive <= 0.0001) {
+          for (let i = 0; i < n; i++) curve[i] = (i * 2) / (n - 1) - 1;
+          return curve;
+        }
+        const k = drive * 5.0;
+        const norm = Math.tanh(k);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / (n - 1) - 1;
+          curve[i] = Math.tanh(k * x) / norm;
+        }
+        return curve;
+      }
+
+      function makeTapeSatCurve(drive = 1.0) {
+        const n = 257;
         const curve = new Float32Array(n);
         for (let i = 0; i < n; i++) {
-          const x = (i * 2) / n - 1;
-          curve[i] = k === 0 ? x : ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+          const x = (i * 2) / (n - 1) - 1;
+          curve[i] = Math.tanh(x * drive);
+        }
+        return curve;
+      }
+
+      function makeSafetyClipCurve() {
+        const n = 257;
+        const knee = 0.80;
+        const head = 0.98 - knee;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / (n - 1) - 1;
+          const ax = Math.abs(x);
+          if (ax <= knee) {
+            curve[i] = x;
+          } else {
+            const s = x < 0 ? -1 : 1;
+            curve[i] = s * (knee + head * Math.tanh((ax - knee) / head));
+          }
         }
         return curve;
       }
@@ -2023,8 +2066,8 @@
             sumSq += sample * sample;
           }
 
-          const rms = Math.sqrt(sumSq / length) || 1;
-          const targetRms = type === 'vinyl' ? 0.16 : 0.24;
+		  const rms = Math.sqrt(sumSq / length) || 1;
+          const targetRms = type === 'vinyl' ? 0.14 : 0.20;
           const gainScale = targetRms / rms;
 
           for (let i = 0; i < length; i++) {
@@ -2034,11 +2077,11 @@
               const popProb = (0.00018 + cAmt * 0.0014);
               const thumpProb = (0.000015 + cAmt * 0.00006);
               if (rng() < popProb) {
-                popEnv = 0.32 + rng() * (0.45 + cAmt * 0.45);
+                popEnv = 0.16 + rng() * (0.22 + cAmt * 0.24);
                 popSign = rng() < 0.5 ? -1 : 1;
               }
               if (rng() < thumpProb) {
-                thumpEnv = 0.14 + rng() * 0.22;
+                thumpEnv = 0.07 + rng() * 0.11;
               }
               if (popEnv > 0.001) {
                 s += popSign * popEnv * (0.75 + 0.25 * (rng() * 2 - 1));
@@ -2095,7 +2138,7 @@
 
       function computeNoiseGain(snap, level) {
         if (snap.noiseMute) return 0;
-        return clamp(level, 0, 0.5) * 0.72;
+        return clamp(level, 0, 0.5) * 0.30;
       }
 
       function buildAudioGraph(ctx, snap, options = {}) {
@@ -2107,26 +2150,38 @@
         masterShaper.curve = makeDistortionCurve(snap.masterDrive || 0);
 
         const compressor = ctx.createDynamicsCompressor();
-        compressor.threshold.value = -10;
-        compressor.knee.value = 18;
-        compressor.ratio.value = 3.2;
-        compressor.attack.value = 0.012;
-        compressor.release.value = 0.16;
+        compressor.threshold.value = -8;
+        compressor.knee.value = 14;
+        compressor.ratio.value = 2.5;
+        compressor.attack.value = 0.015;
+        compressor.release.value = 0.18;
 
         const masterGain = ctx.createGain();
-        masterGain.gain.value = snap.masterVol ?? 0.78;
+        masterGain.gain.value = clamp(snap.masterVol ?? 0.78, 0, 1.5);
+
+        const masterLimiter = ctx.createDynamicsCompressor();
+        masterLimiter.threshold.value = -1.5;
+        masterLimiter.knee.value = 3;
+        masterLimiter.ratio.value = 20;
+        masterLimiter.attack.value = 0.002;
+        masterLimiter.release.value = 0.08;
+
+        const safetyClip = ctx.createWaveShaper();
+        safetyClip.curve = makeSafetyClipCurve();
 
         masterShaper.connect(compressor);
         compressor.connect(masterGain);
+        masterGain.connect(masterLimiter);
+        masterLimiter.connect(safetyClip);
 
         let analyser = null;
         if (!options.offline) {
           analyser = ctx.createAnalyser();
           analyser.fftSize = 1024;
-          masterGain.connect(analyser);
+          safetyClip.connect(analyser);
           analyser.connect(ctx.destination);
         } else {
-          masterGain.connect(ctx.destination);
+          safetyClip.connect(ctx.destination);
         }
 
         const kickBus = ctx.createGain();
@@ -2176,10 +2231,10 @@
         panR.pan.value = snap.delayMode === 'mono' ? 0 : 0.68;
 
         const delayWetGain = ctx.createGain();
-        delayWetGain.gain.value = snap.delayMix ?? 0.48;
+        delayWetGain.gain.value = (snap.delayMix ?? 0.48) * DELAY_RETURN_GAIN;
 
         const delaySat = ctx.createWaveShaper();
-        delaySat.curve = makeDistortionCurve(0.18);
+        delaySat.curve = makeTapeSatCurve(1.0);
 
         delaySend.connect(delayHP);
         delayHP.connect(delayLP);
@@ -2209,7 +2264,7 @@
         const convolver = ctx.createConvolver();
         convolver.buffer = createReverbIR(ctx, snap.reverbSize ?? 2.6, snap.reverbDamp ?? 3200);
         const reverbWetGain = ctx.createGain();
-        reverbWetGain.gain.value = snap.reverbMix ?? 0.30;
+        reverbWetGain.gain.value = (snap.reverbMix ?? 0.30) * REVERB_RETURN_GAIN;
         reverbSend.connect(convolver);
         convolver.connect(reverbWetGain);
         if (routeFx) reverbWetGain.connect(dryDest);
@@ -2224,6 +2279,17 @@
         noiseFilter.frequency.value = safeFreq(snap.noiseCutoff ?? 2400);
         noiseFilter.Q.value = clamp(snap.noiseRes ?? 0.8, 0.3, 12);
 
+        const noiseMidDip = ctx.createBiquadFilter();
+        noiseMidDip.type = 'peaking';
+        noiseMidDip.frequency.value = 2100;
+        noiseMidDip.Q.value = 0.75;
+        noiseMidDip.gain.value = -4.0;
+
+        const noiseHiCut = ctx.createBiquadFilter();
+        noiseHiCut.type = 'lowpass';
+        noiseHiCut.frequency.value = 5800;
+        noiseHiCut.Q.value = 0.65;
+
         const noiseGain = ctx.createGain();
         noiseGain.gain.value = options.offline
           ? ((routeNoiseDry || routeFx) ? computeNoiseGain(snap, snap.noiseLevel ?? 0.08) : 0)
@@ -2233,13 +2299,15 @@
         noiseDuck.gain.value = 1.0;
 
         const noiseDelaySendGain = ctx.createGain();
-        noiseDelaySendGain.gain.value = clamp(snap.noiseDelaySend ?? 0.18, 0, 1) * 0.85;
+        noiseDelaySendGain.gain.value = clamp(snap.noiseDelaySend ?? 0.18, 0, 1) * 0.35;
 
         const noiseReverbSendGain = ctx.createGain();
-        noiseReverbSendGain.gain.value = clamp(snap.noiseReverbSend ?? 0.28, 0, 1) * 0.85;
+        noiseReverbSendGain.gain.value = clamp(snap.noiseReverbSend ?? 0.28, 0, 1) * 0.35;
 
         noiseSrc.connect(noiseFilter);
-        noiseFilter.connect(noiseGain);
+        noiseFilter.connect(noiseMidDip);
+        noiseMidDip.connect(noiseHiCut);
+        noiseHiCut.connect(noiseGain);
         noiseGain.connect(noiseDuck);
 
         if (routeNoiseDry) noiseDuck.connect(dryDest);
@@ -2257,7 +2325,8 @@
           kickBus, subBus, subDuck, chordBus, chordDuck, snareBus, hatsBus,
           delaySend, delayL, delayR, fbL, fbR, panL, panR, delayLP, delayHP, delayWetGain,
           reverbSend, convolver, reverbWetGain,
-          noiseSrc, noiseFilter, noiseGain, noiseDuck, noiseDelaySendGain, noiseReverbSendGain
+          noiseSrc, noiseFilter, noiseGain, noiseDuck, noiseDelaySendGain, noiseReverbSendGain,
+		  masterLimiter, safetyClip, noiseMidDip, noiseHiCut
         };
       }
 
@@ -2381,7 +2450,7 @@
 
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.0001, when);
-        gain.gain.linearRampToValueAtTime(vol * 0.48, when + 0.018);
+        gain.gain.linearRampToValueAtTime(vol * 0.54, when + 0.018);
         gain.gain.exponentialRampToValueAtTime(0.0001, when + decay);
 
         filter.connect(shaper);
@@ -2488,7 +2557,7 @@
         shaper.curve = makeDistortionCurve(driveScale);
 
         const gain = ctx.createGain();
-        const peakGain = vol * (opts.quiet ? 0.11 : 0.19) * (engine === 'wavetable_shimmer' ? 0.85 : 1);
+        const peakGain = vol * (opts.quiet ? 0.20 : 0.34) * (engine === 'wavetable_shimmer' ? 0.85 : 1);
         gain.gain.setValueAtTime(0.0001, when);
         gain.gain.linearRampToValueAtTime(peakGain, when + atk);
         gain.gain.exponentialRampToValueAtTime(0.0001, when + atk + dur);
@@ -2633,7 +2702,7 @@
         const drive = clamp(snap.snareDrive ?? 0.2, 0, 1);
 
         const outGain = ctx.createGain();
-        outGain.gain.value = vol;
+        outGain.gain.value = vol * 1.20;
         const shaper = ctx.createWaveShaper();
         shaper.curve = makeDistortionCurve(drive * 0.6);
         shaper.connect(outGain);
@@ -2745,7 +2814,7 @@
         const hp = ctx.createBiquadFilter();
         hp.type = 'highpass'; hp.frequency.value = hpFreq;
         const g = ctx.createGain();
-        g.gain.setValueAtTime(vol * (isOpen ? 0.22 : 0.17), when);
+        g.gain.setValueAtTime(vol * (isOpen ? 0.28 : 0.22), when);
         g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
         ns.connect(hp); hp.connect(g); g.connect(nodes.hatsBus);
 
@@ -2916,27 +2985,27 @@
 
         liveNodes.delayLP.frequency.setTargetAtTime(safeFreq(state.delayLowpass ?? 1900), now, 0.04);
         liveNodes.delayHP.frequency.setTargetAtTime(safeFreq(state.delayHighpass ?? 160), now, 0.04);
-        liveNodes.delayWetGain.gain.setTargetAtTime(getEffectiveParam(state, 'delayMix', liveTotalSteps), now, 0.04);
+        liveNodes.delayWetGain.gain.setTargetAtTime(getEffectiveParam(state, 'delayMix', liveTotalSteps) * DELAY_RETURN_GAIN, now, 0.04);
 
         if (Math.abs(lastIrSize - state.reverbSize) > 0.15 || Math.abs(lastIrDamp - state.reverbDamp) > 250) {
           liveNodes.convolver.buffer = createReverbIR(audioCtx, state.reverbSize, state.reverbDamp);
           lastIrSize = state.reverbSize;
           lastIrDamp = state.reverbDamp;
         }
-        liveNodes.reverbWetGain.gain.setTargetAtTime(clamp(state.reverbMix ?? 0.3, 0, 1), now, 0.04);
+        liveNodes.reverbWetGain.gain.setTargetAtTime(clamp(state.reverbMix ?? 0.3, 0, 1) * REVERB_RETURN_GAIN, now, 0.04);
 
         rebuildLiveNoiseSource();
         liveNodes.noiseFilter.type = state.noiseFilterType || 'bandpass';
         liveNodes.noiseFilter.frequency.setTargetAtTime(safeFreq(getEffectiveParam(state, 'noiseCutoff', liveTotalSteps)), now, 0.04);
         liveNodes.noiseFilter.Q.setTargetAtTime(clamp(state.noiseRes ?? 0.8, 0.3, 12), now, 0.04);
-        liveNodes.noiseDelaySendGain.gain.setTargetAtTime(clamp(state.noiseDelaySend ?? 0.18, 0, 1) * 0.85, now, 0.04);
-        liveNodes.noiseReverbSendGain.gain.setTargetAtTime(clamp(state.noiseReverbSend ?? 0.28, 0, 1) * 0.85, now, 0.04);
+        liveNodes.noiseDelaySendGain.gain.setTargetAtTime(clamp(state.noiseDelaySend ?? 0.18, 0, 1) * 0.35, now, 0.04);
+        liveNodes.noiseReverbSendGain.gain.setTargetAtTime(clamp(state.noiseReverbSend ?? 0.28, 0, 1) * 0.35, now, 0.04);
         const effNoiseLvl = getEffectiveParam(state, 'noiseLevel', liveTotalSteps);
         const activeNoiseGain = (isPlaying || noisePreviewing) ? computeNoiseGain(state, effNoiseLvl) : 0;
         liveNodes.noiseGain.gain.setTargetAtTime(activeNoiseGain, now, 0.06);
 
         liveNodes.masterShaper.curve = makeDistortionCurve(state.masterDrive || 0);
-        liveNodes.masterGain.gain.setTargetAtTime(clamp(state.masterVol ?? 0.78, 0.05, 1), now, 0.04);
+        liveNodes.masterGain.gain.setTargetAtTime(clamp(state.masterVol ?? 0.78, 0, 1.5), now, 0.04);
       }
 
       const scheduleAheadTime = 0.12;
@@ -3495,7 +3564,7 @@
           const fb = getEffectiveParam(snap, 'delayFeedback', s);
           nodes.fbL.gain.setValueAtTime(clamp(fb, 0, 0.88), when);
           nodes.fbR.gain.setValueAtTime(clamp(snap.delayMode === 'mono' ? fb * 0.5 : fb, 0, 0.88), when);
-          nodes.delayWetGain.gain.setValueAtTime(getEffectiveParam(snap, 'delayMix', s), when);
+          nodes.delayWetGain.gain.setValueAtTime(getEffectiveParam(snap, 'delayMix', s) * DELAY_RETURN_GAIN, when);
 
           if (noiseActiveInStem) {
             nodes.noiseFilter.frequency.setValueAtTime(safeFreq(getEffectiveParam(snap, 'noiseCutoff', s)), when);
@@ -3627,6 +3696,8 @@
         document.getElementById('noiseMuteBtn').classList.toggle('mute-on', Boolean(state.noiseMute));
         document.getElementById('noiseMuteBtn').textContent = state.noiseMute ? 'Muted' : 'Mute';
         document.getElementById('noiseQuickMuteBtn').classList.toggle('mute-on', Boolean(state.noiseMute));
+		document.getElementById('masterVolTop').value = state.masterVol;
+        document.getElementById('v_masterVolTop').textContent = Number(state.masterVol).toFixed(2);
 
         ['chordFiltAttack', 'chordFiltDecay', 'chordAttack', 'chordDecay', 'chordReverbSend', 'chordDelaySend'].forEach(id => {
           const el = document.getElementById(id);
@@ -3711,6 +3782,13 @@
         updateLiveAudioParams();
         syncJsonBox();
       });
+	  
+	  document.getElementById('masterVolTop').addEventListener('input', e => {
+		  state.masterVol = parseFloat(e.target.value);
+		  syncSoundSliders();
+		  updateLiveAudioParams();
+		  syncJsonBox();
+		});
 
       function toggleNoiseMute() {
         state.noiseMute = !state.noiseMute;
