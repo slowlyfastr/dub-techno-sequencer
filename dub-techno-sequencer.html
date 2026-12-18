@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -890,7 +890,7 @@
     }
 
     #pageBtns::before {
-      content: "Strona";
+      content: "Page";
       color: var(--muted);
       font-size: 0.7rem;
       text-transform: uppercase;
@@ -1149,19 +1149,19 @@
           <span class="brand-dot"></span>
           <div>
             <h1>Dub Techno Sequencer</h1>
-            <div class="brand-sub">6 ścieżek · Nowe brzmienia · Generator szumu · Parameter Locks · Stereo Delay &amp; WAV Stems</div>
+            <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
-          <div class="scope-box" title="Oscyloskop na żywo">
+          <div class="scope-box" title="Live oscilloscope">
             <canvas id="scopeCanvas"></canvas>
           </div>
         </div>
 
         <div class="transport-controls">
-          <select id="presetSelect" title="Wybierz preset">
-            <option value="CYBER_METROPOLIS">CYBER_METROPOLIS</option>
-            <option value="EMERALD_MATRIX">EMERALD_MATRIX</option>
-            <option value="ASTRAL_VOID">ASTRAL_VOID</option>
-            <option value="DEEP_SUB">DEEP_SUB</option>
+          <select id="presetSelect" title="Select preset">
+            <option value="Kit_01_Chord_Dub">Kit 01 · Chord Dub</option>
+            <option value="Kit_02_Tape_Pulse">Kit 02 · Tape Pulse</option>
+            <option value="Kit_03_Sub_Drift">Kit 03 · Sub Drift</option>
+            <option value="Kit_04_Deep_Echo">Kit 04 · Deep Echo</option>
           </select>
 
           <div class="ctrl-pill">
@@ -1177,7 +1177,7 @@
           </div>
 
           <div class="ctrl-pill">
-            <label for="rootMidi">Tonacja</label>
+            <label for="rootMidi">Root</label>
             <select id="rootMidi" style="padding:2px 4px;border:0;background:transparent;" class="mono"></select>
             <select id="scale" style="padding:2px 4px;border:0;background:transparent;">
               <option value="dorian">Dorian</option>
@@ -1186,29 +1186,29 @@
             </select>
           </div>
 		  
-		  <div class="ctrl-pill" title="Głośność wyjścia Master (z bezpiecznym limiterem)">
+		  <div class="ctrl-pill" title="Master output gain">
             <label for="masterVolTop">Master</label>
             <input type="range" id="masterVolTop" min="0" max="1.5" step="0.01" value="0.78" />
             <span id="v_masterVolTop" class="val mono" style="min-width:32px;">0.78</span>
           </div>
 
-          <button id="playBtn" class="primary" title="Spacja = Play/Stop">▶ PLAY</button>
+          <button id="playBtn" class="primary" title="Space = Play/Stop">▶ PLAY</button>
         </div>
       </div>
 
       <div class="transport-bottom">
         <div class="bank-group">
-          <div class="seg-group seg-group--bank" role="group" aria-label="Wybór patternu">
-            <span class="group-label">Pattern / Bank</span>
+          <div class="seg-group seg-group--bank" role="group" aria-label="Pattern bank">
+            <span class="group-label">Pattern</span>
             <div id="bankBtns" style="display:flex;gap:4px;"></div>
-            <button id="copyPatBtn" class="btn-sm" title="Kopiuj aktualny pattern">Kopiuj</button>
-            <button id="pastePatBtn" class="btn-sm" title="Wklej do aktualnego patternu">Wklej</button>
+            <button id="copyPatBtn" class="btn-sm" title="Copy pattern">Copy</button>
+            <button id="pastePatBtn" class="btn-sm" title="Paste pattern">Paste</button>
           </div>
 
           <span class="sep" aria-hidden="true"></span>
 
-          <div class="seg-group seg-group--len" role="group" aria-label="Długość patternu">
-            <span class="group-label">Długość</span>
+          <div class="seg-group seg-group--len" role="group" aria-label="Pattern length">
+            <span class="group-label">Length</span>
             <button id="len16Btn" class="btn-sm">16</button>
             <button id="len32Btn" class="btn-sm">32</button>
           </div>
@@ -1220,18 +1220,18 @@
         </div>
 
         <div class="bank-group">
-          <span id="barStepReadout" class="mono" style="font-size:0.78rem;color:var(--muted);">Takt: <strong style="color:var(--text);">1</strong> · Krok: <strong style="color:var(--accent);">01/16</strong></span>
+          <span id="barStepReadout" class="mono" style="font-size:0.78rem;color:var(--muted);">Bar: <strong style="color:var(--text);">1</strong> · Step: <strong style="color:var(--accent);">01/16</strong></span>
         </div>
       </div>
     </header>
 
     <!-- TABS NAV -->
-    <nav class="tabs-nav" aria-label="Zakładki">
-      <button class="tab-btn active" data-tab="seq">Sekwencer</button>
-      <button class="tab-btn" data-tab="sounds">Brzmienia (Synth / Sub / Kick / Snare)</button>
-      <button class="tab-btn" data-tab="fx">Przestrzeń, Szum &amp; Automatyzacja</button>
-      <button class="tab-btn" data-tab="export">Eksport WAV (Stems)</button>
-      <button class="tab-btn" data-tab="json">Preset JSON</button>
+    <nav class="tabs-nav" aria-label="Tabs">
+      <button class="tab-btn active" data-tab="seq">Sequencer</button>
+      <button class="tab-btn" data-tab="sounds">Sounds</button>
+      <button class="tab-btn" data-tab="fx">FX, Noise &amp; LFO</button>
+      <button class="tab-btn" data-tab="export">WAV Export</button>
+      <button class="tab-btn" data-tab="json">JSON</button>
     </nav>
 
     <!-- TAB 1: SEKWENCER -->
@@ -1241,15 +1241,15 @@
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             <label class="check-inline" style="background:var(--panel-2);border:1px solid var(--border);padding:5px 10px;border-radius:7px;">
               <input type="checkbox" id="editModeToggle" />
-              <span>Tryb edycji kroku (P-Lock)</span>
+              <span>Step Edit (P-Lock)</span>
             </label>
-            <span class="hint">Lewy klik włącza/wyłącza krok · Prawy klik (lub Tryb edycji) otwiera Parameter Lock</span>
+            <span class="hint">LMB: toggle · RMB / Edit mode: P-Lock</span>
           </div>
 
-          <div class="noise-strip" title="Szybkie sterowanie głośnością i wyciszeniem szumu (pełne parametry w zakładce Przestrzeń, Szum &amp; Automatyzacja)">
+          <div class="noise-strip" title="Quick noise level &amp; mute">
             <span class="dot" style="background:var(--noise);"></span>
             <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.04em;">NOISE</span>
-            <button type="button" id="noiseQuickMuteBtn" class="track-btn" title="Wycisz / włącz szum">M</button>
+            <button type="button" id="noiseQuickMuteBtn" class="track-btn" title="Mute noise">M</button>
             <input type="range" id="noiseQuickLevel" min="0" max="0.5" step="0.005" value="0.08" style="width:82px;" />
             <span id="v_noiseQuickLevel" class="mono" style="font-size:0.72rem;color:var(--noise);min-width:34px;text-align:right;">0.08</span>
           </div>
@@ -1266,7 +1266,7 @@
           <div class="plock-strip-bar" id="pLockColorBar"></div>
           <div>
             <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">Parameter Lock</div>
-            <div id="pLockTitle" class="mono" style="font-weight:700;font-size:0.82rem;">Wybierz krok (PPM lub Tryb edycji)</div>
+            <div id="pLockTitle" class="mono" style="font-weight:700;font-size:0.82rem;">Select a step (RMB or Edit mode)</div>
           </div>
         </div>
 
@@ -1276,58 +1276,57 @@
             <input type="range" id="pl_vel" min="0.1" max="1" step="0.02" value="1" />
           </div>
           <div class="plock-item">
-            <div class="top"><span>Szansa</span><strong id="pl_chance_v" class="mono">100%</strong></div>
+            <div class="top"><span>Chance</span><strong id="pl_chance_v" class="mono">100%</strong></div>
             <input type="range" id="pl_chance" min="10" max="100" step="5" value="100" />
           </div>
           <div class="plock-item">
-            <div class="top"><span>Transpozycja</span><strong id="pl_trans_v" class="mono">0 st</strong></div>
+            <div class="top"><span>Transpose</span><strong id="pl_trans_v" class="mono">0 st</strong></div>
             <input type="range" id="pl_trans" min="-12" max="12" step="1" value="0" />
           </div>
           <div class="plock-item">
-            <div class="top"><span>Filtr (offset)</span><strong id="pl_filt_v" class="mono">0.00</strong></div>
+            <div class="top"><span>Filter Offset</span><strong id="pl_filt_v" class="mono">0.00</strong></div>
             <input type="range" id="pl_filt" min="-0.5" max="1" step="0.05" value="0" />
           </div>
           <div class="plock-item">
-            <div class="top"><span>Delay Send Lock</span><strong id="pl_dly_v" class="mono">auto</strong></div>
+            <div class="top"><span>Delay Send</span><strong id="pl_dly_v" class="mono">auto</strong></div>
             <div style="display:flex;gap:4px;align-items:center;">
-              <input type="checkbox" id="pl_dly_on" title="Włącz nadpisanie Delay Send dla kroku" />
+              <input type="checkbox" id="pl_dly_on" title="Override Delay Send for this step" />
               <input type="range" id="pl_dly" min="0" max="1" step="0.02" value="0.7" style="flex:1;" />
             </div>
           </div>
-          <button id="pl_reset" class="btn-sm">Resetuj lock kroku</button>
+          <button id="pl_reset" class="btn-sm">Reset lock</button>
         </div>
       </div>
 
       <!-- Compact Turnarounds Bar -->
       <div class="card">
         <div class="card-head" style="margin-bottom:8px;">
-          <h2 class="card-title">Wariacje końcówki pętli (Turnarounds)</h2>
-          <span class="hint">Przeniesione z oryginalnego Dub Techno Lab</span>
+          <h2 class="card-title">Turnarounds</h2>
         </div>
         <div class="turnaround-grid">
           <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Skok ostatniego SUBa</span><span class="val mono" id="v_subStepSemitone">+3</span></div>
+            <div class="ctrl-row"><span class="lbl">Last Sub Jump (st)</span><span class="val mono" id="v_subStepSemitone">+3</span></div>
             <input type="range" id="subStepSemitone" min="-12" max="12" step="1" value="3" />
           </div>
           <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Pomiń ostatni SUB co</span></div>
+            <div class="ctrl-row"><span class="lbl">Skip Last Sub</span></div>
             <select id="subLastSkipEvery">
-              <option value="0">Nigdy</option>
-              <option value="2">Co 2. pętlę</option>
-              <option value="4">Co 4. pętlę</option>
+              <option value="0">Never</option>
+              <option value="2">Every 2nd loop</option>
+              <option value="4">Every 4th loop</option>
             </select>
           </div>
           <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Transpozycja 2. CHORD</span><span class="val mono" id="v_chordAltSemitone">+3</span></div>
+            <div class="ctrl-row"><span class="lbl">Alt Chord (st)</span><span class="val mono" id="v_chordAltSemitone">+3</span></div>
             <input type="range" id="chordAltSemitone" min="-7" max="12" step="1" value="3" />
           </div>
           <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Transpozycja ost. CHORD</span><span class="val mono" id="v_chordLastSemitone">0</span></div>
+            <div class="ctrl-row"><span class="lbl">Last Chord (st)</span><span class="val mono" id="v_chordLastSemitone">0</span></div>
             <input type="range" id="chordLastSemitone" min="-12" max="12" step="1" value="0" />
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;">
-            <label class="check-inline"><input type="checkbox" id="chordAltQuiet" /><span>Cichszy „ghost” odzew</span></label>
-            <label class="check-inline"><input type="checkbox" id="chordAltDecay" /><span>Zmienna długość co 2. pętlę</span></label>
+            <label class="check-inline"><input type="checkbox" id="chordAltQuiet" /><span>Quiet ghost chord</span></label>
+            <label class="check-inline"><input type="checkbox" id="chordAltDecay" /><span>Alt decay (2nd loop)</span></label>
           </div>
         </div>
       </div>
@@ -1339,18 +1338,18 @@
         <!-- CHORD / SYNTH -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><span class="dot" style="background:var(--chord);"></span>CHORD / SYNTH (9 silników)</h2>
-            <button id="testChordBtn" class="btn-sm btn-active">▶ Testuj Chord</button>
+            <h2 class="card-title"><span class="dot" style="background:var(--chord);"></span>CHORD / SYNTH</h2>
+            <button id="testChordBtn" class="btn-sm btn-active">▶ Test Chord</button>
           </div>
           <div class="mini-grid">
             <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Silnik syntezatora</span></div>
+              <div class="ctrl-row"><span class="lbl">Engine</span></div>
               <select id="synthEngine">
-                <option value="dub_stab">Dub Chord Stab (piła + trójkąt)</option>
-                <option value="fm_rhodes">FM Electric Keys (dzwonkowate)</option>
-                <option value="warm_pad">Warm Analog Pad (rozmyty, miękki)</option>
-                <option value="acid_pluck">Resonant Pluck (ostry strzał)</option>
-                <option value="glass_organ">Glass Fifths / Organ (wysokie)</option>
+                <option value="dub_stab">Dub Chord Stab</option>
+                <option value="fm_rhodes">FM Electric Keys</option>
+                <option value="warm_pad">Warm Analog Pad</option>
+                <option value="acid_pluck">Resonant Pluck</option>
+                <option value="glass_organ">Glass Fifths / Organ</option>
                 <option value="basic_channel">Basic Channel Tape Chord</option>
                 <option value="sub_organ">Deep M1 / Sub Organ</option>
                 <option value="wavetable_shimmer">Detuned Shimmer Pad</option>
@@ -1358,18 +1357,18 @@
               </select>
             </div>
             <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Voicing / Układ akordu</span></div>
+              <div class="ctrl-row"><span class="lbl">Voicing</span></div>
               <select id="chordVoicing">
-                <option value="scale">Ze skali (Dorian/Minor/Phryg)</option>
+                <option value="scale">Scale</option>
                 <option value="minor7">Minor 7 [0, 3, 7, 10]</option>
                 <option value="minor9">Minor 9 [0, 3, 7, 10, 14]</option>
                 <option value="minor11">Minor 11 [0, 3, 7, 10, 14, 17]</option>
                 <option value="sus2">Sus2 [0, 2, 7, 12]</option>
-                <option value="fifth_stack">Kwinty [0, 7, 12, 19]</option>
+                <option value="fifth_stack">Fifths [0, 7, 12, 19]</option>
               </select>
             </div>
             <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Typ filtra</span></div>
+              <div class="ctrl-row"><span class="lbl">Filter Type</span></div>
               <select id="chordFilterType">
                 <option value="lowpass">Lowpass</option>
                 <option value="bandpass">Bandpass</option>
@@ -1385,7 +1384,7 @@
               <input type="range" id="chordRes" min="0.5" max="16" step="0.1" value="4.2" />
             </div>
             <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Barwa / Drive / FM</span><span class="val mono" id="v_timbreAmount">0.35</span></div>
+              <div class="ctrl-row"><span class="lbl">Timbre / Drive / FM</span><span class="val mono" id="v_timbreAmount">0.35</span></div>
               <input type="range" id="timbreAmount" min="0" max="1" step="0.01" value="0.35" />
             </div>
             <div class="ctrl-block">
@@ -1427,36 +1426,36 @@
         <!-- SUB-BASS -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><span class="dot" style="background:var(--sub);"></span>SUB-BASS (7 silników)</h2>
-            <button id="testSubBtn" class="btn-sm btn-active">▶ Testuj Sub</button>
+            <h2 class="card-title"><span class="dot" style="background:var(--sub);"></span>SUB-BASS</h2>
+            <button id="testSubBtn" class="btn-sm btn-active">▶ Test Sub</button>
           </div>
           <div class="mini-grid">
             <div class="ctrl-block" style="grid-column: 1 / -1;">
-              <div class="ctrl-row"><span class="lbl">Silnik Sub-Bassa</span></div>
+              <div class="ctrl-row"><span class="lbl">Engine</span></div>
               <select id="subEngine">
-                <option value="triangle">Warm Triangle (głęboki, klasyczny)</option>
-                <option value="sine">Pure Sub Sine (czysty, okrągły)</option>
-                <option value="sawtooth">Dub Saw Lowpass (charakterystyczny)</option>
-                <option value="fm_punch">FM Punch Sub (wyrazisty atak)</option>
-                <option value="reese_sub">Subtle Reese (ruchomy dół)</option>
-                <option value="square_dub">Hollow Square Sub (drewniany ton)</option>
-                <option value="analog_pluck">Analog Bass Pluck (filtr envelope)</option>
+                <option value="triangle">Warm Triangle</option>
+                <option value="sine">Pure Sub Sine</option>
+                <option value="sawtooth">Dub Saw Lowpass</option>
+                <option value="fm_punch">FM Punch Sub</option>
+                <option value="reese_sub">Subtle Reese</option>
+                <option value="square_dub">Hollow Square Sub</option>
+                <option value="analog_pluck">Analog Bass Pluck</option>
               </select>
             </div>
             <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Sub Cutoff (Hz)</span><span class="val mono" id="v_subCutoff">220 Hz</span></div>
+              <div class="ctrl-row"><span class="lbl">Cutoff (Hz)</span><span class="val mono" id="v_subCutoff">220 Hz</span></div>
               <input type="range" id="subCutoff" min="80" max="950" step="5" value="220" />
             </div>
             <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Sub Resonance (Q)</span><span class="val mono" id="v_subRes">1.5</span></div>
+              <div class="ctrl-row"><span class="lbl">Resonance (Q)</span><span class="val mono" id="v_subRes">1.5</span></div>
               <input type="range" id="subRes" min="0.5" max="10" step="0.1" value="1.5" />
             </div>
             <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Sub Decay (s)</span><span class="val mono" id="v_subDecay">0.48 s</span></div>
+              <div class="ctrl-row"><span class="lbl">Decay (s)</span><span class="val mono" id="v_subDecay">0.48 s</span></div>
               <input type="range" id="subDecay" min="0.12" max="1.2" step="0.02" value="0.48" />
             </div>
             <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Sub Drive (Saturacja)</span><span class="val mono" id="v_subDrive">0.20</span></div>
+              <div class="ctrl-row"><span class="lbl">Drive</span><span class="val mono" id="v_subDrive">0.20</span></div>
               <input type="range" id="subDrive" min="0" max="1" step="0.01" value="0.2" />
             </div>
             <div class="ctrl-block">
@@ -1473,23 +1472,23 @@
         <!-- KICK -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><span class="dot" style="background:var(--kick);"></span>KICK (3 silniki)</h2>
+            <h2 class="card-title"><span class="dot" style="background:var(--kick);"></span>KICK</h2>
             <div style="display:flex;gap:6px;">
-              <button id="tuneKickBtn" class="btn-sm" title="Dostrój stopę do aktualnej tonacji">Dopasuj do tonacji</button>
-              <button id="testKickBtn" class="btn-sm btn-active">▶ Testuj Kick</button>
+              <button id="tuneKickBtn" class="btn-sm" title="Tune kick to root note">Tune to Root</button>
+              <button id="testKickBtn" class="btn-sm btn-active">▶ Test Kick</button>
             </div>
           </div>
           <div class="mini-grid">
             <div class="ctrl-block" style="grid-column: 1 / -1;">
-              <div class="ctrl-row"><span class="lbl">Silnik stopy</span></div>
+              <div class="ctrl-row"><span class="lbl">Engine</span></div>
               <select id="kickEngine">
-                <option value="deep_sine">Deep Sine (miękki klasyczny dub kick)</option>
-                <option value="punch_909">Punch 909 (wyraźny klik + uderzenie)</option>
-                <option value="sub_boom">Sub Boom (długi, ciemny sub kick)</option>
+                <option value="deep_sine">Deep Sine</option>
+                <option value="punch_909">Punch 909</option>
+                <option value="sub_boom">Sub Boom</option>
               </select>
             </div>
             <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Strojenie (Hz)</span><span class="val mono" id="v_kickPitch">45 Hz</span></div>
+              <div class="ctrl-row"><span class="lbl">Pitch (Hz)</span><span class="val mono" id="v_kickPitch">45 Hz</span></div>
               <input type="range" id="kickPitch" min="35" max="65" step="0.5" value="45" />
             </div>
             <div class="ctrl-block">
@@ -1497,7 +1496,7 @@
               <input type="range" id="kickDecay" min="0.18" max="0.85" step="0.01" value="0.38" />
             </div>
             <div class="ctrl-block" style="grid-column: 1 / -1;">
-              <div class="ctrl-row"><span class="lbl">Drive / Ciepłe nasycenie</span><span class="val mono" id="v_kickDrive">0.15</span></div>
+              <div class="ctrl-row"><span class="lbl">Drive</span><span class="val mono" id="v_kickDrive">0.15</span></div>
               <input type="range" id="kickDrive" min="0" max="1" step="0.01" value="0.15" />
             </div>
           </div>
@@ -1506,17 +1505,17 @@
         <!-- SNARE / RIMSHOT -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><span class="dot" style="background:var(--snare);"></span>SNARE / RIMSHOT („Śladowy Werbel”)</h2>
-            <button id="testSnareBtn" class="btn-sm btn-active">▶ Testuj Werbel</button>
+            <h2 class="card-title"><span class="dot" style="background:var(--snare);"></span>SNARE / RIMSHOT</h2>
+            <button id="testSnareBtn" class="btn-sm btn-active">▶ Test Snare</button>
           </div>
           <div class="mini-grid">
             <div class="ctrl-block" style="grid-column: 1 / -1;">
-              <div class="ctrl-row"><span class="lbl">Silnik werbla</span></div>
+              <div class="ctrl-row"><span class="lbl">Engine</span></div>
               <select id="snareEngine">
-                <option value="dub_rim">Dub Rim (suchy, drewniano-metaliczny rimshot)</option>
-                <option value="ghost_snare">Ghost Snare (miękki, ciemny śladowy werbel)</option>
-                <option value="tape_clap">Tape Clap (rozproszony potrójny strzał)</option>
-                <option value="metal_hit">Metal Hit (krótki dubowy akcent FM)</option>
+                <option value="dub_rim">Dub Rim</option>
+                <option value="ghost_snare">Ghost Snare</option>
+                <option value="tape_clap">Tape Clap</option>
+                <option value="metal_hit">Metal Hit</option>
               </select>
             </div>
             <div class="ctrl-block">
@@ -1540,7 +1539,7 @@
               <input type="range" id="snareReverbSend" min="0" max="1" step="0.01" value="0.42" />
             </div>
             <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Delay Send (synchr. z mikserem)</span><span class="val mono" id="v_snareDelaySend">0.78</span></div>
+              <div class="ctrl-row"><span class="lbl">Delay Send</span><span class="val mono" id="v_snareDelaySend">0.78</span></div>
               <input type="range" id="snareDelaySend" min="0" max="1" step="0.01" value="0.78" />
             </div>
           </div>
@@ -1567,7 +1566,7 @@
             </select>
           </div>
           <div class="ctrl-block">
-            <div class="ctrl-row"><span class="lbl">Czas (beats)</span><span class="val mono" id="v_delayTimeBeats">0.75</span></div>
+            <div class="ctrl-row"><span class="lbl">Time (beats)</span><span class="val mono" id="v_delayTimeBeats">0.75</span></div>
             <input type="range" id="delayTimeBeats" min="0.25" max="1.5" step="0.125" value="0.75" />
             <div style="display:flex;gap:4px;margin-top:4px;">
               <button type="button" class="btn-sm dly-quick" data-beats="0.5">1/8</button>
@@ -1623,40 +1622,40 @@
               <input type="range" id="masterVol" min="0" max="1.5" step="0.01" value="0.78" />
             </div>
           </div>
-          <p class="hint">Pogłos stereo IR + Soft Saturation → Bus Compressor → Master Gain (0–1.5) → Safety Limiter &amp; Soft-Clip → Analyser.</p>
+          <p class="hint">IR Reverb + Soft Sat → Bus Comp → Master → Limiter &amp; Soft-Clip.</p>
         </div>
       </div>
 
       <!-- DEDICATED NOISE / TAPE HISS CARD -->
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title"><span class="dot" style="background:var(--noise);"></span>NOISE / TAPE HISS (Generator szumu · osobny stem noise_hiss.wav)</h2>
+          <h2 class="card-title"><span class="dot" style="background:var(--noise);"></span>NOISE / TAPE HISS</h2>
           <div style="display:flex;gap:6px;align-items:center;">
             <button type="button" id="noiseMuteBtn" class="btn-sm">Mute</button>
-            <button type="button" id="testNoiseBtn" class="btn-sm btn-active">▶ Podsłuchaj Szum</button>
+            <button type="button" id="testNoiseBtn" class="btn-sm btn-active">▶ Preview</button>
           </div>
         </div>
         <div class="grid-3">
           <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Głośność szumu (Level)</span><span class="val mono" id="v_noiseLevel" style="color:var(--noise);">0.08</span></div>
+            <div class="ctrl-row"><span class="lbl">Level</span><span class="val mono" id="v_noiseLevel" style="color:var(--noise);">0.08</span></div>
             <input type="range" id="noiseLevel" min="0" max="0.5" step="0.005" value="0.08" />
-            <div class="ctrl-row" style="margin-top:8px;"><span class="lbl">Typ / Barwa</span></div>
+            <div class="ctrl-row" style="margin-top:8px;"><span class="lbl">Type</span></div>
             <select id="noiseType">
-              <option value="pink">Pink / Warm Tape (ciepła taśma)</option>
-              <option value="white">White / Crisp (jasne powietrze)</option>
-              <option value="brown">Brown / Deep Rumble (głęboki pomruk)</option>
-              <option value="vinyl">Vinyl Crackle (szum + trzaski winylu)</option>
+              <option value="pink">Pink / Warm Tape</option>
+              <option value="white">White / Crisp</option>
+              <option value="brown">Brown / Deep Rumble</option>
+              <option value="vinyl">Vinyl Crackle</option>
             </select>
-            <div class="ctrl-row" style="margin-top:8px;"><span class="lbl">Gęstość trzasków (Vinyl)</span><span class="val mono" id="v_noiseCrackle">0.35</span></div>
+            <div class="ctrl-row" style="margin-top:8px;"><span class="lbl">Crackle (Vinyl)</span><span class="val mono" id="v_noiseCrackle">0.35</span></div>
             <input type="range" id="noiseCrackle" min="0" max="1" step="0.02" value="0.35" />
           </div>
 
           <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Tryb filtra</span></div>
+            <div class="ctrl-row"><span class="lbl">Filter Type</span></div>
             <select id="noiseFilterType">
-              <option value="bandpass">Bandpass (środek pasma)</option>
-              <option value="lowpass">Lowpass (ciemny / przytłumiony)</option>
-              <option value="highpass">Highpass (jasna mgiełka)</option>
+              <option value="bandpass">Bandpass</option>
+              <option value="lowpass">Lowpass</option>
+              <option value="highpass">Highpass</option>
             </select>
             <div class="ctrl-row" style="margin-top:8px;"><span class="lbl">Cutoff (Hz)</span><span class="val mono" id="v_noiseCutoff">2400 Hz</span></div>
             <input type="range" id="noiseCutoff" min="120" max="9500" step="20" value="2400" />
@@ -1665,22 +1664,21 @@
           </div>
 
           <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Delay Send (szum → echo)</span><span class="val mono" id="v_noiseDelaySend">0.18</span></div>
+            <div class="ctrl-row"><span class="lbl">Delay Send</span><span class="val mono" id="v_noiseDelaySend">0.18</span></div>
             <input type="range" id="noiseDelaySend" min="0" max="1" step="0.01" value="0.18" />
-            <div class="ctrl-row" style="margin-top:8px;"><span class="lbl">Reverb Send (szum → pogłos)</span><span class="val mono" id="v_noiseReverbSend">0.28</span></div>
+            <div class="ctrl-row" style="margin-top:8px;"><span class="lbl">Reverb Send</span><span class="val mono" id="v_noiseReverbSend">0.28</span></div>
             <input type="range" id="noiseReverbSend" min="0" max="1" step="0.01" value="0.28" />
-            <div class="ctrl-row" style="margin-top:8px;"><span class="lbl">Sidechain pod stopą</span><span class="val mono" id="v_noiseSidechain">0.35</span></div>
+            <div class="ctrl-row" style="margin-top:8px;"><span class="lbl">Sidechain</span><span class="val mono" id="v_noiseSidechain">0.35</span></div>
             <input type="range" id="noiseSidechain" min="0" max="1" step="0.01" value="0.35" />
           </div>
         </div>
-        <p class="hint" style="margin-top:10px;">Generator szumu działa stereo i trafia do dedykowanego pliku <strong>noise_hiss.wav</strong> (z filtrem, wybraną barwą, trzaskami oraz sidechainem). Wysyłki Delay/Reverb szumu lądują w <strong>06_fx_delay_reverb.wav</strong>, dzięki czemu suma wszystkich stemów daje dokładny Master Mix.</p>
+        <p class="hint" style="margin-top:10px;">Dry noise → <strong>noise_hiss.wav</strong>. Sends → <strong>06_fx_delay_reverb.wav</strong>.</p>
       </div>
 
       <!-- LFO AUTOMATION MATRIX -->
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Automatyzacja LFO (podgląd na żywo)</h2>
-          <span class="hint">Działa identycznie podczas gry na żywo i w renderze OfflineAudioContext</span>
+          <h2 class="card-title">LFO Automation</h2>
         </div>
         <div id="autoList" class="auto-list"></div>
       </div>
@@ -1690,44 +1688,46 @@
     <section id="tab-export" class="tab-panel">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Eksport WAV (OfflineAudioContext · Stereo 16-bit PCM)</h2>
-          <span id="wavStatus" class="mono" style="font-size:0.76rem;color:var(--ok);">Gotowy do renderu</span>
+          <h2 class="card-title">WAV Export · Stereo 16-bit PCM</h2>
+          <span id="wavStatus" class="mono" style="font-size:0.76rem;color:var(--ok);">Ready</span>
         </div>
 
         <div class="grid-3" style="margin-bottom:12px;">
           <div class="ctrl-block" style="margin:0;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px;">
-            <span class="group-label">Długość pętli</span>
+            <span class="group-label">Bars</span>
             <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
-              <button type="button" class="btn-sm wav-bars-btn" data-bars="4" style="flex:1;">4 takty</button>
-              <button type="button" class="btn-sm wav-bars-btn btn-active" data-bars="8" style="flex:1;">8 taktów</button>
-              <button type="button" class="btn-sm wav-bars-btn" data-bars="16" style="flex:1;">16 taktów</button>
-              <button type="button" class="btn-sm wav-bars-btn" data-bars="32" style="flex:1;">32 takty</button>
-              <button type="button" class="btn-sm wav-bars-btn" data-bars="64" style="flex:1;">64 takty</button>
+              <button type="button" class="btn-sm wav-bars-btn" data-bars="4" style="flex:1;">4</button>
+              <button type="button" class="btn-sm wav-bars-btn btn-active" data-bars="8" style="flex:1;">8</button>
+              <button type="button" class="btn-sm wav-bars-btn" data-bars="16" style="flex:1;">16</button>
+              <button type="button" class="btn-sm wav-bars-btn" data-bars="32" style="flex:1;">32</button>
+              <button type="button" class="btn-sm wav-bars-btn" data-bars="64" style="flex:1;">64</button>
             </div>
             <span id="wavSummary" class="hint mono" style="margin-top:6px;"></span>
           </div>
 
           <div class="ctrl-block" style="margin:0;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px;">
-            <span class="group-label">Ogon echa / Pętla</span>
+            <span class="group-label">Tail</span>
             <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
               <label class="check-inline">
                 <input type="radio" name="tailMode" value="tail" checked />
-                <span>Dołącz ogon echa (Tail)</span>
+                <span>Include FX tail</span>
               </label>
               <label class="check-inline">
                 <input type="radio" name="tailMode" value="seamless" />
-                <span>Seamless loop (dokładna długość)</span>
+                <span>Seamless loop</span>
               </label>
             </div>
           </div>
 
           <div class="ctrl-block" style="margin:0;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px;">
-            <span class="group-label">Częstotliwość próbkowania</span>
+            <span class="group-label">Sample Rate</span>
             <select id="wavSampleRate" class="mono" style="margin-top:6px;">
-              <option value="44100">44100 Hz / 16-bit PCM</option>
-              <option value="48000" selected>48000 Hz / 16-bit PCM</option>
+              <option value="44100">44.1 kHz / 16-bit</option>
+              <option value="48000" selected>48 kHz / 16-bit</option>
             </select>
-            <button id="exportAllBtn" class="ok-btn" style="margin-top:8px;">⬇ Pobierz wszystkie Stems</button>
+            <div class="ctrl-row" style="margin-top:8px;"><span class="lbl">File Name Prefix</span></div>
+            <input type="text" id="exportFileName" class="mono" style="margin-top:4px;padding:5px 8px;width:100%;" placeholder="kit_01_chord_dub" />
+            <button id="exportAllBtn" class="ok-btn" style="margin-top:8px;">⬇ Download All Stems</button>
           </div>
         </div>
 
@@ -1745,15 +1745,24 @@
     <section id="tab-json" class="tab-panel">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Preset JSON (eksport / import)</h2>
-          <span class="hint">W pełni kompatybilny wstecznie ze starymi presetami z dub-techno-lab.html (pola perc są bezpiecznie pomijane)</span>
+          <h2 class="card-title">JSON Preset</h2>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <label class="check-inline" title="When unchecked, shows only grouped sound & FX parameters (keeps current sequencer pattern on Apply)">
+              <input type="checkbox" id="includeSeqInJson" />
+              <span>Include sequencer (banks)</span>
+            </label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="lbl" style="color:var(--muted);font-size:0.74rem;">Preset name:</span>
+              <input type="text" id="presetNameInput" class="mono" style="padding:4px 8px;width:190px;" />
+            </div>
+          </div>
         </div>
         <textarea id="jsonArea" class="json-box mono" spellcheck="false"></textarea>
         <div class="actions-row">
-          <button id="copyJsonBtn">Kopiuj JSON</button>
-          <button id="applyJsonBtn" class="btn-active">Zastosuj JSON</button>
-          <button id="downloadJsonBtn">Pobierz .json</button>
-          <button id="loadJsonBtn">Wczytaj .json</button>
+          <button id="copyJsonBtn">Copy JSON</button>
+          <button id="applyJsonBtn" class="btn-active">Apply JSON</button>
+          <button id="downloadJsonBtn">Download .json</button>
+          <button id="loadJsonBtn">Load .json</button>
           <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
         </div>
       </div>
@@ -1794,23 +1803,23 @@
         { key: 'chordRes', label: 'Chord Res (Q)', min: 0.5, max: 16, step: 0.1, maxRange: 6, fmt: v => v.toFixed(1) },
         { key: 'delayMix', label: 'Delay Mix', min: 0, max: 1, step: 0.01, maxRange: 0.45, fmt: v => v.toFixed(2) },
         { key: 'delayFeedback', label: 'Delay Feedback', min: 0, max: 0.88, step: 0.01, maxRange: 0.35, fmt: v => v.toFixed(2) },
-        { key: 'timbreAmount', label: 'Barwa / Drive / FM', min: 0, max: 1, step: 0.01, maxRange: 0.5, fmt: v => v.toFixed(2) },
+        { key: 'timbreAmount', label: 'Timbre / Drive / FM', min: 0, max: 1, step: 0.01, maxRange: 0.5, fmt: v => v.toFixed(2) },
         { key: 'chordFiltEnvAmt', label: 'Chord Filt Env (Hz)', min: 0, max: 4500, step: 20, maxRange: 1800, fmt: v => `${Math.round(v)} Hz` },
-        { key: 'subCutoff', label: 'Sub Cutoff (Hz)', min: 80, max: 950, step: 5, maxRange: 360, fmt: v => `${Math.round(v)} Hz` },
+        { key: 'subCutoff', label: 'Cutoff (Hz)', min: 80, max: 950, step: 5, maxRange: 360, fmt: v => `${Math.round(v)} Hz` },
         { key: 'snareDelaySend', label: 'Snare Delay Send', min: 0, max: 1, step: 0.01, maxRange: 0.6, fmt: v => v.toFixed(2) },
         { key: 'noiseCutoff', label: 'Noise Cutoff (Hz)', min: 120, max: 9500, step: 20, maxRange: 3200, fmt: v => `${Math.round(v)} Hz` },
         { key: 'noiseLevel', label: 'Noise Level', min: 0, max: 0.5, step: 0.005, maxRange: 0.25, fmt: v => v.toFixed(3) }
       ];
 
       const STEMS = [
-        { id: 'master', file: 'master_mix.wav', title: 'Master Mix', desc: 'Pełny miks z FX, szumem i kompresorem' },
-        { id: 'kick', file: '01_kick.wav', title: 'Kick', desc: 'Czysta stopa' },
-        { id: 'sub', file: '02_sub.wav', title: 'Sub-Bass', desc: 'Bas z glide i sidechain' },
-        { id: 'chord_dry', file: '03_chords_dry.wav', title: 'Chords DRY', desc: 'Akordy bez echa i pogłosu' },
-        { id: 'snare_dry', file: '04_snare_rim_dry.wav', title: 'Snare / Rim DRY', desc: 'Śladowy werbel bez FX' },
-        { id: 'hats', file: '05_hats.wav', title: 'Hats DRY', desc: 'CH oraz OH' },
-        { id: 'fx_wet', file: '06_fx_delay_reverb.wav', title: 'FX Return', desc: 'Stereo Delay + Reverb (bez szumu)' },
-        { id: 'noise_hiss', file: 'noise_hiss.wav', title: 'Noise / Tape Hiss', desc: 'Osobny szum z filtrem i sidechain' }
+        { id: 'master', file: 'master_mix.wav', title: 'Master Mix', desc: 'Full mix + FX & noise' },
+        { id: 'kick', file: '01_kick.wav', title: 'Kick', desc: 'Dry kick' },
+        { id: 'sub', file: '02_sub.wav', title: 'Sub-Bass', desc: 'Glide + sidechain' },
+        { id: 'chord_dry', file: '03_chords_dry.wav', title: 'Chords DRY', desc: 'No FX' },
+        { id: 'snare_dry', file: '04_snare_rim_dry.wav', title: 'Snare / Rim DRY', desc: 'No FX' },
+        { id: 'hats', file: '05_hats.wav', title: 'Hats DRY', desc: 'CH + OH' },
+        { id: 'fx_wet', file: '06_fx_delay_reverb.wav', title: 'FX Return', desc: 'Delay + Reverb' },
+        { id: 'noise_hiss', file: 'noise_hiss.wav', title: 'Noise / Tape Hiss', desc: 'Filtered + sidechain' }
       ];
 
       function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -1879,7 +1888,7 @@
         const bankA = makeBank(cfg.patternA);
         const bankB = cfg.patternB ? makeBank(cfg.patternB) : cloneBank(bankA);
         return {
-          zone: cfg.zone,
+          presetName: cfg.presetName,
           bpm: cfg.bpm,
           swing: cfg.swing ?? 14,
           rootMidi: cfg.rootMidi,
@@ -1967,8 +1976,8 @@
       }
 
       const PRESETS = {
-        CYBER_METROPOLIS: makePresetData({
-          zone: 'CYBER_METROPOLIS',
+        Kit_01_Chord_Dub: makePresetData({
+          presetName: 'Kit_01_Chord_Dub',
           bpm: 122,
           swing: 14,
           rootMidi: 38,
@@ -2023,8 +2032,8 @@
             oh:    [0,0,0,0, 0,0,0,1, 0,0,0,0, 0,0,0,0]
           }
         }),
-        EMERALD_MATRIX: makePresetData({
-          zone: 'EMERALD_MATRIX',
+        Kit_02_Tape_Pulse: makePresetData({
+          presetName: 'Kit_02_Tape_Pulse',
           bpm: 126,
           swing: 18,
           rootMidi: 41,
@@ -2082,8 +2091,8 @@
             oh:    [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0]
           }
         }),
-        ASTRAL_VOID: makePresetData({
-          zone: 'ASTRAL_VOID',
+        Kit_03_Sub_Drift: makePresetData({
+          presetName: 'Kit_03_Sub_Drift',
           bpm: 114,
           swing: 10,
           rootMidi: 36,
@@ -2142,8 +2151,8 @@
             oh:    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0]
           }
         }),
-        DEEP_SUB: makePresetData({
-          zone: 'DEEP_SUB',
+        Kit_04_Deep_Echo: makePresetData({
+          presetName: 'Kit_04_Deep_Echo',
           bpm: 118,
           swing: 16,
           rootMidi: 35,
@@ -2207,7 +2216,7 @@
         return JSON.parse(JSON.stringify(obj));
       }
 
-      let state = deepClone(PRESETS.CYBER_METROPOLIS);
+      let state = deepClone(PRESETS.Kit_01_Chord_Dub);
       let currentPage = 0;
       let clipboardPattern = null;
       let selectedLock = null;
@@ -3469,7 +3478,7 @@
         }
         renderSequencerGrid();
         syncJsonBox();
-        showToast(`Wylosowano ścieżkę ${trackId.toUpperCase()}`);
+        showToast(`Randomized ${trackId.toUpperCase()}`);
       }
 
       function clearTrack(trackId) {
@@ -3494,7 +3503,7 @@
         const empty = document.createElement('div');
         empty.style.fontSize = '0.68rem';
         empty.style.color = 'var(--muted)';
-        empty.textContent = 'ŚCIEŻKA · M / S · VOL / DLY · LOS / ×';
+        empty.textContent = 'TRACK · M / S · VOL / DLY · RND / ×';
         head.appendChild(empty);
 
         for (let i = 0; i < 16; i++) {
@@ -3562,12 +3571,12 @@
           meta.appendChild(dlyWrap);
 
           const randBtn = document.createElement('button');
-          randBtn.type = 'button'; randBtn.className = 'track-btn'; randBtn.textContent = '🎲'; randBtn.title = 'Losuj dubowy rytm';
+          randBtn.type = 'button'; randBtn.className = 'track-btn'; randBtn.textContent = '🎲'; randBtn.title = 'Randomize track';
           randBtn.addEventListener('click', () => randomizeTrack(t.id));
           meta.appendChild(randBtn);
 
           const clrBtn = document.createElement('button');
-          clrBtn.type = 'button'; clrBtn.className = 'track-btn'; clrBtn.textContent = '×'; clrBtn.title = 'Wyczyść ścieżkę';
+          clrBtn.type = 'button'; clrBtn.className = 'track-btn'; clrBtn.textContent = '×'; clrBtn.title = 'Clear track';
           clrBtn.addEventListener('click', () => clearTrack(t.id));
           meta.appendChild(clrBtn);
 
@@ -3643,7 +3652,7 @@
         const len = state.loopLength === 32 ? 32 : 16;
         const bar = Math.floor(totalSteps / len) + 1;
         document.getElementById('barStepReadout').innerHTML =
-          `Takt: <strong style="color:var(--text);">${bar}</strong> · Krok: <strong style="color:var(--accent);">${String(stepIdx + 1).padStart(2, '0')}/${len}</strong>`;
+          `Bar: <strong style="color:var(--text);">${bar}</strong> · Step: <strong style="color:var(--accent);">${String(stepIdx + 1).padStart(2, '0')}/${len}</strong>`;
       }
 
       function selectPLock(trackId, stepIndex) {
@@ -3651,7 +3660,7 @@
         const tMeta = TRACK_META.find(t => t.id === trackId);
         const st = state.banks[state.activeBank][trackId][stepIndex];
         document.getElementById('pLockColorBar').style.background = `var(${tMeta.colorVar})`;
-        document.getElementById('pLockTitle').textContent = `${tMeta.name} · Krok ${stepIndex + 1} ${st.active ? '(ON)' : '(OFF)'}`;
+        document.getElementById('pLockTitle').textContent = `${tMeta.name} · Step ${stepIndex + 1} ${st.active ? '(ON)' : '(OFF)'}`;
         document.getElementById('pLockControls').classList.remove('disabled');
         syncPLockControls();
         renderSequencerGrid();
@@ -3712,23 +3721,23 @@
           row.innerHTML = `
             <label class="auto-toggle"><input type="checkbox" id="ae_${p.key}" /><span>${p.label}</span></label>
             <div style="display:flex;flex-direction:column;gap:2px;">
-              <div style="display:flex;justify-content:space-between;font-size:0.66rem;color:var(--muted);"><span>Zakres (±)</span><strong class="mono" id="arv_${p.key}">0</strong></div>
+              <div style="display:flex;justify-content:space-between;font-size:0.66rem;color:var(--muted);"><span>Range (±)</span><strong class="mono" id="arv_${p.key}">0</strong></div>
               <input type="range" id="ar_${p.key}" min="0" max="${p.maxRange}" step="${p.step}" />
             </div>
             <div style="display:flex;flex-direction:column;gap:2px;">
-              <span style="font-size:0.66rem;color:var(--muted);">Takty</span>
+              <span style="font-size:0.66rem;color:var(--muted);">Bars</span>
               <input type="number" id="ab_${p.key}" min="1" max="32" step="1" class="mono" style="padding:4px 6px;" />
             </div>
             <div style="display:flex;flex-direction:column;gap:2px;">
-              <span style="font-size:0.66rem;color:var(--muted);">Kształt LFO</span>
+              <span style="font-size:0.66rem;color:var(--muted);">Shape</span>
               <select id="as_${p.key}" style="padding:4px 6px;">
-                <option value="sine">Sine (płynna fala)</option>
-                <option value="triangle">Triangle (liniowo)</option>
-                <option value="swell_end">Swell End (koniec frazy)</option>
-                <option value="step_ramp">Step Ramp (skokowo)</option>
+                <option value="sine">Sine</option>
+                <option value="triangle">Triangle</option>
+                <option value="swell_end">Swell End</option>
+                <option value="step_ramp">Step Ramp</option>
               </select>
             </div>
-            <div class="auto-live mono" id="al_${p.key}">stałe</div>
+            <div class="auto-live mono" id="al_${p.key}">fixed</div>
           `;
           list.appendChild(row);
           const refs = {
@@ -3739,7 +3748,12 @@
             s: row.querySelector(`#as_${p.key}`),
             live: row.querySelector(`#al_${p.key}`)
           };
-          refs.en.addEventListener('change', () => { state.automation[p.key].enabled = refs.en.checked; updateAutoLiveBadges(liveTotalSteps); syncJsonBox(); });
+          refs.en.addEventListener('change', () => { state.automation[p.key].enabled = refs.en.checked; const pnEl = document.getElementById('presetNameInput');
+        if (pnEl && document.activeElement !== pnEl) pnEl.value = state.presetName || '';
+        const efEl = document.getElementById('exportFileName');
+        if (efEl && document.activeElement !== efEl) efEl.value = (state.presetName || 'dub_techno').toLowerCase();
+
+        updateAutoLiveBadges(liveTotalSteps); syncJsonBox(); });
           refs.r.addEventListener('input', () => {
             state.automation[p.key].range = parseFloat(refs.r.value);
             refs.rv.textContent = p.fmt(state.automation[p.key].range);
@@ -3760,7 +3774,7 @@
           const cfg = state.automation[p.key];
           const ref = autoRefs[p.key];
           if (!ref || !cfg) return;
-          ref.live.textContent = cfg.enabled ? p.fmt(getEffectiveParam(state, p.key, totalSteps)) : 'stałe';
+          ref.live.textContent = cfg.enabled ? p.fmt(getEffectiveParam(state, p.key, totalSteps)) : 'fixed';
         });
       }
 
@@ -3786,9 +3800,9 @@
         const beatSec = 60 / state.bpm;
         const loopSec = beatSec * 4 * wavBars;
         const dlyMs = Math.round(beatSec * state.delayTimeBeats * 1000);
-        document.getElementById('wavSummary').textContent = `Długość pętli: ${loopSec.toFixed(1)} s (${wavBars} taktów @ ${state.bpm} BPM)`;
+        document.getElementById('wavSummary').textContent = `Loop: ${loopSec.toFixed(1)} s (${wavBars} bars @ ${state.bpm} BPM)`;
         document.getElementById('flCheatSheet').innerHTML = `
-          <span style="color:var(--muted);">Ściąga pod Fruity Delay 3:</span>
+          <span style="color:var(--muted);">Fruity Delay 3:</span>
           <span>Time: <strong>${dlyMs} ms</strong> (${state.delayTimeBeats} beat)</span>
           <span>Feedback: <strong>${Math.round(state.delayFeedback * 100)}%</strong></span>
           <span>Cutoff (LP): <strong>${Math.round(state.delayLowpass)} Hz</strong></span>
@@ -3890,6 +3904,12 @@
         return await offCtx.startRendering();
       }
 
+      function getFilePrefix() {
+        const el = document.getElementById('exportFileName');
+        const raw = (el && el.value.trim()) ? el.value.trim() : (state.presetName || 'dub_techno');
+        return raw.toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'dub_techno';
+      }
+
       function triggerDownload(blob, filename) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -3905,19 +3925,19 @@
         const statusEl = document.getElementById('wavStatus');
         const progEl = document.getElementById('wavProgress');
         try {
-          statusEl.textContent = `Renderowanie ${filename}...`;
+          statusEl.textContent = `Rendering ${filename}...`;
           progEl.style.width = '35%';
           const buf = await renderStemBuffer(stemId);
           progEl.style.width = '85%';
           const blob = encodeWav16BitStereo(buf);
-          triggerDownload(blob, `${state.zone.toLowerCase()}_${filename}`);
+          triggerDownload(blob, `${getFilePrefix()}_${filename}`);
           progEl.style.width = '100%';
-          statusEl.textContent = `Zapisano ${filename}`;
-          showToast(`Wyeksportowano ${filename}`);
+          statusEl.textContent = `Saved ${filename}`;
+          showToast(`Exported ${filename}`);
           setTimeout(() => { progEl.style.width = '0%'; }, 900);
         } catch (err) {
-          statusEl.textContent = 'Błąd eksportu';
-          showToast('Błąd renderu WAV: ' + err.message, true);
+          statusEl.textContent = 'Export error';
+          showToast('WAV render error: ' + err.message, true);
         }
       }
 
@@ -3926,16 +3946,16 @@
         const progEl = document.getElementById('wavProgress');
         for (let i = 0; i < STEMS.length; i++) {
           const s = STEMS[i];
-          statusEl.textContent = `Renderowanie (${i + 1}/${STEMS.length}): ${s.title}...`;
+          statusEl.textContent = `Rendering (${i + 1}/${STEMS.length}): ${s.title}...`;
           progEl.style.width = `${Math.round(((i + 0.5) / STEMS.length) * 100)}%`;
           const buf = await renderStemBuffer(s.id);
           const blob = encodeWav16BitStereo(buf);
-          triggerDownload(blob, `${state.zone.toLowerCase()}_${s.file}`);
+          triggerDownload(blob, `${getFilePrefix()}_${s.file}`);
           await new Promise(r => setTimeout(r, 220));
         }
         progEl.style.width = '100%';
-        statusEl.textContent = `Gotowe! Pobrano ${STEMS.length} plików WAV`;
-        showToast('Wszystkie stemy WAV wyeksportowane');
+        statusEl.textContent = `Done! Downloaded ${STEMS.length} WAV files`;
+        showToast('All WAV stems exported');
         setTimeout(() => { progEl.style.width = '0%'; }, 1400);
       }
 
@@ -4034,12 +4054,105 @@
           ref.s.value = cfg.shape;
         });
 
+        const pnEl = document.getElementById('presetNameInput');
+        if (pnEl && document.activeElement !== pnEl) pnEl.value = state.presetName || '';
+        const efEl = document.getElementById('exportFileName');
+        if (efEl && document.activeElement !== efEl) efEl.value = (state.presetName || 'dub_techno').toLowerCase();
+
         updateAutoLiveBadges(liveTotalSteps);
         updateExportCheatSheet();
       }
 
+      function buildSoundJson(s) {
+        return {
+          presetName: s.presetName,
+          bpm: s.bpm,
+          swing: s.swing,
+          rootMidi: s.rootMidi,
+          scale: s.scale,
+          chord: {
+            engine: s.synthEngine,
+            voicing: s.chordVoicing,
+            filterType: s.chordFilterType,
+            cutoff: s.chordCutoff,
+            res: s.chordRes,
+            filtEnvAmt: s.chordFiltEnvAmt,
+            filtAttack: s.chordFiltAttack,
+            filtDecay: s.chordFiltDecay,
+            attack: s.chordAttack,
+            decay: s.chordDecay,
+            timbreAmount: s.timbreAmount,
+            spread: s.chordSpread,
+            sidechain: s.chordSidechain,
+            reverbSend: s.chordReverbSend,
+            delaySend: s.chordDelaySend,
+            altSemitone: s.chordAltSemitone,
+            lastSemitone: s.chordLastSemitone,
+            altQuiet: s.chordAltQuiet,
+            altDecay: s.chordAltDecay
+          },
+          sub: {
+            engine: s.subEngine,
+            cutoff: s.subCutoff,
+            res: s.subRes,
+            decay: s.subDecay,
+            drive: s.subDrive,
+            glide: s.subGlide,
+            sidechain: s.subSidechain,
+            stepSemitone: s.subStepSemitone,
+            lastSkipEvery: s.subLastSkipEvery
+          },
+          kick: {
+            engine: s.kickEngine,
+            pitch: s.kickPitch,
+            decay: s.kickDecay,
+            drive: s.kickDrive
+          },
+          snare: {
+            engine: s.snareEngine,
+            tone: s.snareTone,
+            filter: s.snareFilter,
+            decay: s.snareDecay,
+            drive: s.snareDrive,
+            reverbSend: s.snareReverbSend,
+            delaySend: s.snareDelaySend
+          },
+          hats: {
+            tone: s.hatTone
+          },
+          fx: {
+            delayMode: s.delayMode,
+            delayTimeBeats: s.delayTimeBeats,
+            delayFeedback: s.delayFeedback,
+            delayMix: s.delayMix,
+            delayLowpass: s.delayLowpass,
+            delayHighpass: s.delayHighpass,
+            reverbSize: s.reverbSize,
+            reverbDamp: s.reverbDamp,
+            reverbMix: s.reverbMix,
+            masterDrive: s.masterDrive,
+            masterVol: s.masterVol
+          },
+          noise: {
+            level: s.noiseLevel,
+            mute: s.noiseMute,
+            type: s.noiseType,
+            filterType: s.noiseFilterType,
+            cutoff: s.noiseCutoff,
+            res: s.noiseRes,
+            crackle: s.noiseCrackle,
+            delaySend: s.noiseDelaySend,
+            reverbSend: s.noiseReverbSend,
+            sidechain: s.noiseSidechain
+          },
+          automation: s.automation
+        };
+      }
+
       function syncJsonBox() {
-        document.getElementById('jsonArea').value = JSON.stringify(state, null, 2);
+        const incSeq = document.getElementById('includeSeqInJson')?.checked;
+        const data = incSeq ? state : buildSoundJson(state);
+        document.getElementById('jsonArea').value = JSON.stringify(data, null, 2);
       }
 
       function syncAllUI() {
@@ -4105,7 +4218,7 @@
         initLiveAudio();
         noisePreviewing = !noisePreviewing;
         const btn = document.getElementById('testNoiseBtn');
-        btn.textContent = noisePreviewing ? '■ Stop Podsłuch' : '▶ Podsłuchaj Szum';
+        btn.textContent = noisePreviewing ? '■ Stop Preview' : '▶ Preview';
         btn.classList.toggle('playing', noisePreviewing);
         btn.classList.toggle('primary', noisePreviewing);
         updateLiveAudioParams();
@@ -4153,18 +4266,18 @@
         selectedLock = null;
         document.getElementById('pLockControls').classList.add('disabled');
         syncAllUI();
-        showToast(`Załadowano preset ${p.zone}`);
+        showToast(`Loaded preset ${p.presetName}`);
       });
 
       document.getElementById('copyPatBtn').addEventListener('click', () => {
         clipboardPattern = cloneBank(state.banks[state.activeBank]);
-        showToast(`Skopiowano pattern ${state.activeBank}`);
+        showToast(`Copied pattern ${state.activeBank}`);
       });
       document.getElementById('pastePatBtn').addEventListener('click', () => {
-        if (!clipboardPattern) { showToast('Najpierw skopiuj pattern', true); return; }
+        if (!clipboardPattern) { showToast('Copy a pattern first', true); return; }
         state.banks[state.activeBank] = cloneBank(clipboardPattern);
         renderSequencerGrid(); syncJsonBox();
-        showToast(`Wklejono pattern do banku ${state.activeBank}`);
+        showToast(`Pasted pattern to bank ${state.activeBank}`);
       });
       document.getElementById('len16Btn').addEventListener('click', () => {
         state.loopLength = 16; currentPage = 0; syncAllUI();
@@ -4198,7 +4311,7 @@
         state.kickPitch = Number(hz.toFixed(1));
         syncSoundSliders();
         syncJsonBox();
-        showToast(`Dostrojono kick do ${state.kickPitch} Hz (${midiToName(state.rootMidi)})`);
+        showToast(`Tuned kick to ${state.kickPitch} Hz (${midiToName(state.rootMidi)})`);
       });
       document.getElementById('testSnareBtn').addEventListener('click', () => {
         initLiveAudio();
@@ -4226,7 +4339,108 @@
 
       function applyJsonText(text) {
         const parsed = JSON.parse(text);
-        const base = deepClone(PRESETS[parsed.zone] || PRESETS.CYBER_METROPOLIS);
+        const isGroupedSoundOnly = !parsed.banks && (
+          (parsed.chord && typeof parsed.chord === 'object') ||
+          (parsed.sub && typeof parsed.sub === 'object') ||
+          (parsed.kick && typeof parsed.kick === 'object') ||
+          (parsed.snare && typeof parsed.snare === 'object') ||
+          (parsed.fx && typeof parsed.fx === 'object') ||
+          (parsed.noise && typeof parsed.noise === 'object')
+        );
+        const key = parsed.presetName || parsed.zone;
+        const base = isGroupedSoundOnly ? deepClone(state) : deepClone(PRESETS[key] || PRESETS.Kit_01_Chord_Dub);
+        if (parsed.presetName) base.presetName = parsed.presetName;
+        else if (parsed.zone) base.presetName = parsed.zone;
+
+        if (isGroupedSoundOnly) {
+          ['bpm', 'swing', 'rootMidi', 'scale'].forEach(k => {
+            if (parsed[k] !== undefined) base[k] = parsed[k];
+          });
+          if (parsed.chord) {
+            const c = parsed.chord;
+            if (c.engine !== undefined) base.synthEngine = c.engine;
+            if (c.voicing !== undefined) base.chordVoicing = c.voicing;
+            if (c.filterType !== undefined) base.chordFilterType = c.filterType;
+            if (c.cutoff !== undefined) base.chordCutoff = c.cutoff;
+            if (c.res !== undefined) base.chordRes = c.res;
+            if (c.filtEnvAmt !== undefined) base.chordFiltEnvAmt = c.filtEnvAmt;
+            if (c.filtAttack !== undefined) base.chordFiltAttack = c.filtAttack;
+            if (c.filtDecay !== undefined) base.chordFiltDecay = c.filtDecay;
+            if (c.attack !== undefined) base.chordAttack = c.attack;
+            if (c.decay !== undefined) base.chordDecay = c.decay;
+            if (c.timbreAmount !== undefined) base.timbreAmount = c.timbreAmount;
+            if (c.spread !== undefined) base.chordSpread = c.spread;
+            if (c.sidechain !== undefined) base.chordSidechain = c.sidechain;
+            if (c.reverbSend !== undefined) { base.chordReverbSend = c.reverbSend; base.mixer.chord.reverbSend = c.reverbSend; }
+            if (c.delaySend !== undefined) { base.chordDelaySend = c.delaySend; base.mixer.chord.delaySend = c.delaySend; }
+            if (c.altSemitone !== undefined) base.chordAltSemitone = c.altSemitone;
+            if (c.lastSemitone !== undefined) base.chordLastSemitone = c.lastSemitone;
+            if (c.altQuiet !== undefined) base.chordAltQuiet = c.altQuiet;
+            if (c.altDecay !== undefined) base.chordAltDecay = c.altDecay;
+          }
+          if (parsed.sub) {
+            const sb = parsed.sub;
+            if (sb.engine !== undefined) { base.subEngine = sb.engine; base.subWave = sb.engine; }
+            if (sb.cutoff !== undefined) base.subCutoff = sb.cutoff;
+            if (sb.res !== undefined) base.subRes = sb.res;
+            if (sb.decay !== undefined) base.subDecay = sb.decay;
+            if (sb.drive !== undefined) base.subDrive = sb.drive;
+            if (sb.glide !== undefined) base.subGlide = sb.glide;
+            if (sb.sidechain !== undefined) base.subSidechain = sb.sidechain;
+            if (sb.stepSemitone !== undefined) base.subStepSemitone = sb.stepSemitone;
+            if (sb.lastSkipEvery !== undefined) base.subLastSkipEvery = sb.lastSkipEvery;
+          }
+          if (parsed.kick) {
+            const kk = parsed.kick;
+            if (kk.engine !== undefined) base.kickEngine = kk.engine;
+            if (kk.pitch !== undefined) base.kickPitch = kk.pitch;
+            if (kk.decay !== undefined) base.kickDecay = kk.decay;
+            if (kk.drive !== undefined) base.kickDrive = kk.drive;
+          }
+          if (parsed.snare) {
+            const sn = parsed.snare;
+            if (sn.engine !== undefined) base.snareEngine = sn.engine;
+            if (sn.tone !== undefined) base.snareTone = sn.tone;
+            if (sn.filter !== undefined) base.snareFilter = sn.filter;
+            if (sn.decay !== undefined) base.snareDecay = sn.decay;
+            if (sn.drive !== undefined) base.snareDrive = sn.drive;
+            if (sn.reverbSend !== undefined) { base.snareReverbSend = sn.reverbSend; base.mixer.snare.reverbSend = sn.reverbSend; }
+            if (sn.delaySend !== undefined) { base.snareDelaySend = sn.delaySend; base.mixer.snare.delaySend = sn.delaySend; }
+          }
+          if (parsed.hats && parsed.hats.tone !== undefined) {
+            base.hatTone = parsed.hats.tone;
+          }
+          if (parsed.fx) {
+            const f = parsed.fx;
+            ['delayMode', 'delayTimeBeats', 'delayFeedback', 'delayMix', 'delayLowpass', 'delayHighpass', 'reverbSize', 'reverbDamp', 'reverbMix', 'masterDrive', 'masterVol'].forEach(k => {
+              if (f[k] !== undefined) base[k] = f[k];
+            });
+          }
+          if (parsed.noise) {
+            const n = parsed.noise;
+            if (n.level !== undefined) base.noiseLevel = n.level;
+            if (n.mute !== undefined) base.noiseMute = n.mute;
+            if (n.type !== undefined) base.noiseType = n.type;
+            if (n.filterType !== undefined) base.noiseFilterType = n.filterType;
+            if (n.cutoff !== undefined) base.noiseCutoff = n.cutoff;
+            if (n.res !== undefined) base.noiseRes = n.res;
+            if (n.crackle !== undefined) base.noiseCrackle = n.crackle;
+            if (n.delaySend !== undefined) base.noiseDelaySend = n.delaySend;
+            if (n.reverbSend !== undefined) base.noiseReverbSend = n.reverbSend;
+            if (n.sidechain !== undefined) base.noiseSidechain = n.sidechain;
+          }
+          if (parsed.automation && typeof parsed.automation === 'object') {
+            AUTO_PARAMS.forEach(({ key }) => {
+              if (parsed.automation[key]) {
+                base.automation[key] = { ...base.automation[key], ...parsed.automation[key] };
+              }
+            });
+          }
+          state = base;
+          syncAllUI();
+          showToast('Sound JSON applied (sequencer kept)');
+          return;
+        }
 
         if (Array.isArray(parsed.kickPattern)) base.banks.A.kick = buildStepsFromArray(parsed.kickPattern);
         if (Array.isArray(parsed.subPattern)) base.banks.A.sub = buildStepsFromArray(parsed.subPattern);
@@ -4256,33 +4470,50 @@
             TRACK_META.forEach(t => {
               if (parsed.mixer[t.id]) base.mixer[t.id] = { ...base.mixer[t.id], ...parsed.mixer[t.id] };
             });
-          } else if (!['kickPattern', 'subPattern', 'chordPattern', 'kickLevel', 'subLevel', 'hatDensity', 'percTone'].includes(k)) {
+          } else if (!['zone', 'kickPattern', 'subPattern', 'chordPattern', 'kickLevel', 'subLevel', 'hatDensity', 'percTone'].includes(k)) {
             base[k] = parsed[k];
           }
         });
 
         state = base;
         syncAllUI();
-        showToast('Zastosowano JSON');
+        showToast('JSON applied');
       }
+
+      document.getElementById('includeSeqInJson').addEventListener('change', () => {
+        syncJsonBox();
+      });
+
+      document.getElementById('presetNameInput').addEventListener('input', e => {
+        state.presetName = e.target.value;
+        const efEl = document.getElementById('exportFileName');
+        if (efEl && document.activeElement !== efEl) efEl.value = (state.presetName || 'dub_techno').toLowerCase();
+        syncJsonBox();
+      });
+      document.getElementById('exportFileName').addEventListener('input', e => {
+        state.presetName = e.target.value;
+        const pnEl = document.getElementById('presetNameInput');
+        if (pnEl && document.activeElement !== pnEl) pnEl.value = state.presetName;
+        syncJsonBox();
+      });
 
       document.getElementById('copyJsonBtn').addEventListener('click', () => {
         const ta = document.getElementById('jsonArea');
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('Skopiowano JSON do schowka');
+          showToast('JSON copied to clipboard');
         } catch {
-          showToast('Zaznaczono tekst (Ctrl+C)');
+          showToast('Text selected (Ctrl+C)');
         }
       });
       document.getElementById('applyJsonBtn').addEventListener('click', () => {
         try { applyJsonText(document.getElementById('jsonArea').value); }
-        catch (err) { showToast('Błąd składni JSON: ' + err.message, true); }
+        catch (err) { showToast('JSON syntax error: ' + err.message, true); }
       });
       document.getElementById('downloadJsonBtn').addEventListener('click', () => {
         const blob = new Blob([document.getElementById('jsonArea').value], { type: 'application/json' });
-        triggerDownload(blob, `${(state.zone || 'dub-techno').toLowerCase()}.json`);
+        triggerDownload(blob, `${getFilePrefix()}.json`);
       });
       document.getElementById('loadJsonBtn').addEventListener('click', () => {
         document.getElementById('jsonFileInput').click();
@@ -4293,7 +4524,7 @@
         const reader = new FileReader();
         reader.onload = () => {
           try { applyJsonText(String(reader.result)); }
-          catch (err) { showToast('Błąd odczytu pliku JSON: ' + err.message, true); }
+          catch (err) { showToast('JSON read error: ' + err.message, true); }
         };
         reader.readAsText(file);
         e.target.value = '';
