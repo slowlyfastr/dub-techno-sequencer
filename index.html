@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.9</title>
+  <title>Dub Techno Sequencer · v5.9.1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1761,6 +1761,88 @@
       border-color: rgba(74, 222, 128, 0.7);
       box-shadow: 0 0 8px rgba(74, 222, 128, 0.2);
     }
+
+    /* === v5.9.1: SINGLE-ROW DESKTOP TRANSPORT, BPM STEPPER, DELAY-SEND LOCK DOT === */
+    .bpm-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .bpm-step-btn {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      font-size: 0.82rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      user-select: none;
+    }
+
+    .bpm-readout {
+      min-width: 34px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+      user-select: none;
+    }
+
+    @media (min-width: 821px) {
+      .transport-bottom {
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+      .transport-bottom .bank-group {
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+      .seg-group {
+        padding: 3px 6px;
+        gap: 4px;
+      }
+      .seg-group--len {
+        margin-left: 2px;
+      }
+      .transport-bottom .sep {
+        margin: 0 2px;
+        height: 20px;
+      }
+      #pageBtns {
+        margin-left: 4px !important;
+        padding-left: 6px;
+        gap: 2px;
+      }
+      #pageBtns::before {
+        display: none;
+      }
+      #pageABtn, #pageBBtn {
+        padding: 3px 5px;
+        font-size: 0.68rem;
+      }
+      .chain-slot-btn {
+        min-width: 21px;
+        height: 22px;
+        padding: 0 3px;
+        font-size: 0.68rem;
+      }
+      .transport-bottom .ctrl-pill {
+        padding: 3px 6px;
+        gap: 4px;
+      }
+      .transport-bottom .ctrl-pill input[type="range"] {
+        width: 44px;
+      }
+      .bpm-stepper-pill input[type="range"] {
+        width: 34px;
+      }
+      #barStepReadout {
+        font-size: 0.72rem;
+        white-space: nowrap;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1773,7 +1855,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.9</span>
+              <span class="brand-ver mono" title="Build version">v5.9.1</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -1782,10 +1864,10 @@
               <canvas id="scopeCanvas"></canvas>
             </div>
             <div class="scope-modes mono" role="group" aria-label="Oscilloscope mode">
-              <button type="button" class="scope-mode-btn active" data-scope="wav" title="Waveform">WAV</button>
+              <button type="button" class="scope-mode-btn" data-scope="wav" title="Waveform">WAV</button>
               <button type="button" class="scope-mode-btn" data-scope="bar" title="Level Bars">BAR</button>
               <button type="button" class="scope-mode-btn" data-scope="spc" title="FFT Spectrum">SPC</button>
-              <button type="button" class="scope-mode-btn" data-scope="glw" title="Phosphor Glow">GLW</button>
+              <button type="button" class="scope-mode-btn active" data-scope="glw" title="Phosphor Glow">GLW</button>
             </div>
           </div>
         </div>
@@ -1843,10 +1925,13 @@
         </div>
 
         <div class="bank-group">
-          <div class="ctrl-pill">
-            <label for="bpm">BPM</label>
-            <input type="range" id="bpm" min="90" max="145" step="1" value="122" />
-            <span id="v_bpm" class="val mono">122</span>
+          <div class="ctrl-pill bpm-stepper-pill">
+            <label>BPM</label>
+            <div class="bpm-stepper mono" role="group" aria-label="BPM step controls">
+              <button type="button" class="btn-sm bpm-step-btn" id="bpmDecBtn" title="Decrease BPM (hold to accelerate)">−</button>
+              <span id="v_bpm" class="val bpm-readout mono">122</span>
+              <button type="button" class="btn-sm bpm-step-btn" id="bpmIncBtn" title="Increase BPM (hold to accelerate)">+</button>
+            </div>
           </div>
 
           <div class="ctrl-pill">
@@ -4356,7 +4441,7 @@
       }
 
       const SCOPE_MODES = ['wav', 'bar', 'spc', 'glw'];
-      let scopeMode = 'wav';
+      let scopeMode = 'glw';
 
       function setScopeMode(mode) {
         if (!SCOPE_MODES.includes(mode)) return;
@@ -4496,6 +4581,7 @@
       document.getElementById('chainToggleBtn').addEventListener('click', () => {
         state.chainEnabled = !state.chainEnabled;
         renderChainUI();
+        renderPerfTab();
         syncJsonBox();
       });
 
@@ -4562,7 +4648,7 @@
       }
 
       function hasLock(st) {
-        return (st.vel !== 0.85 && st.vel !== 1) || st.chance < 100 || st.transpose !== 0 || st.filterOffset !== 0 || st.delaySendLock !== null;
+        return st.delaySendLock !== null && st.delaySendLock !== undefined;
       }
 
       function renderSequencerGrid() {
@@ -5642,6 +5728,46 @@
         e.target.value = '';
       });
 
+      function stepBpm(delta) {
+        const next = clamp((Number(state.bpm) || 122) + delta, 90, 145);
+        if (next === state.bpm) return;
+        state.bpm = next;
+        syncSoundSliders();
+        updateLiveAudioParams();
+        syncJsonBox();
+      }
+
+      function bindHoldStep(btnId, delta) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        let holdTimeout = null;
+        let holdInterval = null;
+        let ticks = 0;
+        const stopHold = () => {
+          clearTimeout(holdTimeout);
+          clearInterval(holdInterval);
+          holdTimeout = null;
+          holdInterval = null;
+          ticks = 0;
+        };
+        btn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          stepBpm(delta);
+          stopHold();
+          holdTimeout = setTimeout(() => {
+            holdInterval = setInterval(() => {
+              ticks += 1;
+              const mult = ticks > 12 ? 2 : 1;
+              stepBpm(delta * mult);
+            }, 65);
+          }, 320);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stopHold));
+      }
+
+      bindHoldStep('bpmDecBtn', -1);
+      bindHoldStep('bpmIncBtn', 1);
+
       document.getElementById('playBtn').addEventListener('click', togglePlay);
       document.addEventListener('keydown', e => {
         const tag = (e.target && e.target.tagName || '').toLowerCase();
@@ -5766,18 +5892,26 @@
         const bankWrap = document.getElementById('perfBankBtns');
         if (bankWrap) {
           bankWrap.innerHTML = '';
+          const chainOn = Boolean(state.chainEnabled);
           ['A', 'B', 'C', 'D'].forEach(b => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'btn-sm' + (state.activeBank === b ? ' btn-active' : '');
             btn.textContent = b;
-            btn.addEventListener('click', () => {
-              state.activeBank = b;
-              buildBanks();
-              renderSequencerGrid();
-              renderPerfTab();
-              syncJsonBox();
-            });
+            if (chainOn) {
+              btn.disabled = true;
+              btn.title = 'Controlled by Chain';
+              btn.style.opacity = '0.45';
+              btn.style.cursor = 'not-allowed';
+            } else {
+              btn.addEventListener('click', () => {
+                state.activeBank = b;
+                buildBanks();
+                renderSequencerGrid();
+                renderPerfTab();
+                syncJsonBox();
+              });
+            }
             bankWrap.appendChild(btn);
           });
         }
