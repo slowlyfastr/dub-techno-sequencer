@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.12.0</title>
+  <title>Dub Techno Sequencer · v5.12.1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -2238,7 +2238,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.12.0</span>
+              <span class="brand-ver mono" title="Build version">v5.12.1</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -5414,8 +5414,8 @@
             el.classList.toggle('chain-active', idx === activeSlot);
           });
           const curBank = state.chainSlots[activeSlot];
-          if (curBank && document.getElementById('bankBtns')) {
-            document.querySelectorAll('#bankBtns .btn-sm').forEach(btn => {
+          if (curBank) {
+            document.querySelectorAll('#bankBtns .btn-sm, #perfBankBtns .btn-sm').forEach(btn => {
               btn.classList.toggle('btn-active', btn.textContent === curBank);
             });
           }
@@ -6562,7 +6562,7 @@
         ctx.stroke();
       }
 
-      function drawFilterCurve(canvasId, colorCss, type, cutoff, res, minF, maxF) {
+    function drawFilterCurve(canvasId, colorCss, type, cutoff, res, minF, maxF, peakCutoff = null) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
@@ -6576,32 +6576,44 @@
         }
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, w, h);
-        const cutNorm = clamp(Math.log(cutoff / minF) / Math.log(maxF / minF), 0.03, 0.97);
+
         const resBoost = Math.min(0.45, ((res - 0.5) / 15.5) * 0.45);
-        ctx.strokeStyle = colorCss;
-        ctx.lineWidth = 1.5 * dpr;
-        ctx.beginPath();
-        for (let x = 0; x < w; x++) {
-          const t = x / Math.max(1, w - 1);
-          const dist = t - cutNorm;
-          let mag = 0.72;
-          if (type === 'lowpass') {
-            mag = t < cutNorm ? 0.68 : 0.68 * Math.exp(-dist * 10.5);
-            mag += resBoost * Math.exp(-Math.pow(dist * 14, 2));
-          } else if (type === 'highpass') {
-            mag = t > cutNorm ? 0.68 : 0.68 * Math.exp(dist * 10.5);
-            mag += resBoost * Math.exp(-Math.pow(dist * 14, 2));
-          } else {
-            mag = (0.1 + 0.62 * Math.exp(-Math.pow(dist * (4.5 + res * 0.5), 2))) + resBoost * 0.25 * Math.exp(-Math.pow(dist * 12, 2));
+        const plotCurve = (freqHz, dashed, alpha) => {
+          const cutNorm = clamp(Math.log(clamp(freqHz, minF, maxF) / minF) / Math.log(maxF / minF), 0.03, 0.97);
+          ctx.save();
+          ctx.strokeStyle = colorCss;
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = (dashed ? 1.15 : 1.5) * dpr;
+          if (dashed) ctx.setLineDash([3 * dpr, 2 * dpr]);
+          ctx.beginPath();
+          for (let x = 0; x < w; x++) {
+            const t = x / Math.max(1, w - 1);
+            const dist = t - cutNorm;
+            let mag = 0.72;
+            if (type === 'lowpass') {
+              mag = t < cutNorm ? 0.68 : 0.68 * Math.exp(-dist * 10.5);
+              mag += resBoost * Math.exp(-Math.pow(dist * 14, 2));
+            } else if (type === 'highpass') {
+              mag = t > cutNorm ? 0.68 : 0.68 * Math.exp(dist * 10.5);
+              mag += resBoost * Math.exp(-Math.pow(dist * 14, 2));
+            } else {
+              mag = (0.1 + 0.62 * Math.exp(-Math.pow(dist * (4.5 + res * 0.5), 2))) + resBoost * 0.25 * Math.exp(-Math.pow(dist * 12, 2));
+            }
+            const y = h - clamp(mag, 0.06, 0.94) * (h - 4 * dpr) - 2 * dpr;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
           }
-          const y = h - clamp(mag, 0.06, 0.94) * (h - 4 * dpr) - 2 * dpr;
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        if (peakCutoff !== null && Number.isFinite(peakCutoff) && Math.abs(peakCutoff - cutoff) > 5) {
+          plotCurve(peakCutoff, true, 0.42);
         }
-        ctx.stroke();
+        plotCurve(cutoff, false, 1.0);
       }
 
-      function drawDualEnv(canvasId, colorCss, a1, d1, r1, a2, d2) {
+      function drawDualEnv(canvasId, colorCss, a1, d1, r1, a2, d2, envDepth = 1) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
@@ -6616,7 +6628,8 @@
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, w, h);
         const maxT = Math.max(0.25, a1 + d1 + r1, a2 + d2);
-        const plot = (atk, dec, rel, dashed, alpha) => {
+        const depth = clamp(envDepth, 0, 1);
+        const plot = (atk, dec, rel, dashed, alpha, scaleY = 1) => {
           ctx.save();
           ctx.strokeStyle = colorCss;
           ctx.globalAlpha = alpha;
@@ -6629,15 +6642,18 @@
             if (t < atk) v = atk > 0 ? t / atk : 1;
             else if (t < atk + dec) v = Math.exp(-((t - atk) / Math.max(0.02, dec)) * 3.0);
             else v = Math.exp(-3.0) * Math.exp(-((t - atk - dec) / Math.max(0.04, rel)) * 3.0);
-            const y = h - clamp(v, 0, 1) * (h - 6 * dpr) - 3 * dpr;
+            const y = h - clamp(v * scaleY, 0, 1) * (h - 6 * dpr) - 3 * dpr;
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
           ctx.stroke();
           ctx.restore();
         };
-        if (a2 !== null) plot(a2, d2, 0.05, true, 0.6);
-        plot(a1, d1, r1, false, 1.0);
+        if (a2 !== null) {
+          const filtScale = 0.12 + depth * 0.88;
+          plot(a2, d2, 0.05, true, 0.25 + depth * 0.55, filtScale);
+        }
+        plot(a1, d1, r1, false, 1.0, 1);
       }
 
       // === v5.11.0: FX MINI-VISUALIZATIONS ===
@@ -6812,7 +6828,9 @@
           else if (chEng === 'basic_channel') s = Math.tanh((Math.sin(ph) * 0.5 + Math.sin(ph * 1.01) * 0.4 + Math.sin(ph * 2) * 0.25) * (1.1 + chDrive * 1.8));
           return s * Math.exp(-t * 1.4);
         });
-        drawFilterCurve('vizChordFilter', cChord, state.chordFilterType || 'lowpass', state.chordCutoff || 680, state.chordRes || 4.2, 120, 5000);
+        const chCut = state.chordCutoff || 680;
+        const chEnvAmt = clamp(state.chordFiltEnvAmt ?? 1100, 0, 4500);
+        drawFilterCurve('vizChordFilter', cChord, state.chordFilterType || 'lowpass', chCut, state.chordRes || 4.2, 120, 5000, chCut + chEnvAmt);
         drawDualEnv('vizChordEnv', cChord, state.chordAttack || 0.01, state.chordDecay || 0.55, state.chordRelease || 0.35, state.chordFiltAttack || 0.012, state.chordFiltDecay || 0.38);
 
         const sEng = state.subEngine || 'triangle';
@@ -6827,7 +6845,9 @@
           else if (sEng === 'reese_sub') s = 0.5 * Math.sin(t * Math.PI * 2 * 2.4) + 0.5 * Math.sin(t * Math.PI * 2 * 2.62);
           return Math.tanh(s * (1 + sDrive * 2.2));
         });
-        drawFilterCurve('vizSubFilter', cSub, 'lowpass', state.subCutoff || 220, state.subRes || 1.5, 80, 950);
+        const subCut = state.subCutoff || 220;
+        const subEnvAmt = clamp(state.subFiltEnvAmt ?? 140, 0, 1200);
+        drawFilterCurve('vizSubFilter', cSub, 'lowpass', subCut, state.subRes || 1.5, 80, 950, subCut + subEnvAmt);
         drawDualEnv('vizSubEnv', cSub, 0.018, state.subDecay || 0.48, 0.05, 0.005, Math.min((state.subDecay || 0.48) * 0.7, 0.32));
 
         const kEng = state.kickEngine || 'deep_sine';
