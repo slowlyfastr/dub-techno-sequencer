@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.6</title>
+  <title>Dub Techno Sequencer · v5.7</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1324,83 +1324,214 @@
       display: block;
     }
 
-    /* === v5.6: MOBILE TRANSPORT FIX & PERFORMANCE MODE === */
+    /* === v5.7: MOBILE COMPACT HEADER & 2x3 PERFORMANCE GRID === */
+    .mobile-more-btn {
+      display: none;
+    }
+
+    .perf-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .perf-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .perf-bank-row {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .perf-bank-row button {
+      min-width: 34px;
+      height: 28px;
+      padding: 0 8px;
+      font-weight: 700;
+    }
+
+    .perf-fx-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .perf-fx-mini {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .perf-fx-mini .top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .perf-fx-mini .top strong {
+      color: #b7a892;
+    }
+
     .perf-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
     }
 
     .perf-track-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 10px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      min-height: 118px;
     }
 
     .perf-track-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+    }
+
+    .perf-mode-switch {
+      display: inline-flex;
+      gap: 2px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px;
+    }
+
+    .perf-mode-btn {
+      padding: 2px 6px;
+      font-size: 0.62rem;
+      line-height: 1.2;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .perf-mode-btn.active {
+      background: var(--accent);
+      color: var(--bg);
     }
 
     .perf-ms-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 6px;
+      flex: 1;
     }
 
     .perf-ms-row button {
-      flex: 1;
-      height: 36px;
+      height: 100%;
+      min-height: 46px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
     }
 
-    .perf-fx-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .perf-bank-row {
+    .perf-slider-row {
       display: flex;
+      align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
     }
 
-    .perf-bank-row button {
-      min-width: 44px;
-      height: 34px;
-      font-weight: 700;
+    .perf-slider-row input[type="range"] {
+      flex: 1;
+    }
+
+    .perf-slider-row .val {
+      font-size: 0.68rem;
+      color: #b7a892;
+      min-width: 34px;
+      text-align: right;
     }
 
     @media (max-width: 820px) {
+      .transport-bar {
+        position: static;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .brand-sub,
+      .scope-cluster,
+      .transport-bottom {
+        display: none;
+      }
+      .transport-bar.mobile-expanded .scope-cluster,
+      .transport-bar.mobile-expanded .transport-bottom {
+        display: flex;
+      }
+      .transport-bar.mobile-expanded .brand-sub {
+        display: block;
+      }
+      .mobile-more-btn {
+        display: inline-flex;
+        align-items: center;
+        height: 32px;
+      }
       .transport-top {
         flex-wrap: wrap;
+        gap: 6px;
+      }
+      .brand {
+        width: 100%;
+        justify-content: space-between;
       }
       .transport-controls[style*="flex-wrap:nowrap"] {
         flex-wrap: wrap !important;
         width: 100%;
-        justify-content: space-between;
+        gap: 6px;
       }
-      .brand {
-        flex-wrap: wrap;
-        width: 100%;
-        justify-content: space-between;
+      .transport-controls select {
+        flex: 1 1 140px;
+        min-width: 0;
       }
-      .scope-box {
-        width: 112px;
-        height: 32px;
+      .ctrl-pill {
+        padding: 4px 6px;
       }
       .ctrl-pill input[type="range"] {
-        width: 56px;
+        width: 54px;
       }
-      .perf-fx-grid {
+      .tabs-nav {
+        padding: 4px;
+        gap: 4px;
+      }
+      .tab-btn {
+        padding: 6px 9px;
+        font-size: 0.76rem;
+        flex: 1 1 auto;
+      }
+      .perf-fx-strip {
         grid-template-columns: 1fr;
+        gap: 5px;
+      }
+      .perf-grid {
+        gap: 6px;
+      }
+      .perf-track-card {
+        padding: 7px;
+        min-height: 112px;
+      }
+      .perf-ms-row button {
+        min-height: 50px;
+        font-size: 1rem;
       }
     }
   </style>
@@ -1415,7 +1546,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.6</span>
+              <span class="brand-ver mono" title="Build version">v5.7</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -1447,6 +1578,7 @@
           </div>
 
           <button id="playBtn" class="primary" title="Space = Play/Stop">▶ PLAY</button>
+          <button type="button" id="mobileMoreBtn" class="btn-sm mobile-more-btn" aria-expanded="false">More</button>
         </div>
       </div>
 
@@ -1515,37 +1647,30 @@
 
     <!-- TAB 0: PERFORMANCE (MOBILE / LIVE) -->
     <section id="tab-perf" class="tab-panel">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Pattern &amp; Quick FX</h2>
-          <div class="perf-bank-row" id="perfBankBtns"></div>
-        </div>
-        <div class="perf-fx-grid">
-          <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Delay Mix</span><span class="val mono" id="pv_delayMix">0.48</span></div>
-            <input type="range" id="p_delayMix" min="0" max="1" step="0.01" />
+      <div class="card" style="padding:10px;">
+        <div class="perf-shell">
+          <div class="perf-top-bar">
+            <div class="perf-bank-row" id="perfBankBtns"></div>
+            <button type="button" id="perfClearSoloBtn" class="btn-sm">Clear M/S</button>
           </div>
-          <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Delay Feedback</span><span class="val mono" id="pv_delayFeedback">0.62</span></div>
-            <input type="range" id="p_delayFeedback" min="0" max="0.88" step="0.01" />
-          </div>
-          <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Reverb Mix</span><span class="val mono" id="pv_reverbMix">0.30</span></div>
-            <input type="range" id="p_reverbMix" min="0" max="1" step="0.01" />
-          </div>
-          <div class="ctrl-block" style="margin:0;">
-            <div class="ctrl-row"><span class="lbl">Chord Cutoff</span><span class="val mono" id="pv_chordCutoff">680 Hz</span></div>
-            <input type="range" id="p_chordCutoff" min="120" max="5000" step="10" />
-          </div>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Track Mixer · Mute / Solo / Vol / Dly</h2>
-          <button type="button" id="perfClearSoloBtn" class="btn-sm">Clear Solo/Mute</button>
+          <div class="perf-fx-strip">
+            <div class="perf-fx-mini">
+              <div class="top"><span>Delay Mix</span><strong class="mono" id="pv_delayMix">0.48</strong></div>
+              <input type="range" id="p_delayMix" min="0" max="1" step="0.01" />
+            </div>
+            <div class="perf-fx-mini">
+              <div class="top"><span>Feedback</span><strong class="mono" id="pv_delayFeedback">0.62</strong></div>
+              <input type="range" id="p_delayFeedback" min="0" max="0.88" step="0.01" />
+            </div>
+            <div class="perf-fx-mini">
+              <div class="top"><span>Chord Cut</span><strong class="mono" id="pv_chordCutoff">680 Hz</strong></div>
+              <input type="range" id="p_chordCutoff" min="120" max="5000" step="10" />
+            </div>
+          </div>
+
+          <div class="perf-grid" id="perfTrackGrid"></div>
         </div>
-        <div class="perf-grid" id="perfTrackGrid"></div>
       </div>
     </section>
 
@@ -5060,6 +5185,10 @@
       }
 
 
+      const perfSliderMode = {
+        kick: 'vol', sub: 'vol', chord: 'vol', snare: 'vol', ch: 'vol', oh: 'vol'
+      };
+
       function renderPerfTab() {
         const bankWrap = document.getElementById('perfBankBtns');
         if (bankWrap) {
@@ -5088,7 +5217,6 @@
         };
         setP('p_delayMix', 'pv_delayMix', state.delayMix, Number(state.delayMix).toFixed(2));
         setP('p_delayFeedback', 'pv_delayFeedback', state.delayFeedback, Number(state.delayFeedback).toFixed(2));
-        setP('p_reverbMix', 'pv_reverbMix', state.reverbMix, Number(state.reverbMix).toFixed(2));
         setP('p_chordCutoff', 'pv_chordCutoff', state.chordCutoff, `${Math.round(state.chordCutoff)} Hz`);
 
         const grid = document.getElementById('perfTrackGrid');
@@ -5096,52 +5224,65 @@
         grid.innerHTML = '';
         TRACK_META.forEach(t => {
           const mix = state.mixer[t.id];
+          const mode = perfSliderMode[t.id] || 'vol';
+          const val = mode === 'vol' ? mix.vol : mix.delaySend;
+
           const card = document.createElement('div');
           card.className = 'perf-track-card';
           card.innerHTML = `
             <div class="perf-track-head">
               <div class="track-name"><span class="dot" style="background:var(${t.colorVar});color:var(${t.colorVar});"></span><span>${t.name}</span></div>
-              <div class="perf-ms-row" style="width:110px;">
-                <button type="button" class="btn-sm p-mute ${mix.mute ? 'mute-on' : ''}">M</button>
-                <button type="button" class="btn-sm p-solo ${mix.solo ? 'solo-on' : ''}">S</button>
+              <div class="perf-mode-switch">
+                <button type="button" class="perf-mode-btn ${mode === 'vol' ? 'active' : ''}" data-m="vol">VOL</button>
+                <button type="button" class="perf-mode-btn ${mode === 'dly' ? 'active' : ''}" data-m="dly">DLY</button>
               </div>
             </div>
-            <div class="ctrl-block" style="margin:0;">
-              <div class="ctrl-row"><span class="lbl">Vol</span><span class="val mono">${Math.round(mix.vol * 100)}%</span></div>
-              <input type="range" class="p-vol" min="0" max="1" step="0.01" value="${mix.vol}" />
+            <div class="perf-ms-row">
+              <button type="button" class="btn-sm p-mute ${mix.mute ? 'mute-on' : ''}">M</button>
+              <button type="button" class="btn-sm p-solo ${mix.solo ? 'solo-on' : ''}">S</button>
             </div>
-            <div class="ctrl-block" style="margin:0;">
-              <div class="ctrl-row"><span class="lbl">Delay Send</span><span class="val mono">${Math.round(mix.delaySend * 100)}%</span></div>
-              <input type="range" class="p-dly" min="0" max="1" step="0.01" value="${mix.delaySend}" />
+            <div class="perf-slider-row">
+              <input type="range" class="p-val" min="0" max="1" step="0.01" value="${val}" />
+              <span class="val mono">${Math.round(val * 100)}%</span>
             </div>
           `;
+
+          card.querySelectorAll('.perf-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              perfSliderMode[t.id] = btn.dataset.m;
+              renderPerfTab();
+            });
+          });
+
           card.querySelector('.p-mute').addEventListener('click', () => {
             mix.mute = !mix.mute; renderSequencerGrid(); renderPerfTab(); syncJsonBox();
           });
           card.querySelector('.p-solo').addEventListener('click', () => {
             mix.solo = !mix.solo; renderSequencerGrid(); renderPerfTab(); syncJsonBox();
           });
-          const volIn = card.querySelector('.p-vol');
-          volIn.addEventListener('input', () => {
-            mix.vol = parseFloat(volIn.value);
-            card.querySelectorAll('.ctrl-row .val')[0].textContent = `${Math.round(mix.vol * 100)}%`;
+
+          const slider = card.querySelector('.p-val');
+          const valLabel = card.querySelector('.perf-slider-row .val');
+          slider.addEventListener('input', () => {
+            const v = parseFloat(slider.value);
+            if (perfSliderMode[t.id] === 'vol') {
+              mix.vol = v;
+            } else {
+              mix.delaySend = v;
+              if (t.id === 'chord') state.chordDelaySend = v;
+              if (t.id === 'snare') state.snareDelaySend = v;
+              syncSoundSliders();
+            }
+            valLabel.textContent = `${Math.round(v * 100)}%`;
             renderSequencerGrid(); syncJsonBox();
           });
-          const dlyIn = card.querySelector('.p-dly');
-          dlyIn.addEventListener('input', () => {
-            mix.delaySend = parseFloat(dlyIn.value);
-            if (t.id === 'chord') state.chordDelaySend = mix.delaySend;
-            if (t.id === 'snare') state.snareDelaySend = mix.delaySend;
-            card.querySelectorAll('.ctrl-row .val')[1].textContent = `${Math.round(mix.delaySend * 100)}%`;
-            syncSoundSliders(); renderSequencerGrid(); syncJsonBox();
-          });
+
           grid.appendChild(card);
         });
       }
 
       [['p_delayMix', 'delayMix', v => Number(v).toFixed(2)],
        ['p_delayFeedback', 'delayFeedback', v => Number(v).toFixed(2)],
-       ['p_reverbMix', 'reverbMix', v => Number(v).toFixed(2)],
        ['p_chordCutoff', 'chordCutoff', v => `${Math.round(v)} Hz`]].forEach(([pid, key, fmt]) => {
         const el = document.getElementById(pid);
         if (!el) return;
@@ -5156,6 +5297,17 @@
         TRACK_META.forEach(t => { state.mixer[t.id].mute = false; state.mixer[t.id].solo = false; });
         renderSequencerGrid(); renderPerfTab(); syncJsonBox();
       });
+
+      const mobileMoreBtn = document.getElementById('mobileMoreBtn');
+      if (mobileMoreBtn) {
+        mobileMoreBtn.addEventListener('click', () => {
+          const bar = document.querySelector('.transport-bar');
+          const expanded = bar.classList.toggle('mobile-expanded');
+          mobileMoreBtn.setAttribute('aria-expanded', String(expanded));
+          mobileMoreBtn.classList.toggle('btn-active', expanded);
+          mobileMoreBtn.textContent = expanded ? 'Less' : 'More';
+        });
+      }
 
       buildAutomationUI();
       buildStemButtons();
