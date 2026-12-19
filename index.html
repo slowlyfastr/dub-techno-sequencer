@@ -1671,58 +1671,62 @@
       color: #f0dfc4;
     }
 
-    /* Performance Focus Mode (ON/OFF) */
-    body.perf-focus .tabs-nav,
-    body.perf-focus .brand,
-    body.perf-focus .transport-bottom,
-    body.perf-focus #mobileMoreBtn,
-    body.perf-focus #presetSelect,
-    body.perf-focus .transport-controls .ctrl-pill {
-      display: none !important;
-    }
+	/* Performance Focus Mode (ON/OFF) */
+	body.perf-focus .tabs-nav,
+	body.perf-focus .brand > :not(.scope-cluster),
+	body.perf-focus .scope-modes,
+	body.perf-focus .transport-bottom,
+	body.perf-focus #mobileMoreBtn,
+	body.perf-focus #presetSelect,
+	body.perf-focus .transport-controls .ctrl-pill {
+	  display: none !important;
+	}
 
-    body.perf-focus .transport-bar {
-      padding: 6px 10px;
-    }
+	body.perf-focus .transport-bar {
+	  padding: 6px 10px;
+	}
 
-    body.perf-focus .transport-top {
-      justify-content: center;
-    }
+	body.perf-focus .transport-top {
+	  display: flex;
+	  flex-wrap: nowrap;
+	  align-items: center;
+	  justify-content: center;
+	  gap: 10px;
+	}
 
-    body.perf-focus #playBtn {
-      width: 100%;
-      max-width: 320px;
-    }
+	body.perf-focus .brand {
+	  width: auto;
+	  flex-shrink: 0;
+	  order: 1; /* oscyloskop wyląduje po lewej stronie przycisku PLAY */
+	}
 
-    body.perf-focus #perfFocusBtn {
-      background: rgba(224, 159, 62, 0.2);
-      color: var(--accent);
-      border-color: rgba(224, 159, 62, 0.65);
-      box-shadow: 0 0 8px rgba(224, 159, 62, 0.2);
-    }
+	body.perf-focus .transport-controls {
+	  width: auto !important;
+	  flex: 1 1 auto;
+	  max-width: 320px;
+	  order: 2;
+	}
 
-    /* Single-row scrollable tabs with short labels on mobile */
-    @media (max-width: 820px) {
-      .tabs-nav {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        padding: 4px;
-        gap: 4px;
-      }
-      .tabs-nav::-webkit-scrollbar {
-        display: none;
-      }
-      .tab-btn {
-        flex: 0 0 auto;
-        white-space: nowrap;
-        padding: 6px 10px;
-        font-size: 0.74rem;
-      }
-      .lbl-full { display: none; }
-      .lbl-short { display: inline; }
-    }
+	body.perf-focus .scope-cluster {
+	  display: flex !important;
+	}
+
+	body.perf-focus .scope-box {
+	  width: 120px; /* możesz zmniejszyć np. do 96px na bardzo wąskie ekrany */
+	  height: 34px;
+	}
+
+	body.perf-focus #playBtn {
+	  width: 100%;
+	  max-width: 320px;
+	}
+
+	body.perf-focus #perfFocusBtn {
+	  background: rgba(224, 159, 62, 0.2);
+	  color: var(--accent);
+	  border-color: rgba(224, 159, 62, 0.65);
+	  box-shadow: 0 0 8px rgba(224, 159, 62, 0.2);
+	}
 
     /* === v5.9: 4-SLOT CHAIN BAR & DELAY CHARACTER === */
     .seg-group--chain {
