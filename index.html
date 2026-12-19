@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.9.1</title>
+  <title>Dub Techno Sequencer · v5.10.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1843,6 +1843,67 @@
         white-space: nowrap;
       }
     }
+
+    /* === v5.10.0: SOUNDS RACK LAYOUT & SPLIT PAIRS === */
+    .sounds-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chord-rack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .sub-rack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 1024px) {
+      .chord-rack-grid, .sub-rack-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .rack-col {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rack-col-title {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      font-weight: 700;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pair-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .pair-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .pair-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      gap: 4px;
+    }
+    .pair-head .lbl { color: var(--muted); }
+    .pair-head .val { color: #b7a892; font-weight: 600; }
+
   </style>
 </head>
 <body>
@@ -1855,7 +1916,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.9.1</span>
+              <span class="brand-ver mono" title="Build version">v5.10.0</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -2099,8 +2160,8 @@
 
     <!-- TAB 2: BRZMIENIA -->
     <section id="tab-sounds" class="tab-panel">
-      <div class="grid-2">
-        <!-- CHORD / SYNTH -->
+      <div class="sounds-stack">
+        <!-- CHORD / SYNTH (FULL WIDTH RACK) -->
         <div class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--chord);"></span>CHORD / SYNTH</h2>
@@ -2109,89 +2170,115 @@
               <button id="testChordBtn" class="btn-sm btn-active">▶ Test Chord</button>
             </div>
           </div>
-          <div class="mini-grid">
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Engine</span></div>
-              <select id="synthEngine">
-                <option value="dub_stab">Dub Chord Stab</option>
-                <option value="fm_rhodes">FM Electric Keys</option>
-                <option value="warm_pad">Warm Analog Pad</option>
-                <option value="acid_pluck">Resonant Pluck</option>
-                <option value="glass_organ">Glass Fifths / Organ</option>
-                <option value="basic_channel">Basic Channel Tape Chord</option>
-                <option value="sub_organ">Deep M1 / Sub Organ</option>
-                <option value="wavetable_shimmer">Detuned Shimmer Pad</option>
-                <option value="analog_brass">Dark Analog Brass Stab</option>
-              </select>
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Voicing</span></div>
-              <select id="chordVoicing">
-                <option value="scale">Scale</option>
-                <option value="minor7">Minor 7 [0, 3, 7, 10]</option>
-                <option value="minor9">Minor 9 [0, 3, 7, 10, 14]</option>
-                <option value="minor11">Minor 11 [0, 3, 7, 10, 14, 17]</option>
-                <option value="sus2">Sus2 [0, 2, 7, 12]</option>
-                <option value="fifth_stack">Fifths [0, 7, 12, 19]</option>
-              </select>
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Filter Type</span></div>
-              <select id="chordFilterType">
-                <option value="lowpass">Lowpass</option>
-                <option value="bandpass">Bandpass</option>
-                <option value="highpass">Highpass</option>
-              </select>
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Cutoff (Hz)</span><span class="val mono" id="v_chordCutoff">680 Hz</span></div>
-              <input type="range" id="chordCutoff" min="120" max="5000" step="10" value="680" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Resonance (Q)</span><span class="val mono" id="v_chordRes">4.2</span></div>
-              <input type="range" id="chordRes" min="0.5" max="16" step="0.1" value="4.2" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Timbre / Drive / FM</span><span class="val mono" id="v_timbreAmount">0.35</span></div>
-              <input type="range" id="timbreAmount" min="0" max="1" step="0.01" value="0.35" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Filter Env Amt (Hz)</span><span class="val mono" id="v_chordFiltEnvAmt">1100 Hz</span></div>
-              <input type="range" id="chordFiltEnvAmt" min="0" max="4500" step="20" value="1100" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Filter Attack / Decay (s)</span><span class="val mono" id="v_chordFiltAD">0.01 / 0.38</span></div>
-              <div style="display:flex;gap:6px;">
-                <input type="range" id="chordFiltAttack" min="0.002" max="0.45" step="0.002" value="0.01" style="flex:1;" />
-                <input type="range" id="chordFiltDecay" min="0.04" max="1.8" step="0.02" value="0.38" style="flex:1;" />
+          <div class="chord-rack-grid">
+            <div class="rack-col">
+              <div class="rack-col-title">Voice &amp; Character</div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Engine</span></div>
+                <select id="synthEngine">
+                  <option value="dub_stab">Dub Chord Stab</option>
+                  <option value="fm_rhodes">FM Electric Keys</option>
+                  <option value="warm_pad">Warm Analog Pad</option>
+                  <option value="acid_pluck">Resonant Pluck</option>
+                  <option value="glass_organ">Glass Fifths / Organ</option>
+                  <option value="basic_channel">Basic Channel Tape Chord</option>
+                  <option value="sub_organ">Deep M1 / Sub Organ</option>
+                  <option value="wavetable_shimmer">Detuned Shimmer Pad</option>
+                  <option value="analog_brass">Dark Analog Brass Stab</option>
+                </select>
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Voicing</span></div>
+                <select id="chordVoicing">
+                  <option value="scale">Scale</option>
+                  <option value="minor7">Minor 7 [0, 3, 7, 10]</option>
+                  <option value="minor9">Minor 9 [0, 3, 7, 10, 14]</option>
+                  <option value="minor11">Minor 11 [0, 3, 7, 10, 14, 17]</option>
+                  <option value="sus2">Sus2 [0, 2, 7, 12]</option>
+                  <option value="fifth_stack">Fifths [0, 7, 12, 19]</option>
+                </select>
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Timbre / Drive / FM</span><span class="val mono" id="v_timbreAmount">0.35</span></div>
+                <input type="range" id="timbreAmount" min="0" max="1" step="0.01" value="0.35" />
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Stereo Spread</span><span class="val mono" id="v_chordSpread">0.65</span></div>
+                <input type="range" id="chordSpread" min="0" max="1" step="0.01" value="0.65" />
               </div>
             </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Amp Attack / Decay (s)</span><span class="val mono" id="v_chordAmpAD">0.01 / 0.55</span></div>
-              <div style="display:flex;gap:6px;">
-                <input type="range" id="chordAttack" min="0.003" max="0.45" step="0.003" value="0.01" style="flex:1;" />
-                <input type="range" id="chordDecay" min="0.10" max="2.2" step="0.02" value="0.55" style="flex:1;" />
+
+            <div class="rack-col">
+              <div class="rack-col-title">Filter &amp; Envelope</div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Filter Type</span></div>
+                <select id="chordFilterType">
+                  <option value="lowpass">Lowpass</option>
+                  <option value="bandpass">Bandpass</option>
+                  <option value="highpass">Highpass</option>
+                </select>
+              </div>
+              <div class="pair-row">
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Cutoff</span><span class="val mono" id="v_chordCutoff">680 Hz</span></div>
+                  <input type="range" id="chordCutoff" min="120" max="5000" step="10" value="680" />
+                </div>
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Res (Q)</span><span class="val mono" id="v_chordRes">4.2</span></div>
+                  <input type="range" id="chordRes" min="0.5" max="16" step="0.1" value="4.2" />
+                </div>
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Filter Env Amt</span><span class="val mono" id="v_chordFiltEnvAmt">1100 Hz</span></div>
+                <input type="range" id="chordFiltEnvAmt" min="0" max="4500" step="20" value="1100" />
+              </div>
+              <div class="pair-row">
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Filt Atk</span><span class="val mono" id="v_chordFiltAttack">0.012 s</span></div>
+                  <input type="range" id="chordFiltAttack" min="0.002" max="0.45" step="0.002" value="0.01" />
+                </div>
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Filt Dec</span><span class="val mono" id="v_chordFiltDecay">0.38 s</span></div>
+                  <input type="range" id="chordFiltDecay" min="0.04" max="1.8" step="0.02" value="0.38" />
+                </div>
               </div>
             </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Stereo Spread</span><span class="val mono" id="v_chordSpread">0.65</span></div>
-              <input type="range" id="chordSpread" min="0" max="1" step="0.01" value="0.65" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Sidechain (Ducking)</span><span class="val mono" id="v_chordSidechain">0.35</span></div>
-              <input type="range" id="chordSidechain" min="0" max="1" step="0.01" value="0.35" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Reverb Send / Delay Send</span><span class="val mono" id="v_chordSends">0.32 / 0.65</span></div>
-              <div style="display:flex;gap:6px;">
-                <input type="range" id="chordReverbSend" min="0" max="1" step="0.01" value="0.32" style="flex:1;" />
-                <input type="range" id="chordDelaySend" min="0" max="1" step="0.01" value="0.65" style="flex:1;" />
+
+            <div class="rack-col">
+              <div class="rack-col-title">Amp, Tail &amp; Sends</div>
+              <div class="pair-row">
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Amp Atk</span><span class="val mono" id="v_chordAttack">0.010 s</span></div>
+                  <input type="range" id="chordAttack" min="0.003" max="0.45" step="0.003" value="0.01" />
+                </div>
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Amp Dec</span><span class="val mono" id="v_chordDecay">0.55 s</span></div>
+                  <input type="range" id="chordDecay" min="0.10" max="2.2" step="0.02" value="0.55" />
+                </div>
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Release Tail</span><span class="val mono" id="v_chordRelease">0.35 s</span></div>
+                <input type="range" id="chordRelease" min="0.05" max="2.5" step="0.02" value="0.35" />
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Sidechain (Ducking)</span><span class="val mono" id="v_chordSidechain">0.35</span></div>
+                <input type="range" id="chordSidechain" min="0" max="1" step="0.01" value="0.35" />
+              </div>
+              <div class="pair-row">
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Rev Send</span><span class="val mono" id="v_chordReverbSend">0.32</span></div>
+                  <input type="range" id="chordReverbSend" min="0" max="1" step="0.01" value="0.32" />
+                </div>
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Dly Send</span><span class="val mono" id="v_chordDelaySend">0.65</span></div>
+                  <input type="range" id="chordDelaySend" min="0" max="1" step="0.01" value="0.65" />
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- SUB-BASS -->
+        <!-- SUB-BASS (FULL WIDTH SMALLER COUSIN) -->
         <div class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--sub);"></span>SUB-BASS</h2>
@@ -2200,128 +2287,148 @@
               <button id="testSubBtn" class="btn-sm btn-active">▶ Test Sub</button>
             </div>
           </div>
-          <div class="mini-grid">
-            <div class="ctrl-block" style="grid-column: 1 / -1;">
-              <div class="ctrl-row"><span class="lbl">Engine</span></div>
-              <select id="subEngine">
-                <option value="triangle">Warm Triangle</option>
-                <option value="sine">Pure Sub Sine</option>
-                <option value="sawtooth">Dub Saw Lowpass</option>
-                <option value="fm_punch">FM Punch Sub</option>
-                <option value="reese_sub">Subtle Reese</option>
-                <option value="square_dub">Hollow Square Sub</option>
-                <option value="analog_pluck">Analog Bass Pluck</option>
-              </select>
+          <div class="sub-rack-grid">
+            <div class="rack-col">
+              <div class="rack-col-title">Engine &amp; Glide</div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Engine</span></div>
+                <select id="subEngine">
+                  <option value="triangle">Warm Triangle</option>
+                  <option value="sine">Pure Sub Sine</option>
+                  <option value="sawtooth">Dub Saw Lowpass</option>
+                  <option value="fm_punch">FM Punch Sub</option>
+                  <option value="reese_sub">Subtle Reese</option>
+                  <option value="square_dub">Hollow Square Sub</option>
+                  <option value="analog_pluck">Analog Bass Pluck</option>
+                </select>
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Glide / Portamento</span><span class="val mono" id="v_subGlide">0.040 s</span></div>
+                <input type="range" id="subGlide" min="0" max="0.25" step="0.005" value="0.04" />
+              </div>
             </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Cutoff (Hz)</span><span class="val mono" id="v_subCutoff">220 Hz</span></div>
-              <input type="range" id="subCutoff" min="80" max="950" step="5" value="220" />
+            <div class="rack-col">
+              <div class="rack-col-title">Filter &amp; Env</div>
+              <div class="pair-row">
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Cutoff</span><span class="val mono" id="v_subCutoff">220 Hz</span></div>
+                  <input type="range" id="subCutoff" min="80" max="950" step="5" value="220" />
+                </div>
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Res (Q)</span><span class="val mono" id="v_subRes">1.5</span></div>
+                  <input type="range" id="subRes" min="0.5" max="10" step="0.1" value="1.5" />
+                </div>
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Filter Env Amt</span><span class="val mono" id="v_subFiltEnvAmt">140 Hz</span></div>
+                <input type="range" id="subFiltEnvAmt" min="0" max="1200" step="10" value="140" />
+              </div>
             </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Resonance (Q)</span><span class="val mono" id="v_subRes">1.5</span></div>
-              <input type="range" id="subRes" min="0.5" max="10" step="0.1" value="1.5" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Decay (s)</span><span class="val mono" id="v_subDecay">0.48 s</span></div>
-              <input type="range" id="subDecay" min="0.12" max="1.2" step="0.02" value="0.48" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Drive</span><span class="val mono" id="v_subDrive">0.20</span></div>
-              <input type="range" id="subDrive" min="0" max="1" step="0.01" value="0.2" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Glide / Portamento (s)</span><span class="val mono" id="v_subGlide">0.04 s</span></div>
-              <input type="range" id="subGlide" min="0" max="0.25" step="0.005" value="0.04" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Sidechain (Ducking)</span><span class="val mono" id="v_subSidechain">0.65</span></div>
-              <input type="range" id="subSidechain" min="0" max="1" step="0.01" value="0.65" />
-            </div>
-          </div>
-        </div>
-
-        <!-- KICK -->
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title"><span class="dot" style="background:var(--kick);"></span>KICK</h2>
-            <div class="card-head-actions">
-              <div class="wave-mini" title="Kick waveform preview"><canvas id="waveKick"></canvas></div>
-              <button id="tuneKickBtn" class="btn-sm" title="Tune kick to root note">Tune to Root</button>
-              <button id="testKickBtn" class="btn-sm btn-active">▶ Test Kick</button>
-            </div>
-          </div>
-          <div class="mini-grid">
-            <div class="ctrl-block" style="grid-column: 1 / -1;">
-              <div class="ctrl-row"><span class="lbl">Engine</span></div>
-              <select id="kickEngine">
-                <option value="deep_sine">Deep Sine</option>
-                <option value="punch_909">Punch 909</option>
-                <option value="sub_boom">Sub Boom</option>
-              </select>
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Pitch (Hz)</span><span class="val mono" id="v_kickPitch">45 Hz</span></div>
-              <input type="range" id="kickPitch" min="35" max="65" step="0.5" value="45" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Decay (s)</span><span class="val mono" id="v_kickDecay">0.38 s</span></div>
-              <input type="range" id="kickDecay" min="0.18" max="0.85" step="0.01" value="0.38" />
-            </div>
-            <div class="ctrl-block" style="grid-column: 1 / -1;">
-              <div class="ctrl-row"><span class="lbl">Drive</span><span class="val mono" id="v_kickDrive">0.15</span></div>
-              <input type="range" id="kickDrive" min="0" max="1" step="0.01" value="0.15" />
+            <div class="rack-col">
+              <div class="rack-col-title">Body &amp; Ducking</div>
+              <div class="pair-row">
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Decay</span><span class="val mono" id="v_subDecay">0.48 s</span></div>
+                  <input type="range" id="subDecay" min="0.12" max="1.2" step="0.02" value="0.48" />
+                </div>
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Drive</span><span class="val mono" id="v_subDrive">0.20</span></div>
+                  <input type="range" id="subDrive" min="0" max="1" step="0.01" value="0.2" />
+                </div>
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Sidechain (Ducking)</span><span class="val mono" id="v_subSidechain">0.65</span></div>
+                <input type="range" id="subSidechain" min="0" max="1" step="0.01" value="0.65" />
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- SNARE / RIMSHOT -->
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title"><span class="dot" style="background:var(--snare);"></span>SNARE / RIMSHOT</h2>
-            <div class="card-head-actions">
-              <div class="wave-mini" title="Snare waveform preview"><canvas id="waveSnare"></canvas></div>
-              <button id="testSnareBtn" class="btn-sm btn-active">▶ Test Snare</button>
+        <!-- KICK & SNARE (2-COL RHYTHM) -->
+        <div class="grid-2">
+          <!-- KICK -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title"><span class="dot" style="background:var(--kick);"></span>KICK</h2>
+              <div class="card-head-actions">
+                <div class="wave-mini" title="Kick waveform preview"><canvas id="waveKick"></canvas></div>
+                <button id="tuneKickBtn" class="btn-sm" title="Tune kick to root note">Tune to Root</button>
+                <button id="testKickBtn" class="btn-sm btn-active">▶ Test Kick</button>
+              </div>
+            </div>
+            <div class="mini-grid">
+              <div class="ctrl-block" style="grid-column: 1 / -1;">
+                <div class="ctrl-row"><span class="lbl">Engine</span></div>
+                <select id="kickEngine">
+                  <option value="deep_sine">Deep Sine</option>
+                  <option value="punch_909">Punch 909</option>
+                  <option value="sub_boom">Sub Boom</option>
+                </select>
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Pitch (Hz)</span><span class="val mono" id="v_kickPitch">45 Hz</span></div>
+                <input type="range" id="kickPitch" min="35" max="65" step="0.5" value="45" />
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Decay (s)</span><span class="val mono" id="v_kickDecay">0.38 s</span></div>
+                <input type="range" id="kickDecay" min="0.18" max="0.85" step="0.01" value="0.38" />
+              </div>
+              <div class="ctrl-block" style="grid-column: 1 / -1;">
+                <div class="ctrl-row"><span class="lbl">Drive</span><span class="val mono" id="v_kickDrive">0.15</span></div>
+                <input type="range" id="kickDrive" min="0" max="1" step="0.01" value="0.15" />
+              </div>
             </div>
           </div>
-          <div class="mini-grid">
-            <div class="ctrl-block" style="grid-column: 1 / -1;">
-              <div class="ctrl-row"><span class="lbl">Engine</span></div>
-              <select id="snareEngine">
-                <option value="dub_rim">Dub Rim</option>
-                <option value="ghost_snare">Ghost Snare</option>
-                <option value="tape_clap">Tape Clap</option>
-                <option value="metal_hit">Metal Hit</option>
-              </select>
+
+          <!-- SNARE / RIMSHOT -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title"><span class="dot" style="background:var(--snare);"></span>SNARE / RIMSHOT</h2>
+              <div class="card-head-actions">
+                <div class="wave-mini" title="Snare waveform preview"><canvas id="waveSnare"></canvas></div>
+                <button id="testSnareBtn" class="btn-sm btn-active">▶ Test Snare</button>
+              </div>
             </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Tone (Hz)</span><span class="val mono" id="v_snareTone">420 Hz</span></div>
-              <input type="range" id="snareTone" min="160" max="1400" step="10" value="420" />
+            <div class="mini-grid">
+              <div class="ctrl-block" style="grid-column: 1 / -1;">
+                <div class="ctrl-row"><span class="lbl">Engine</span></div>
+                <select id="snareEngine">
+                  <option value="dub_rim">Dub Rim</option>
+                  <option value="ghost_snare">Ghost Snare</option>
+                  <option value="tape_clap">Tape Clap</option>
+                  <option value="metal_hit">Metal Hit</option>
+                </select>
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Tone (Hz)</span><span class="val mono" id="v_snareTone">420 Hz</span></div>
+                <input type="range" id="snareTone" min="160" max="1400" step="10" value="420" />
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Filter (Hz)</span><span class="val mono" id="v_snareFilter">2400 Hz</span></div>
+                <input type="range" id="snareFilter" min="400" max="6500" step="50" value="2400" />
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Decay (s)</span><span class="val mono" id="v_snareDecay">0.12 s</span></div>
+                <input type="range" id="snareDecay" min="0.04" max="0.40" step="0.01" value="0.12" />
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Drive</span><span class="val mono" id="v_snareDrive">0.20</span></div>
+                <input type="range" id="snareDrive" min="0" max="1" step="0.01" value="0.2" />
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Reverb Send</span><span class="val mono" id="v_snareReverbSend">0.42</span></div>
+                <input type="range" id="snareReverbSend" min="0" max="1" step="0.01" value="0.42" />
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Delay Send</span><span class="val mono" id="v_snareDelaySend">0.78</span></div>
+                <input type="range" id="snareDelaySend" min="0" max="1" step="0.01" value="0.78" />
+              </div>
             </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Filter (Hz)</span><span class="val mono" id="v_snareFilter">2400 Hz</span></div>
-              <input type="range" id="snareFilter" min="400" max="6500" step="50" value="2400" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Decay (s)</span><span class="val mono" id="v_snareDecay">0.12 s</span></div>
-              <input type="range" id="snareDecay" min="0.04" max="0.40" step="0.01" value="0.12" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Drive</span><span class="val mono" id="v_snareDrive">0.20</span></div>
-              <input type="range" id="snareDrive" min="0" max="1" step="0.01" value="0.2" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Reverb Send</span><span class="val mono" id="v_snareReverbSend">0.42</span></div>
-              <input type="range" id="snareReverbSend" min="0" max="1" step="0.01" value="0.42" />
-            </div>
-            <div class="ctrl-block">
-              <div class="ctrl-row"><span class="lbl">Delay Send</span><span class="val mono" id="v_snareDelaySend">0.78</span></div>
-              <input type="range" id="snareDelaySend" min="0" max="1" step="0.01" value="0.78" />
-            </div>
-          </div>
-          <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;">
-            <div class="ctrl-block" style="margin:0;">
-              <div class="ctrl-row"><span class="lbl">Hat Tone (CH / OH Highpass Hz)</span><span class="val mono" id="v_hatTone">7600 Hz</span></div>
-              <input type="range" id="hatTone" min="4000" max="12000" step="100" value="7600" />
+            <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;">
+              <div class="ctrl-block" style="margin:0;">
+                <div class="ctrl-row"><span class="lbl">Hat Tone (CH / OH Highpass Hz)</span><span class="val mono" id="v_hatTone">7600 Hz</span></div>
+                <input type="range" id="hatTone" min="4000" max="12000" step="100" value="7600" />
+              </div>
             </div>
           </div>
         </div>
@@ -2716,6 +2823,7 @@
           chordFiltDecay: cfg.chordFiltDecay ?? 0.38,
           chordAttack: cfg.chordAttack ?? 0.01,
           chordDecay: cfg.chordDecay,
+          chordRelease: cfg.chordRelease ?? 0.35,
           timbreAmount: cfg.timbreAmount,
           chordSpread: cfg.chordSpread ?? 0.65,
           chordSidechain: cfg.chordSidechain ?? 0.35,
@@ -2729,6 +2837,7 @@
           subDrive: cfg.subDrive ?? 0.2,
           subGlide: cfg.subGlide ?? 0.04,
           subSidechain: cfg.subSidechain ?? 0.65,
+          subFiltEnvAmt: cfg.subFiltEnvAmt ?? 140,
           kickEngine: cfg.kickEngine,
           kickPitch: cfg.kickPitch ?? 45,
           kickDecay: cfg.kickDecay ?? 0.38,
@@ -3795,9 +3904,13 @@
         const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.Q.value = res;
+        const subEnv = clamp(snap.subFiltEnvAmt ?? 140, 0, 1200);
         if (engine === 'analog_pluck') {
-          filter.frequency.setValueAtTime(safeFreq(cutoff * 3.1), when);
+          filter.frequency.setValueAtTime(safeFreq(cutoff * 3.1 + subEnv * 0.4), when);
           filter.frequency.exponentialRampToValueAtTime(safeFreq(cutoff * 0.7), when + Math.min(decay * 0.75, 0.35));
+        } else if (subEnv > 1) {
+          filter.frequency.setValueAtTime(safeFreq(cutoff + subEnv), when);
+          filter.frequency.exponentialRampToValueAtTime(cutoff, when + Math.min(decay * 0.7, 0.32));
         } else {
           filter.frequency.setValueAtTime(cutoff, when);
         }
@@ -3893,7 +4006,8 @@
         const fAtk = clamp(snap.chordFiltAttack ?? 0.012, 0.002, 0.5);
         const fDec = clamp(snap.chordFiltDecay ?? 0.38, 0.04, 1.9);
         const atk = clamp(snap.chordAttack ?? 0.01, 0.003, 0.5);
-        const dur = clamp((snap.chordDecay ?? 0.55) * (opts.decayScale || 1), 0.08, 2.5);
+        const rel = clamp(snap.chordRelease ?? 0.35, 0.05, 2.5);
+        const dur = clamp((snap.chordDecay ?? 0.55) * (opts.decayScale || 1) + rel * 0.35, 0.08, 3.4);
         const spread = clamp(snap.chordSpread ?? 0.65, 0, 1);
 
         const voicingKey = snap.chordVoicing || 'minor9';
@@ -5142,6 +5256,8 @@
           ['chordFiltEnvAmt', v => `${Math.round(v)} Hz`],
           ['chordSpread', v => Number(v).toFixed(2)],
           ['chordSidechain', v => Number(v).toFixed(2)],
+          ['chordRelease', v => `${Number(v).toFixed(2)} s`],
+          ['subFiltEnvAmt', v => `${Math.round(v)} Hz`],
           ['subCutoff', v => `${Math.round(v)} Hz`],
           ['subRes', v => Number(v).toFixed(1)],
           ['subDecay', v => `${Number(v).toFixed(2)} s`],
@@ -5191,13 +5307,20 @@
 		document.getElementById('masterVolTop').value = state.masterVol;
         document.getElementById('v_masterVolTop').textContent = Number(state.masterVol).toFixed(2);
 
-        ['chordFiltAttack', 'chordFiltDecay', 'chordAttack', 'chordDecay', 'chordReverbSend', 'chordDelaySend'].forEach(id => {
+        ['chordFiltAttack', 'chordFiltDecay', 'chordAttack', 'chordDecay', 'chordRelease', 'chordReverbSend', 'chordDelaySend'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.value = state[id];
         });
-        document.getElementById('v_chordFiltAD').textContent = `${Number(state.chordFiltAttack).toFixed(3)} / ${Number(state.chordFiltDecay).toFixed(2)}`;
-        document.getElementById('v_chordAmpAD').textContent = `${Number(state.chordAttack).toFixed(3)} / ${Number(state.chordDecay).toFixed(2)}`;
-        document.getElementById('v_chordSends').textContent = `${Number(state.chordReverbSend).toFixed(2)} / ${Number(state.chordDelaySend).toFixed(2)}`;
+        const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        setTxt('v_chordFiltAttack', `${Number(state.chordFiltAttack).toFixed(3)} s`);
+        setTxt('v_chordFiltDecay', `${Number(state.chordFiltDecay).toFixed(2)} s`);
+        setTxt('v_chordAttack', `${Number(state.chordAttack).toFixed(3)} s`);
+        setTxt('v_chordDecay', `${Number(state.chordDecay).toFixed(2)} s`);
+        setTxt('v_chordRelease', `${Number(state.chordRelease).toFixed(2)} s`);
+        setTxt('v_chordReverbSend', Number(state.chordReverbSend).toFixed(2));
+        setTxt('v_chordDelaySend', Number(state.chordDelaySend).toFixed(2));
+        setTxt('v_subGlide', `${Number(state.subGlide).toFixed(3)} s`);
+        setTxt('v_subFiltEnvAmt', `${Math.round(state.subFiltEnvAmt)} Hz`);
 
         ['rootMidi', 'scale', 'synthEngine', 'chordVoicing', 'chordFilterType', 'subEngine', 'kickEngine', 'snareEngine', 'delayMode', 'delayChar', 'noiseType', 'noiseFilterType'].forEach(id => {
           const el = document.getElementById(id);
@@ -5251,6 +5374,7 @@
             filtDecay: s.chordFiltDecay,
             attack: s.chordAttack,
             decay: s.chordDecay,
+            release: s.chordRelease,
             timbreAmount: s.timbreAmount,
             spread: s.chordSpread,
             sidechain: s.chordSidechain,
@@ -5269,6 +5393,7 @@
             drive: s.subDrive,
             glide: s.subGlide,
             sidechain: s.subSidechain,
+            filtEnvAmt: s.subFiltEnvAmt,
             stepSemitone: s.subStepSemitone,
             lastSkipEvery: s.subLastSkipEvery
           },
@@ -5338,8 +5463,8 @@
       [
         'bpm', 'swing', 'subStepSemitone', 'chordAltSemitone', 'chordLastSemitone',
         'chordCutoff', 'chordRes', 'timbreAmount', 'chordFiltEnvAmt', 'chordFiltAttack', 'chordFiltDecay',
-        'chordAttack', 'chordDecay', 'chordSpread', 'chordSidechain', 'chordReverbSend', 'chordDelaySend',
-        'subCutoff', 'subRes', 'subDecay', 'subDrive', 'subGlide', 'subSidechain',
+        'chordAttack', 'chordDecay', 'chordRelease', 'chordSpread', 'chordSidechain', 'chordReverbSend', 'chordDelaySend',
+        'subCutoff', 'subRes', 'subDecay', 'subDrive', 'subGlide', 'subSidechain', 'subFiltEnvAmt',
         'kickPitch', 'kickDecay', 'kickDrive',
         'snareTone', 'snareFilter', 'snareDecay', 'snareDrive', 'snareReverbSend', 'snareDelaySend',
         'hatTone',
@@ -5550,6 +5675,7 @@
             if (c.filtDecay !== undefined) base.chordFiltDecay = c.filtDecay;
             if (c.attack !== undefined) base.chordAttack = c.attack;
             if (c.decay !== undefined) base.chordDecay = c.decay;
+            if (c.release !== undefined) base.chordRelease = c.release;
             if (c.timbreAmount !== undefined) base.timbreAmount = c.timbreAmount;
             if (c.spread !== undefined) base.chordSpread = c.spread;
             if (c.sidechain !== undefined) base.chordSidechain = c.sidechain;
@@ -5569,6 +5695,7 @@
             if (sb.drive !== undefined) base.subDrive = sb.drive;
             if (sb.glide !== undefined) base.subGlide = sb.glide;
             if (sb.sidechain !== undefined) base.subSidechain = sb.sidechain;
+            if (sb.filtEnvAmt !== undefined) base.subFiltEnvAmt = sb.filtEnvAmt;
             if (sb.stepSemitone !== undefined) base.subStepSemitone = sb.stepSemitone;
             if (sb.lastSkipEvery !== undefined) base.subLastSkipEvery = sb.lastSkipEvery;
           }
