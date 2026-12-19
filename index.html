@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.10.0</title>
+  <title>Dub Techno Sequencer · v5.10.3</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -58,8 +58,7 @@
     }
 
     .transport-bar {
-      position: sticky;
-      top: 0;
+      position: relative;
       z-index: 40;
       background: var(--panel);
       border: 1px solid var(--border);
@@ -1844,6 +1843,44 @@
       }
     }
 
+    /* === v5.10.2: LARGER FILTER, ENV & WAVE VISUALIZATIONS === */
+    .viz-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 720px) {
+      .viz-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+    .viz-mini {
+      position: relative;
+      width: 100%;
+      height: 68px;
+      background: var(--scope-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .viz-mini canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .viz-mini-label {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 0.58rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      pointer-events: none;
+      z-index: 2;
+    }
+
     /* === v5.10.0: SOUNDS RACK LAYOUT & SPLIT PAIRS === */
     .sounds-stack {
       display: flex;
@@ -1916,7 +1953,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.10.0</span>
+              <span class="brand-ver mono" title="Build version">v5.10.3</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -2166,8 +2203,21 @@
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--chord);"></span>CHORD / SYNTH</h2>
             <div class="card-head-actions">
-              <div class="wave-mini" title="Chord waveform preview"><canvas id="waveChord"></canvas></div>
               <button id="testChordBtn" class="btn-sm btn-active">▶ Test Chord</button>
+            </div>
+          </div>
+          <div class="viz-strip">
+            <div class="viz-mini" title="Chord waveform preview">
+              <span class="viz-mini-label mono">WAVE</span>
+              <canvas id="waveChord"></canvas>
+            </div>
+            <div class="viz-mini" title="Chord Filter Curve (Type, Cutoff, Res Q)">
+              <span class="viz-mini-label mono">FILT</span>
+              <canvas id="vizChordFilter"></canvas>
+            </div>
+            <div class="viz-mini" title="Chord Envelopes (Amp solid, Filter dashed)">
+              <span class="viz-mini-label mono">ENV</span>
+              <canvas id="vizChordEnv"></canvas>
             </div>
           </div>
           <div class="chord-rack-grid">
@@ -2283,8 +2333,21 @@
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--sub);"></span>SUB-BASS</h2>
             <div class="card-head-actions">
-              <div class="wave-mini" title="Sub-bass waveform preview"><canvas id="waveSub"></canvas></div>
               <button id="testSubBtn" class="btn-sm btn-active">▶ Test Sub</button>
+            </div>
+          </div>
+          <div class="viz-strip">
+            <div class="viz-mini" title="Sub-bass waveform preview">
+              <span class="viz-mini-label mono">WAVE</span>
+              <canvas id="waveSub"></canvas>
+            </div>
+            <div class="viz-mini" title="Sub Filter Curve (Cutoff, Res Q)">
+              <span class="viz-mini-label mono">FILT</span>
+              <canvas id="vizSubFilter"></canvas>
+            </div>
+            <div class="viz-mini" title="Sub Amp & Filter Envelope">
+              <span class="viz-mini-label mono">ENV</span>
+              <canvas id="vizSubEnv"></canvas>
             </div>
           </div>
           <div class="sub-rack-grid">
@@ -2424,11 +2487,31 @@
                 <input type="range" id="snareDelaySend" min="0" max="1" step="0.01" value="0.78" />
               </div>
             </div>
-            <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;">
-              <div class="ctrl-block" style="margin:0;">
-                <div class="ctrl-row"><span class="lbl">Hat Tone (CH / OH Highpass Hz)</span><span class="val mono" id="v_hatTone">7600 Hz</span></div>
-                <input type="range" id="hatTone" min="4000" max="12000" step="100" value="7600" />
-              </div>
+
+          </div>
+        </div>
+
+        <!-- HI-HATS (CH / OH) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><span class="dot" style="background:var(--oh);"></span>HI-HATS (CH / OH)</h2>
+            <div class="card-head-actions">
+              <button id="testChBtn" class="btn-sm btn-active">▶ Test CH</button>
+              <button id="testOhBtn" class="btn-sm btn-active">▶ Test OH</button>
+            </div>
+          </div>
+          <div class="sub-rack-grid">
+            <div class="ctrl-block" style="margin:0;">
+              <div class="ctrl-row"><span class="lbl">Hat Tone (HP)</span><span class="val mono" id="v_hatTone">7600 Hz</span></div>
+              <input type="range" id="hatTone" min="4000" max="12000" step="100" value="7600" />
+            </div>
+            <div class="ctrl-block" style="margin:0;">
+              <div class="ctrl-row"><span class="lbl">CH Decay</span><span class="val mono" id="v_chDecay">0.042 s</span></div>
+              <input type="range" id="chDecay" min="0.015" max="0.14" step="0.002" value="0.042" />
+            </div>
+            <div class="ctrl-block" style="margin:0;">
+              <div class="ctrl-row"><span class="lbl">OH Decay</span><span class="val mono" id="v_ohDecay">0.16 s</span></div>
+              <input type="range" id="ohDecay" min="0.06" max="0.60" step="0.01" value="0.16" />
             </div>
           </div>
         </div>
@@ -2850,6 +2933,8 @@
           snareReverbSend: cfg.snareReverbSend ?? 0.42,
           snareDelaySend: cfg.snareDelaySend ?? 0.78,
           hatTone: cfg.hatTone ?? 7600,
+          chDecay: cfg.chDecay ?? 0.042,
+          ohDecay: cfg.ohDecay ?? 0.16,
           delayMode: cfg.delayMode ?? 'pingpong',
           delayChar: cfg.delayChar ?? 'tape_dub',
           delayTimeBeats: cfg.delayTimeBeats ?? 0.75,
@@ -4278,7 +4363,7 @@
         const isOpen = trackId === 'oh';
         const pitchRatio = Math.pow(2, (opts.transpose || 0) / 12);
         const hpFreq = safeFreq((snap.hatTone ?? 7600) * pitchRatio * (isOpen ? 0.85 : 1));
-        const dur = isOpen ? 0.16 : 0.042;
+        const dur = isOpen ? clamp(snap.ohDecay ?? 0.16, 0.06, 0.60) : clamp(snap.chDecay ?? 0.042, 0.015, 0.14);
 
         const ns = ctx.createBufferSource();
         ns.buffer = nodes.noiseBuf;
@@ -5244,6 +5329,7 @@
       }
 
       function syncSoundSliders() {
+        setTimeout(() => { if (typeof renderSynthVisuals === 'function') renderSynthVisuals(); }, 0);
         const pairs = [
           ['bpm', v => v],
           ['swing', v => `${v}%`],
@@ -5274,6 +5360,8 @@
           ['snareReverbSend', v => Number(v).toFixed(2)],
           ['snareDelaySend', v => Number(v).toFixed(2)],
           ['hatTone', v => `${Math.round(v)} Hz`],
+          ['chDecay', v => `${Number(v).toFixed(3)} s`],
+          ['ohDecay', v => `${Number(v).toFixed(2)} s`],
           ['delayTimeBeats', v => Number(v).toFixed(3).replace(/0+$/, '').replace(/\.$/, '')],
           ['delayFeedback', v => Number(v).toFixed(2)],
           ['delayMix', v => Number(v).toFixed(2)],
@@ -5413,7 +5501,9 @@
             delaySend: s.snareDelaySend
           },
           hats: {
-            tone: s.hatTone
+            tone: s.hatTone,
+            chDecay: s.chDecay,
+            ohDecay: s.ohDecay
           },
           fx: {
             delayMode: s.delayMode,
@@ -5467,7 +5557,7 @@
         'subCutoff', 'subRes', 'subDecay', 'subDrive', 'subGlide', 'subSidechain', 'subFiltEnvAmt',
         'kickPitch', 'kickDecay', 'kickDrive',
         'snareTone', 'snareFilter', 'snareDecay', 'snareDrive', 'snareReverbSend', 'snareDelaySend',
-        'hatTone',
+        'hatTone', 'chDecay', 'ohDecay',
         'delayTimeBeats', 'delayFeedback', 'delayMix', 'delayLowpass', 'delayHighpass',
         'reverbSize', 'reverbDamp', 'reverbMix',
         'noiseLevel', 'noiseCrackle', 'noiseCutoff', 'noiseRes', 'noiseDelaySend', 'noiseReverbSend', 'noiseSidechain',
@@ -5572,6 +5662,7 @@
         syncAllUI();
         showToast(`Loaded preset ${p.presetName}`);
         scheduleAllMiniWaves(true);
+        renderSynthVisuals();
       });
 
       document.getElementById('copyPatBtn').addEventListener('click', () => {
@@ -5623,6 +5714,14 @@
         initLiveAudio();
         synthSnare(audioCtx, liveNodes, state, audioCtx.currentTime + 0.01, liveTotalSteps, { vel: 0.85 });
       });
+      document.getElementById('testChBtn').addEventListener('click', () => {
+        initLiveAudio();
+        synthHat(audioCtx, liveNodes, state, 'ch', audioCtx.currentTime + 0.01, { vel: 0.9 });
+      });
+      document.getElementById('testOhBtn').addEventListener('click', () => {
+        initLiveAudio();
+        synthHat(audioCtx, liveNodes, state, 'oh', audioCtx.currentTime + 0.01, { vel: 0.9 });
+      });
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -5630,7 +5729,7 @@
           document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
           btn.classList.add('active');
           document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-          if (btn.dataset.tab === 'sounds') scheduleAllMiniWaves(true);
+          if (btn.dataset.tab === 'sounds') { scheduleAllMiniWaves(true); renderSynthVisuals(); }
         });
       });
 
@@ -5716,8 +5815,10 @@
             if (sn.reverbSend !== undefined) { base.snareReverbSend = sn.reverbSend; base.mixer.snare.reverbSend = sn.reverbSend; }
             if (sn.delaySend !== undefined) { base.snareDelaySend = sn.delaySend; base.mixer.snare.delaySend = sn.delaySend; }
           }
-          if (parsed.hats && parsed.hats.tone !== undefined) {
-            base.hatTone = parsed.hats.tone;
+          if (parsed.hats) {
+            if (parsed.hats.tone !== undefined) base.hatTone = parsed.hats.tone;
+            if (parsed.hats.chDecay !== undefined) base.chDecay = parsed.hats.chDecay;
+            if (parsed.hats.ohDecay !== undefined) base.ohDecay = parsed.hats.ohDecay;
           }
           if (parsed.fx) {
             const f = parsed.fx;
@@ -5915,6 +6016,125 @@
 
       function scheduleAllMiniWaves(immediate = false) {
         ['kick', 'sub', 'chord', 'snare'].forEach(k => scheduleMiniWave(k, immediate));
+      }
+
+      function prepVizCanvas(id) {
+        const canvas = document.getElementById(id);
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(80, Math.floor((rect.width || 240) * dpr));
+        const h = Math.max(24, Math.floor((rect.height || 68) * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx2d = canvas.getContext('2d');
+        const cs = getComputedStyle(document.documentElement);
+        const bg = cs.getPropertyValue('--scope-bg').trim() || '#07080a';
+        const grid = cs.getPropertyValue('--scope-grid').trim() || '#1b1f26';
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, w, h);
+        ctx2d.strokeStyle = grid;
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, h * 0.5);
+        ctx2d.lineTo(w, h * 0.5);
+        ctx2d.stroke();
+        return { ctx2d, w, h, dpr, cs };
+      }
+
+      function drawFilterCurve(canvasId, type, cutoff, q, colorVar) {
+        const v = prepVizCanvas(canvasId);
+        if (!v) return;
+        const { ctx2d, w, h, dpr, cs } = v;
+        const color = cs.getPropertyValue(colorVar).trim() || '#38bdf8';
+        const minF = 60, maxF = 12000;
+        const fc = clamp(cutoff, minF, maxF);
+        const qNorm = clamp(q, 0.5, 16);
+
+        ctx2d.beginPath();
+        for (let x = 0; x < w; x++) {
+          const t = x / (w - 1);
+          const f = minF * Math.pow(maxF / minF, t);
+          const r = f / fc;
+          let mag = 1;
+          if (type === 'lowpass') {
+            mag = 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(r / qNorm, 2));
+          } else if (type === 'highpass') {
+            mag = (r * r) / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(r / qNorm, 2));
+          } else {
+            mag = (r / qNorm) / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(r / qNorm, 2));
+          }
+          const db = 20 * Math.log10(Math.max(mag, 0.001));
+          const yNorm = clamp((db + 24) / 36, 0, 1);
+          const y = h - yNorm * (h - 4 * dpr) - 2 * dpr;
+          if (x === 0) ctx2d.moveTo(x, y);
+          else ctx2d.lineTo(x, y);
+        }
+        ctx2d.strokeStyle = color;
+        ctx2d.lineWidth = Math.max(1.2, dpr * 1.1);
+        ctx2d.stroke();
+      }
+
+      function drawEnvPair(canvasId, ampAtk, ampDec, ampRel, filtAtk, filtDec, filtAmtNorm, colorVar) {
+        const v = prepVizCanvas(canvasId);
+        if (!v) return;
+        const { ctx2d, w, h, dpr, cs } = v;
+        const color = cs.getPropertyValue(colorVar).trim() || '#38bdf8';
+        const pad = 3 * dpr;
+        const totalT = Math.max(0.25, ampAtk + ampDec + ampRel, filtAtk + filtDec);
+        const tx = t => pad + (t / totalT) * (w - pad * 2);
+
+        // Amp envelope (solid)
+        ctx2d.beginPath();
+        ctx2d.moveTo(tx(0), h - pad);
+        ctx2d.lineTo(tx(ampAtk), pad + 4 * dpr);
+        ctx2d.lineTo(tx(ampAtk + ampDec), h - pad - (h * 0.16));
+        ctx2d.lineTo(tx(ampAtk + ampDec + ampRel), h - pad);
+        ctx2d.strokeStyle = color;
+        ctx2d.lineWidth = Math.max(1.2, dpr * 1.1);
+        ctx2d.setLineDash([]);
+        ctx2d.stroke();
+
+        // Filter envelope (dashed amber)
+        if (filtAmtNorm > 0.02) {
+          const peakY = (h - pad) - filtAmtNorm * (h - pad * 2 - 4 * dpr);
+          ctx2d.beginPath();
+          ctx2d.moveTo(tx(0), h - pad);
+          ctx2d.lineTo(tx(filtAtk), peakY);
+          ctx2d.lineTo(tx(filtAtk + filtDec), h - pad);
+          ctx2d.strokeStyle = '#e09f3e';
+          ctx2d.lineWidth = Math.max(1, dpr * 0.95);
+          ctx2d.setLineDash([3 * dpr, 2 * dpr]);
+          ctx2d.stroke();
+          ctx2d.setLineDash([]);
+        }
+      }
+
+      function renderSynthVisuals() {
+        drawFilterCurve('vizChordFilter', state.chordFilterType || 'lowpass', state.chordCutoff, state.chordRes, '--chord');
+        drawEnvPair(
+          'vizChordEnv',
+          state.chordAttack ?? 0.01,
+          state.chordDecay ?? 0.55,
+          (state.chordRelease ?? 0.35) * 0.35,
+          state.chordFiltAttack ?? 0.012,
+          state.chordFiltDecay ?? 0.38,
+          clamp((state.chordFiltEnvAmt ?? 0) / 4500, 0, 1),
+          '--chord'
+        );
+        drawFilterCurve('vizSubFilter', 'lowpass', state.subCutoff, state.subRes, '--sub');
+        drawEnvPair(
+          'vizSubEnv',
+          0.018,
+          state.subDecay ?? 0.48,
+          0,
+          0.01,
+          Math.min((state.subDecay ?? 0.48) * 0.7, 0.32),
+          clamp((state.subFiltEnvAmt ?? 0) / 1200, 0, 1),
+          '--sub'
+        );
       }
 
       async function renderMiniWave(kind) {
@@ -6156,7 +6376,14 @@
       buildStemButtons();
       syncAllUI();
       renderPerfTab();
+      window.addEventListener('resize', () => {
+        if (document.getElementById('tab-sounds')?.classList.contains('active')) {
+          scheduleAllMiniWaves(false);
+          renderSynthVisuals();
+        }
+      });
       scheduleAllMiniWaves(true);
+      renderSynthVisuals();
       updatePlayheadLoop();
     })();
   </script>
