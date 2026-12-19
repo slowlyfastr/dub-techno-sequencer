@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.12.1</title>
+  <title>Dub Techno Sequencer · v5.13</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -2238,7 +2238,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.12.1</span>
+              <span class="brand-ver mono" title="Build version">v5.13</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -2265,6 +2265,7 @@
             <option value="Kit_06_Dusk_Organ">Kit 06 · Dusk Organ</option>
             <option value="Kit_07_Tape_Clap">Kit 07 · Tape Clap</option>
             <option value="Kit_08_Midnight_Pad">Kit 08 · Midnight Pad</option>
+            <option value="Blank_Session">Blank · Empty Session</option>
           </select>
 
           <div class="ctrl-pill" title="Master output gain">
@@ -2391,6 +2392,8 @@
               <span>Step Edit (P-Lock)</span>
             </label>
             <button type="button" id="seqClearSoloBtn" class="btn-sm perf-clear-btn" title="Clear all Mute and Solo states">Clear M/S</button>
+            <button type="button" id="seqClearPatBtn" class="btn-sm perf-clear-btn" title="Clear all steps in active bank (with 1-level Undo)">Clear</button>
+            <button type="button" id="seqUndoClearBtn" class="btn-sm" style="display:none;" title="Undo last Clear">Undo Clear</button>
             <span class="hint">LMB: toggle · RMB / Edit mode: P-Lock</span>
           </div>
 
@@ -2511,6 +2514,7 @@
               <div class="ctrl-block">
                 <div class="ctrl-row"><span class="lbl">Engine</span></div>
                 <select id="synthEngine">
+				  <option value="init">Init (Pure Sine)</option>
                   <option value="dub_stab">Dub Chord Stab</option>
                   <option value="fm_rhodes">FM Electric Keys</option>
                   <option value="warm_pad">Warm Analog Pad</option>
@@ -2641,6 +2645,7 @@
               <div class="ctrl-block">
                 <div class="ctrl-row"><span class="lbl">Engine</span></div>
                 <select id="subEngine">
+				  <option value="init">Init (Pure Sine)</option>
                   <option value="triangle">Warm Triangle</option>
                   <option value="sine">Pure Sub Sine</option>
                   <option value="sawtooth">Dub Saw Lowpass</option>
@@ -2708,6 +2713,7 @@
               <div class="ctrl-block" style="grid-column: 1 / -1;">
                 <div class="ctrl-row"><span class="lbl">Engine</span></div>
                 <select id="kickEngine">
+				  <option value="init">Init (Clean Sine)</option>
                   <option value="deep_sine">Deep Sine</option>
                   <option value="punch_909">Punch 909</option>
                   <option value="sub_boom">Sub Boom</option>
@@ -2741,6 +2747,7 @@
               <div class="ctrl-block" style="grid-column: 1 / -1;">
                 <div class="ctrl-row"><span class="lbl">Engine</span></div>
                 <select id="snareEngine">
+				  <option value="init">Init (Clean Noise)</option>
                   <option value="dub_rim">Dub Rim</option>
                   <option value="ghost_snare">Ghost Snare</option>
                   <option value="tape_clap">Tape Clap</option>
@@ -3815,6 +3822,109 @@
             ch:    [0,0,1,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
             oh:    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0]
           }
+        }),
+        Blank_Session: makePresetData({
+          presetName: 'Blank_Session',
+          bpm: 120,
+          swing: 0,
+          rootMidi: 36,
+          scale: 'minor',
+          loopLength: 16,
+          chainEnabled: false,
+          chainSlots: ['A', 'A', 'A', 'A'],
+          mixer: {
+            kick:  { vol: 0.85, delaySend: 0.0 },
+            sub:   { vol: 0.80, delaySend: 0.0 },
+            chord: { vol: 0.75, delaySend: 0.0 },
+            snare: { vol: 0.50, delaySend: 0.0 },
+            ch:    { vol: 0.45, delaySend: 0.0 },
+            oh:    { vol: 0.40, delaySend: 0.0 }
+          },
+          subStepSemitone: 0,
+          subLastSkipEvery: 0,
+          chordAltSemitone: 0,
+          chordLastSemitone: 0,
+          chordAltQuiet: false,
+          chordAltDecay: false,
+          synthEngine: 'init',
+          chordVoicing: 'minor7',
+          chordFilterType: 'lowpass',
+          chordCutoff: 4500,
+          chordRes: 0.7,
+          chordFiltEnvAmt: 0,
+          chordFiltAttack: 0.005,
+          chordFiltDecay: 0.25,
+          chordAttack: 0.005,
+          chordDecay: 0.35,
+          chordRelease: 0.15,
+          timbreAmount: 0.0,
+          chordSpread: 0.0,
+          chordSidechain: 0.0,
+          chordReverbSend: 0.0,
+          subEngine: 'init',
+          subCutoff: 900,
+          subRes: 0.7,
+          subFiltEnvAmt: 0,
+          subDecay: 0.35,
+          subDrive: 0.0,
+          subGlide: 0.0,
+          subSidechain: 0.0,
+          kickEngine: 'init',
+          kickPitch: 45,
+          kickDecay: 0.32,
+          kickDrive: 0.0,
+          snareEngine: 'init',
+          snareTone: 400,
+          snareFilter: 2400,
+          snareDecay: 0.12,
+          snareDrive: 0.0,
+          snareReverbSend: 0.0,
+          snareDelaySend: 0.0,
+          hatTone: 7600,
+          chDecay: 0.04,
+          ohDecay: 0.14,
+          delayMode: 'mono',
+          delayChar: 'clean',
+          delayTimeBeats: 0.75,
+          delayFeedback: 0.0,
+          delayMix: 0.0,
+          delayLowpass: 5500,
+          delayHighpass: 60,
+          reverbSize: 1.5,
+          reverbDamp: 5000,
+          reverbMix: 0.0,
+          noiseLevel: 0.0,
+          noiseMute: true,
+          noiseType: 'pink',
+          noiseFilterType: 'bandpass',
+          noiseCutoff: 2400,
+          noiseRes: 0.7,
+          noiseCrackle: 0.0,
+          noiseDelaySend: 0.0,
+          noiseReverbSend: 0.0,
+          noiseSidechain: 0.0,
+          masterDrive: 0.0,
+          masterVol: 0.78,
+          automation: {
+            chordCutoff:     { enabled: false, range: 320, cycleBars: 8, shape: 'sine' },
+            chordRes:        { enabled: false, range: 1.8, cycleBars: 12, shape: 'sine' },
+            delayMix:        { enabled: false, range: 0.16, cycleBars: 4, shape: 'swell_end' },
+            delayFeedback:   { enabled: false, range: 0.12, cycleBars: 8, shape: 'sine' },
+            timbreAmount:    { enabled: false, range: 0.2, cycleBars: 16, shape: 'triangle' },
+            chordFiltEnvAmt: { enabled: false, range: 450, cycleBars: 8, shape: 'sine' },
+            subCutoff:       { enabled: false, range: 80, cycleBars: 8, shape: 'sine' },
+            snareDelaySend:  { enabled: false, range: 0.25, cycleBars: 4, shape: 'swell_end' },
+            noiseCutoff:     { enabled: false, range: 700, cycleBars: 12, shape: 'sine' },
+            noiseLevel:      { enabled: false, range: 0.04, cycleBars: 8, shape: 'triangle' }
+          },
+          patternA: {
+            kick:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+            sub:   [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+            chord: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+            snare: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+            ch:    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+            oh:    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
+          }
         })
       };
 
@@ -4324,10 +4434,12 @@
         } else if (engine === 'sub_boom') {
           osc.frequency.setValueAtTime(safeFreq(rootHz * 2.2), when);
           osc.frequency.exponentialRampToValueAtTime(rootHz, when + 0.18);
-        } else {
-          osc.frequency.setValueAtTime(safeFreq(rootHz * 2.9), when);
-          osc.frequency.exponentialRampToValueAtTime(rootHz, when + 0.13);
-        }
+		} else if (engine === 'init') {
+		  osc.frequency.setValueAtTime(rootHz, when);
+		} else {
+		  osc.frequency.setValueAtTime(safeFreq(rootHz * 2.9), when);
+		  osc.frequency.exponentialRampToValueAtTime(rootHz, when + 0.13);
+		}
 
         const totalDur = engine === 'sub_boom' ? decay * 1.35 : decay;
         gain.gain.setValueAtTime(safeGain(vol * 0.92), when);
@@ -4449,11 +4561,11 @@
           saw.stop(when + decay + 0.05); sub.stop(when + decay + 0.05);
         } else {
           const osc = ctx.createOscillator();
-          osc.type = engine === 'square_dub' ? 'square' : (engine === 'sine' || engine === 'sawtooth' ? engine : 'triangle');
-          attachGlide(osc, 1);
-          osc.connect(filter);
-          osc.start(when);
-          osc.stop(when + decay + 0.05);
+		  osc.type = engine === 'init' ? 'sine' : (engine === 'square_dub' ? 'square' : (engine === 'sine' || engine === 'sawtooth' ? engine : 'triangle'));
+		  attachGlide(osc, 1);
+		  osc.connect(filter);
+		  osc.start(when);
+		  osc.stop(when + decay + 0.05);
         }
       }
 
@@ -4481,24 +4593,57 @@
           ? (SCALES[snap.scale] || SCALES.dorian)
           : (VOICINGS[voicingKey] || VOICINGS.minor9);
 
+        const oscPerNote =
+          engine === 'fm_rhodes' ? 6 :
+          engine === 'basic_channel' ? 3 :
+          engine === 'sub_organ' ? 3 :
+          engine === 'wavetable_shimmer' ? 3 :
+          engine === 'analog_brass' ? 2 :
+          engine === 'glass_organ' ? 4 : 1;
+        const totalOscs = Math.max(1, intervals.length * oscPerNote);
+		const engineComp = engine === 'init' ? 0.42 : 1;
+        const compGain = clamp((opts.polyComp ?? 0.85) / Math.sqrt(totalOscs), 0.12, 1);
+
         const filter = ctx.createBiquadFilter();
-        filter.type = snap.chordFilterType || (engine === 'glass_organ' ? 'highpass' : 'lowpass');
-        filter.Q.value = res;
+        filter.type = snap.chordFilterType || (engine === 'init' ? 'lowpass' : (engine === 'glass_organ' ? 'highpass' : 'lowpass'));
+        filter.Q.value = engine === 'init' ? Math.min(res, 1.2) : res;
         filter.frequency.setValueAtTime(cutoff, when);
         const peakFreq = safeFreq(cutoff + envAmt * (opts.quiet ? 0.6 : 1));
         filter.frequency.linearRampToValueAtTime(peakFreq, when + fAtk);
         filter.frequency.exponentialRampToValueAtTime(safeFreq(Math.max(cutoff, 80)), when + fAtk + fDec);
 
         const shaper = ctx.createWaveShaper();
-        const driveScale = (engine === 'basic_channel' || engine === 'acid_pluck' || engine === 'analog_brass') ? amt : amt * 0.45;
+        const driveScale = engine === 'init' ? amt * 0.12 : (engine === 'basic_channel' || engine === 'acid_pluck' || engine === 'analog_brass')
+          ? amt * 0.75
+          : (engine === 'glass_organ' ? (0.14 + amt * 0.45) : amt * 0.35);
         shaper.curve = makeDistortionCurve(driveScale);
 
         const gain = ctx.createGain();
         const peakGain = vol * (opts.quiet ? 0.20 : 0.34) * (engine === 'wavetable_shimmer' ? 0.85 : 1);
+        const initFadeEnd = when + (engine === 'init' ? 0.012 : atk);
+        const endAt = when + atk + dur;
         gain.gain.setValueAtTime(0.0001, when);
-        gain.gain.linearRampToValueAtTime(peakGain, when + atk);
-        gain.gain.exponentialRampToValueAtTime(0.0001, when + atk + dur);
+        gain.gain.linearRampToValueAtTime(peakGain, initFadeEnd);
+        gain.gain.exponentialRampToValueAtTime(0.0008, endAt);
+        gain.gain.setTargetAtTime(0.00001, endAt, 0.018);
+		
+        if (engine === 'init') {
+          filter.connect(gain);
+        } else {
+          filter.connect(shaper);
+          shaper.connect(gain);
+        }
 
+        const subCutHp = ctx.createBiquadFilter();
+        subCutHp.type = 'highpass';
+        subCutHp.frequency.setValueAtTime(opts.subCutHz ?? 150, when);
+        subCutHp.Q.setValueAtTime(0.707, when);
+
+        const voiceSum = ctx.createGain();
+        voiceSum.gain.setValueAtTime(compGain, when);
+
+        voiceSum.connect(subCutHp);
+        subCutHp.connect(filter);
         filter.connect(shaper);
         shaper.connect(gain);
         gain.connect(nodes.chordBus);
@@ -4527,34 +4672,48 @@
           const ng = ctx.createGain();
           ng.gain.setValueAtTime(vol * 0.06, when);
           ng.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
-          ns.connect(nbp); nbp.connect(ng); ng.connect(filter);
+          ns.connect(nbp); nbp.connect(ng); ng.connect(voiceSum);
           ns.start(when); ns.stop(when + 0.08);
         }
 
         const totalVoices = intervals.length;
+        const stopAt = when + atk + dur + 0.14;
+
         intervals.forEach((semi, idx) => {
           const baseFreq = safeFreq(midiToFreq(midiRoot + 12 + semi));
           const panVal = totalVoices > 1 ? (((idx / (totalVoices - 1)) * 2 - 1) * spread) : 0;
           const panner = ctx.createStereoPanner();
           panner.pan.value = clamp(panVal, -1, 1);
-          panner.connect(filter);
-
-          const stopAt = when + atk + dur + 0.06;
+          panner.connect(voiceSum);
 
           if (engine === 'fm_rhodes') {
-            const osc = ctx.createOscillator();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(baseFreq, when);
-            const mod = ctx.createOscillator();
-            const mg = ctx.createGain();
-            mod.type = 'sine';
-            mod.frequency.setValueAtTime(baseFreq * 2, when);
-            mg.gain.setValueAtTime(baseFreq * (0.35 + amt * 2.2), when);
-            mg.gain.exponentialRampToValueAtTime(0.5, when + Math.min(dur, 0.3));
-            mod.connect(mg); mg.connect(osc.frequency);
-            osc.connect(panner);
-            osc.start(when); mod.start(when);
-            osc.stop(stopAt); mod.stop(stopAt);
+            const bellEnd = when + Math.min(dur, 0.09);
+            const warmEnd = when + Math.min(dur * 0.85, 1.4);
+            [-4, 4].forEach((det, ci) => {
+              const osc = ctx.createOscillator();
+              const og = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(safeFreq(baseFreq), when);
+              osc.detune.value = det * (0.4 + amt * 0.6);
+              og.gain.value = ci === 0 ? 0.6 : 0.45;
+              const mod = ctx.createOscillator();
+              const mg = ctx.createGain();
+              mod.type = 'sine';
+              mod.frequency.setValueAtTime(safeFreq(baseFreq * 2), when);
+              mg.gain.setValueAtTime(baseFreq * (0.55 + amt * 2.4), when);
+              mg.gain.exponentialRampToValueAtTime(Math.max(1.5, baseFreq * 0.08), warmEnd);
+              mod.connect(mg); mg.connect(osc.frequency);
+              const bellMod = ctx.createOscillator();
+              const bmg = ctx.createGain();
+              bellMod.type = 'sine';
+              bellMod.frequency.setValueAtTime(safeFreq(baseFreq * 7), when);
+              bmg.gain.setValueAtTime(baseFreq * (0.18 + amt * 0.9), when);
+              bmg.gain.exponentialRampToValueAtTime(0.01, bellEnd);
+              bellMod.connect(bmg); bmg.connect(osc.frequency);
+              osc.connect(og); og.connect(panner);
+              osc.start(when); mod.start(when); bellMod.start(when);
+              osc.stop(stopAt); mod.stop(stopAt); bellMod.stop(stopAt);
+            });
           } else if (engine === 'basic_channel') {
             [-7, 0, 7].forEach((det, li) => {
               const osc = ctx.createOscillator();
@@ -4608,12 +4767,28 @@
             osc.detune.value = (idx - 2) * 3;
             osc.connect(panner);
             osc.start(when); osc.stop(stopAt);
-          } else if (engine === 'glass_organ') {
+          } else if (engine === 'init') {
             const osc = ctx.createOscillator();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(baseFreq, when);
             osc.connect(panner);
             osc.start(when); osc.stop(stopAt);
+          } else if (engine === 'glass_organ') {
+            const partials = [
+              { mult: 1.0, gain: 0.55 },
+              { mult: 2.0, gain: 0.30 },
+              { mult: 3.0, gain: 0.14 + amt * 0.35 },
+              { mult: 4.5, gain: 0.05 + amt * 0.25 }
+            ];
+            partials.forEach(({ mult, gain: pGain }) => {
+              const osc = ctx.createOscillator();
+              const og = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(safeFreq(baseFreq * mult), when);
+              og.gain.value = pGain;
+              osc.connect(og); og.connect(panner);
+              osc.start(when); osc.stop(stopAt);
+            });
           } else {
             const osc = ctx.createOscillator();
             osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
@@ -4712,6 +4887,21 @@
           car.connect(bp); bp.connect(og); og.connect(shaper);
           car.start(when); mod.start(when);
           car.stop(when + decay + 0.04); mod.stop(when + decay + 0.04);
+        } else if (engine === 'init') {
+          const ns = ctx.createBufferSource();
+          ns.buffer = nodes.noiseBuf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = filtFreq;
+          bp.Q.value = 0.8;
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.45, when);
+          ng.gain.exponentialRampToValueAtTime(0.0001, when + decay);
+          ns.connect(bp);
+          bp.connect(ng);
+          ng.connect(shaper);
+          ns.start(when);
+          ns.stop(when + decay + 0.04);
         } else {
           const body = ctx.createOscillator();
           body.type = 'sine';
@@ -4720,18 +4910,25 @@
           const bg = ctx.createGain();
           bg.gain.setValueAtTime(0.32, when);
           bg.gain.exponentialRampToValueAtTime(0.0001, when + 0.09);
-          body.connect(bg); bg.connect(shaper);
-          body.start(when); body.stop(when + 0.12);
+          body.connect(bg);
+          bg.connect(shaper);
+          body.start(when);
+          body.stop(when + 0.12);
 
           const ns = ctx.createBufferSource();
           ns.buffer = nodes.noiseBuf;
           const bp = ctx.createBiquadFilter();
-          bp.type = 'bandpass'; bp.frequency.value = filtFreq; bp.Q.value = 1.1;
+          bp.type = 'bandpass';
+          bp.frequency.value = filtFreq;
+          bp.Q.value = 1.1;
           const ng = ctx.createGain();
           ng.gain.setValueAtTime(0.48, when);
           ng.gain.exponentialRampToValueAtTime(0.0001, when + decay);
-          ns.connect(bp); bp.connect(ng); ng.connect(shaper);
-          ns.start(when); ns.stop(when + decay + 0.04);
+          ns.connect(bp);
+          bp.connect(ng);
+          ng.connect(shaper);
+          ns.start(when);
+          ns.stop(when + decay + 0.04);
         }
       }
 
@@ -5287,7 +5484,7 @@
           soloBtn.className = 'track-btn' + (mix.solo ? ' solo-on' : '');
           soloBtn.textContent = 'S';
           soloBtn.title = 'Solo';
-          soloBtn.addEventListener('click', () => { mix.solo = !mix.solo; renderSequencerGrid(); renderPerfTab(); syncJsonBox(); });
+          soloBtn.addEventListener('click', () => { toggleExclusiveSolo(t.id); });
           meta.appendChild(soloBtn);
 
           const volWrap = document.createElement('div');
@@ -6822,11 +7019,14 @@
         drawMiniWave('waveChord', cChord, (t) => {
           const ph = t * Math.PI * 2 * 3;
           let s = Math.sin(ph) * 0.55 + Math.sin(ph * 1.5) * 0.25;
-          if (chEng === 'acid_pluck' || chEng === 'analog_brass') s = Math.tanh((s + ((t * 3) % 1) * 0.6 - 0.3) * (1.2 + chDrive * 2.5));
+          if (chEng === 'init') s = Math.sin(ph);
+          else if (chEng === 'glass_organ') s = Math.sin(ph) * 0.55 + Math.sin(ph * 2) * 0.28 + Math.sin(ph * 3) * (0.14 + chDrive * 0.35) + Math.sin(ph * 4.5) * (0.06 + chDrive * 0.22);
+          else if (chEng === 'sub_organ') s = Math.sin(ph) * 0.65 + Math.sin(ph * 2) * 0.32 + Math.sin(ph * 3) * (0.08 + chDrive * 0.16);
           else if (chEng === 'fm_rhodes') s = Math.sin(ph + Math.sin(ph * 2) * (0.4 + chDrive * 1.8));
-          else if (chEng === 'sub_organ' || chEng === 'glass_organ') s = Math.sin(ph) * 0.6 + Math.sin(ph * 2) * 0.3 + Math.sin(ph * 3) * (0.1 + chDrive * 0.2);
+          else if (chEng === 'acid_pluck' || chEng === 'analog_brass') s = Math.tanh((s * 0.4 + (((t * 3) % 1) * 2 - 1) * 0.6) * (1.2 + chDrive * 2.5));
           else if (chEng === 'basic_channel') s = Math.tanh((Math.sin(ph) * 0.5 + Math.sin(ph * 1.01) * 0.4 + Math.sin(ph * 2) * 0.25) * (1.1 + chDrive * 1.8));
-          return s * Math.exp(-t * 1.4);
+          const driveGain = 1 + chDrive * 3.2;
+          return (Math.tanh(s * driveGain) / Math.tanh(driveGain)) * Math.exp(-t * 1.4);
         });
         const chCut = state.chordCutoff || 680;
         const chEnvAmt = clamp(state.chordFiltEnvAmt ?? 1100, 0, 4500);
@@ -6839,6 +7039,7 @@
           const cyc = (t * 2.5) % 1;
           let s = Math.sin(cyc * Math.PI * 2);
           if (sEng === 'triangle') s = 1 - 4 * Math.abs(Math.round(cyc - 0.25) - (cyc - 0.25));
+		  else if (sEng === 'init') s = Math.sin(cyc * Math.PI * 2);
           else if (sEng === 'sawtooth' || sEng === 'analog_pluck') s = 2 * cyc - 1;
           else if (sEng === 'square_dub') s = cyc < 0.5 ? 0.78 : -0.78;
           else if (sEng === 'fm_punch') s = Math.sin(cyc * Math.PI * 2 + Math.sin(cyc * Math.PI * 4) * (0.8 + sDrive) * Math.exp(-t * 3));
@@ -6855,7 +7056,7 @@
         const kDec = clamp(state.kickDecay ?? 0.38, 0.18, 0.85);
         drawMiniWave('waveKick', cKick, (t) => {
           const env = Math.exp(-t * (1.6 / kDec) * 1.4);
-          const sweep = kEng === 'punch_909' ? 14 : (kEng === 'sub_boom' ? 7 : 10);
+          const sweep = kEng === 'init' ? 2 : (kEng === 'punch_909' ? 14 : (kEng === 'sub_boom' ? 7 : 10));
           const ph = Math.PI * 2 * (sweep * (1 - Math.exp(-t * 5)) + t * 2);
           return Math.tanh(Math.sin(ph) * (1 + kDrive * 2.2)) * env;
         });
@@ -6866,9 +7067,11 @@
           const env = Math.exp(-t * (snEng === 'dub_rim' ? 6.5 : 4.2));
           const noise = Math.sin(t * 217) * Math.sin(t * 541);
           const body = Math.sin(t * Math.PI * 2 * 14) * 0.55;
-          let s = snEng === 'tape_clap'
-            ? noise * (Math.exp(-Math.pow((t - 0.08) * 28, 2)) + Math.exp(-Math.pow((t - 0.18) * 22, 2)) + env * 0.6)
-            : (body + noise * 0.65) * env;
+          let s = snEng === 'init'
+            ? noise * env
+            : (snEng === 'tape_clap'
+              ? noise * (Math.exp(-Math.pow((t - 0.08) * 28, 2)) + Math.exp(-Math.pow((t - 0.18) * 22, 2)) + env * 0.6)
+              : (body + noise * 0.65) * env);
           return Math.tanh(s * (1 + snDrive * 1.6));
         });
       }
@@ -6967,10 +7170,7 @@
           sBtn.className = mix.solo ? 'solo-on' : '';
           sBtn.textContent = 'S';
           sBtn.addEventListener('click', () => {
-            mix.solo = !mix.solo;
-            renderSequencerGrid();
-            renderPerfTab();
-            syncJsonBox();
+            toggleExclusiveSolo(t.id);
           });
           msRow.appendChild(mBtn);
           msRow.appendChild(sBtn);
@@ -7005,6 +7205,51 @@
         });
       }
 
+      function toggleExclusiveSolo(trackId) {
+        const wasSolo = Boolean(state.mixer[trackId].solo);
+        TRACK_META.forEach(tr => { state.mixer[tr.id].solo = false; });
+        if (!wasSolo) state.mixer[trackId].solo = true;
+        renderSequencerGrid();
+        renderPerfTab();
+        syncJsonBox();
+      }
+
+      let lastClearedBankSnapshot = null;
+
+      function clearActiveBankWithUndo() {
+        const bankId = state.activeBank;
+        lastClearedBankSnapshot = {
+          bankId,
+          data: cloneBank(state.banks[bankId])
+        };
+        const bank = state.banks[bankId];
+        TRACK_META.forEach(t => {
+          for (let i = 0; i < 32; i++) bank[t.id][i] = makeStep(false, 0.85, 100, 0, 0, null);
+        });
+        selectedLock = null;
+        updatePLockBar();
+        renderSequencerGrid();
+        syncJsonBox();
+        const undoBtn = document.getElementById('seqUndoClearBtn');
+        if (undoBtn) {
+          undoBtn.style.display = 'inline-flex';
+          undoBtn.textContent = `Undo Clear (${bankId})`;
+        }
+        showToast(`Cleared bank ${bankId} — click Undo Clear to restore`);
+      }
+
+      function undoClearBank() {
+        if (!lastClearedBankSnapshot) return;
+        const { bankId, data } = lastClearedBankSnapshot;
+        state.banks[bankId] = cloneBank(data);
+        lastClearedBankSnapshot = null;
+        const undoBtn = document.getElementById('seqUndoClearBtn');
+        if (undoBtn) undoBtn.style.display = 'none';
+        renderSequencerGrid();
+        syncJsonBox();
+        showToast(`Restored bank ${bankId}`);
+      }
+
       function clearAllMuteSolo() {
         TRACK_META.forEach(t => {
           state.mixer[t.id].mute = false;
@@ -7017,6 +7262,8 @@
 
       document.getElementById('perfClearSoloBtn').addEventListener('click', clearAllMuteSolo);
       document.getElementById('seqClearSoloBtn').addEventListener('click', clearAllMuteSolo);
+      document.getElementById('seqClearPatBtn').addEventListener('click', clearActiveBankWithUndo);
+      document.getElementById('seqUndoClearBtn').addEventListener('click', undoClearBank);
 
       [['p_delayMix', 'delayMix', v => Number(v).toFixed(2)],
        ['p_delayFeedback', 'delayFeedback', v => Number(v).toFixed(2)],
