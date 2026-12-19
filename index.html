@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.4</title>
+  <title>Dub Techno Sequencer · v5.5</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1210,6 +1210,118 @@
     .mini-slider-wrap input[type="range"]:hover::-webkit-slider-thumb {
       background: var(--text);
     }
+
+    /* === v5.5: RETRO FADERS (CSS-only) === */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 2px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.14) 0 1px,
+          transparent 1px 12.5%
+        ),
+        linear-gradient(180deg, #040507 0%, #0f1217 100%);
+      border: 1px solid #262c36;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 18px;
+      border-radius: 2px;
+      border: 1px solid #14171d;
+      background:
+        linear-gradient(90deg, transparent 42%, #e09f3e 42%, #e09f3e 58%, transparent 58%),
+        linear-gradient(180deg, #4b5361 0%, #2b313b 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 1px 3px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 10px;
+      height: 18px;
+      border-radius: 2px;
+      border: 1px solid #14171d;
+      background:
+        linear-gradient(90deg, transparent 42%, #e09f3e 42%, #e09f3e 58%, transparent 58%),
+        linear-gradient(180deg, #4b5361 0%, #2b313b 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 1px 3px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb,
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      background:
+        linear-gradient(90deg, transparent 42%, #f0b75e 42%, #f0b75e 58%, transparent 58%),
+        linear-gradient(180deg, #5d6778 0%, #353c47 100%);
+    }
+
+    input[type="range"]:hover::-moz-range-thumb,
+    input[type="range"]:focus-visible::-moz-range-thumb {
+      background:
+        linear-gradient(90deg, transparent 42%, #f0b75e 42%, #f0b75e 58%, transparent 58%),
+        linear-gradient(180deg, #5d6778 0%, #353c47 100%);
+    }
+
+    .mini-slider-wrap input[type="range"] {
+      height: 7px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.12) 0 1px,
+          transparent 1px 25%
+        ),
+        linear-gradient(180deg, #040507 0%, #0e1116 100%);
+    }
+
+    .mini-slider-wrap input[type="range"]::-webkit-slider-thumb {
+      width: 8px;
+      height: 13px;
+      background:
+        linear-gradient(90deg, transparent 40%, #b7a892 40%, #b7a892 60%, transparent 60%),
+        linear-gradient(180deg, #4b5361 0%, #2b313b 100%);
+    }
+
+    .mini-slider-wrap input[type="range"]::-moz-range-thumb {
+      width: 8px;
+      height: 13px;
+      background:
+        linear-gradient(90deg, transparent 40%, #b7a892 40%, #b7a892 60%, transparent 60%),
+        linear-gradient(180deg, #4b5361 0%, #2b313b 100%);
+    }
+
+    /* === v5.5: SOUND CARD MINI WAVEFORMS === */
+    .card-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wave-mini {
+      width: 124px;
+      height: 28px;
+      background: var(--scope-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .wave-mini canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -1222,7 +1334,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.4</span>
+              <span class="brand-ver mono" title="Build version">v5.5</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -1424,7 +1536,10 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--chord);"></span>CHORD / SYNTH</h2>
-            <button id="testChordBtn" class="btn-sm btn-active">▶ Test Chord</button>
+            <div class="card-head-actions">
+              <div class="wave-mini" title="Chord waveform preview"><canvas id="waveChord"></canvas></div>
+              <button id="testChordBtn" class="btn-sm btn-active">▶ Test Chord</button>
+            </div>
           </div>
           <div class="mini-grid">
             <div class="ctrl-block">
@@ -1512,7 +1627,10 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--sub);"></span>SUB-BASS</h2>
-            <button id="testSubBtn" class="btn-sm btn-active">▶ Test Sub</button>
+            <div class="card-head-actions">
+              <div class="wave-mini" title="Sub-bass waveform preview"><canvas id="waveSub"></canvas></div>
+              <button id="testSubBtn" class="btn-sm btn-active">▶ Test Sub</button>
+            </div>
           </div>
           <div class="mini-grid">
             <div class="ctrl-block" style="grid-column: 1 / -1;">
@@ -1558,7 +1676,8 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--kick);"></span>KICK</h2>
-            <div style="display:flex;gap:6px;">
+            <div class="card-head-actions">
+              <div class="wave-mini" title="Kick waveform preview"><canvas id="waveKick"></canvas></div>
               <button id="tuneKickBtn" class="btn-sm" title="Tune kick to root note">Tune to Root</button>
               <button id="testKickBtn" class="btn-sm btn-active">▶ Test Kick</button>
             </div>
@@ -1591,7 +1710,10 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--snare);"></span>SNARE / RIMSHOT</h2>
-            <button id="testSnareBtn" class="btn-sm btn-active">▶ Test Snare</button>
+            <div class="card-head-actions">
+              <div class="wave-mini" title="Snare waveform preview"><canvas id="waveSnare"></canvas></div>
+              <button id="testSnareBtn" class="btn-sm btn-active">▶ Test Snare</button>
+            </div>
           </div>
           <div class="mini-grid">
             <div class="ctrl-block" style="grid-column: 1 / -1;">
@@ -4334,6 +4456,10 @@
           if (id === 'snareReverbSend') state.mixer.snare.reverbSend = state[id];
           syncSoundSliders();
           if (['chordDelaySend', 'snareDelaySend'].includes(id)) renderSequencerGrid();
+          if (id.startsWith('kick')) scheduleMiniWave('kick');
+          else if (id.startsWith('sub')) scheduleMiniWave('sub');
+          else if (id.startsWith('chord') || id === 'timbreAmount') scheduleMiniWave('chord');
+          else if (id.startsWith('snare')) scheduleMiniWave('snare');
           updateLiveAudioParams();
           syncJsonBox();
         });
@@ -4375,7 +4501,10 @@
       ['scale', 'synthEngine', 'chordVoicing', 'chordFilterType', 'subEngine', 'kickEngine', 'snareEngine', 'delayMode', 'noiseType', 'noiseFilterType'].forEach(id => {
         document.getElementById(id).addEventListener('change', e => {
           state[id] = e.target.value;
-          if (id === 'subEngine') state.subWave = state.subEngine;
+          if (id === 'subEngine') { state.subWave = state.subEngine; scheduleMiniWave('sub', true); }
+          else if (id === 'kickEngine') scheduleMiniWave('kick', true);
+          else if (id === 'snareEngine') scheduleMiniWave('snare', true);
+          else if (['synthEngine', 'chordVoicing', 'chordFilterType', 'scale'].includes(id)) scheduleMiniWave('chord', true);
           syncSoundSliders();
           updateLiveAudioParams();
           syncJsonBox();
@@ -4415,6 +4544,7 @@
         document.getElementById('pLockControls').classList.add('disabled');
         syncAllUI();
         showToast(`Loaded preset ${p.presetName}`);
+        scheduleAllMiniWaves(true);
       });
 
       document.getElementById('copyPatBtn').addEventListener('click', () => {
@@ -4460,6 +4590,7 @@
         syncSoundSliders();
         syncJsonBox();
         showToast(`Tuned kick to ${state.kickPitch} Hz (${midiToName(state.rootMidi)})`);
+        scheduleMiniWave('kick', true);
       });
       document.getElementById('testSnareBtn').addEventListener('click', () => {
         initLiveAudio();
@@ -4472,6 +4603,7 @@
           document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
           btn.classList.add('active');
           document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'sounds') scheduleAllMiniWaves(true);
         });
       });
 
@@ -4704,9 +4836,115 @@
         }
       });
 
+
+      const waveDebounceTimers = {};
+      function scheduleMiniWave(kind, immediate = false) {
+        clearTimeout(waveDebounceTimers[kind]);
+        if (immediate) renderMiniWave(kind);
+        else waveDebounceTimers[kind] = setTimeout(() => renderMiniWave(kind), 90);
+      }
+
+      function scheduleAllMiniWaves(immediate = false) {
+        ['kick', 'sub', 'chord', 'snare'].forEach(k => scheduleMiniWave(k, immediate));
+      }
+
+      async function renderMiniWave(kind) {
+        const meta = {
+          kick:  { canvasId: 'waveKick',  colorVar: '--kick',  dur: () => clamp((state.kickDecay ?? 0.38) * 1.35 + 0.05, 0.25, 0.95) },
+          sub:   { canvasId: 'waveSub',   colorVar: '--sub',   dur: () => clamp((state.subDecay ?? 0.48) + 0.05, 0.22, 0.9) },
+          chord: { canvasId: 'waveChord', colorVar: '--chord', dur: () => clamp((state.chordAttack ?? 0.01) + (state.chordDecay ?? 0.55) * 0.85, 0.3, 0.95) },
+          snare: { canvasId: 'waveSnare', colorVar: '--snare', dur: () => clamp((state.snareDecay ?? 0.12) * 1.6 + 0.05, 0.14, 0.5) }
+        }[kind];
+        if (!meta) return;
+        const canvas = document.getElementById(meta.canvasId);
+        if (!canvas) return;
+
+        const sr = 16000;
+        const dur = meta.dur();
+        const frames = Math.max(256, Math.ceil(sr * dur));
+        let data;
+        try {
+          const off = new OfflineAudioContext(1, frames, sr);
+          const master = off.createGain();
+          master.gain.value = 1.0;
+          master.connect(off.destination);
+          const nodes = {
+            kickBus: master,
+            subBus: master,
+            chordBus: master,
+            snareBus: master,
+            delaySend: off.createGain(),
+            reverbSend: off.createGain(),
+            noiseBuf: createNoiseBuffer(off, 1.0)
+          };
+          const snap = deepClone(state);
+          if (kind === 'kick') synthKick(off, nodes, snap, 0, { vel: 0.95 });
+          else if (kind === 'sub') synthSub(off, nodes, snap, 0, snap.rootMidi, null, 0, { vel: 0.9 });
+          else if (kind === 'chord') synthChord(off, nodes, snap, 0, snap.rootMidi, 0, { vel: 0.9 });
+          else if (kind === 'snare') synthSnare(off, nodes, snap, 0, 0, { vel: 0.9 });
+
+          const buf = await off.startRendering();
+          data = buf.getChannelData(0);
+        } catch (_) {
+          return;
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(80, Math.floor((rect.width || 124) * dpr));
+        const h = Math.max(20, Math.floor((rect.height || 28) * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx2d = canvas.getContext('2d');
+        const cs = getComputedStyle(document.documentElement);
+        const bg = cs.getPropertyValue('--scope-bg').trim() || '#07080a';
+        const grid = cs.getPropertyValue('--scope-grid').trim() || '#1b1f26';
+        const waveColor = cs.getPropertyValue(meta.colorVar).trim() || '#e09f3e';
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, w, h);
+
+        ctx2d.strokeStyle = grid;
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, h / 2);
+        ctx2d.lineTo(w, h / 2);
+        ctx2d.stroke();
+
+        let maxPeak = 0.0001;
+        for (let i = 0; i < data.length; i++) {
+          const a = Math.abs(data[i]);
+          if (a > maxPeak) maxPeak = a;
+        }
+
+        const mid = h / 2;
+        const amp = (h / 2) - 2.5 * dpr;
+        const step = Math.max(1, data.length / w);
+
+        ctx2d.strokeStyle = waveColor;
+        ctx2d.lineWidth = Math.max(1, dpr * 0.9);
+        ctx2d.beginPath();
+        for (let x = 0; x < w; x++) {
+          const start = Math.floor(x * step);
+          const end = Math.min(data.length, Math.floor((x + 1) * step) + 1);
+          let min = 1, max = -1;
+          for (let j = start; j < end; j++) {
+            const v = data[j] / maxPeak;
+            if (v < min) min = v;
+            if (v > max) max = v;
+          }
+          ctx2d.moveTo(x + 0.5, mid - max * amp);
+          ctx2d.lineTo(x + 0.5, mid - min * amp);
+        }
+        ctx2d.stroke();
+      }
+
       buildAutomationUI();
       buildStemButtons();
       syncAllUI();
+      scheduleAllMiniWaves(true);
       updatePlayheadLoop();
     })();
   </script>
