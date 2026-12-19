@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.8</title>
+  <title>Dub Techno Sequencer · v5.9</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1724,6 +1724,43 @@
       .lbl-full { display: none; }
       .lbl-short { display: inline; }
     }
+
+    /* === v5.9: 4-SLOT CHAIN BAR & DELAY CHARACTER === */
+    .seg-group--chain {
+      border-color: rgba(74, 222, 128, 0.32);
+    }
+
+    .chain-slots {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .chain-slot-btn {
+      min-width: 26px;
+      height: 24px;
+      padding: 0 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 4px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .chain-slot-btn.chain-active {
+      border-color: rgba(74, 222, 128, 0.75);
+      color: #86efac;
+      background: rgba(74, 222, 128, 0.16);
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.22);
+    }
+
+    #chainToggleBtn.btn-active {
+      background: rgba(74, 222, 128, 0.2);
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.7);
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.2);
+    }
   </style>
 </head>
 <body>
@@ -1736,7 +1773,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.8</span>
+              <span class="brand-ver mono" title="Build version">v5.9</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -1759,6 +1796,10 @@
             <option value="Kit_02_Tape_Pulse">Kit 02 · Tape Pulse</option>
             <option value="Kit_03_Sub_Drift">Kit 03 · Sub Drift</option>
             <option value="Kit_04_Deep_Echo">Kit 04 · Deep Echo</option>
+            <option value="Kit_05_BBD_Dub">Kit 05 · BBD Dub</option>
+            <option value="Kit_06_Dusk_Organ">Kit 06 · Dusk Organ</option>
+            <option value="Kit_07_Tape_Clap">Kit 07 · Tape Clap</option>
+            <option value="Kit_08_Midnight_Pad">Kit 08 · Midnight Pad</option>
           </select>
 
           <div class="ctrl-pill" title="Master output gain">
@@ -1792,6 +1833,12 @@
           <div id="pageBtns" style="display:none;gap:4px;margin-left:4px;">
             <button id="pageABtn" class="btn-sm">A: 1–16</button>
             <button id="pageBBtn" class="btn-sm">B: 17–32</button>
+          </div>
+
+          <div class="seg-group seg-group--chain" role="group" aria-label="Pattern chain">
+            <span class="group-label">Chain</span>
+            <button type="button" id="chainToggleBtn" class="btn-sm" aria-pressed="false" title="Toggle 4-slot A/B/C/D pattern chain">OFF</button>
+            <div id="chainSlots" class="chain-slots mono"></div>
           </div>
         </div>
 
@@ -2203,10 +2250,18 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title">Tape Delay (Stereo Ping-Pong / Mono)</h2>
-            <select id="delayMode" style="padding:3px 6px;font-size:0.74rem;">
-              <option value="pingpong">Ping-Pong</option>
-              <option value="mono">Mono Tape</option>
-            </select>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <select id="delayChar" style="padding:3px 6px;font-size:0.74rem;" title="Delay tonal character">
+                <option value="clean">Clean</option>
+                <option value="tape_dub">Tape Dub</option>
+                <option value="dark_bbd">Dark BBD</option>
+                <option value="space_duck">Space / Duck</option>
+              </select>
+              <select id="delayMode" style="padding:3px 6px;font-size:0.74rem;">
+                <option value="pingpong">Ping-Pong</option>
+                <option value="mono">Mono Tape</option>
+              </select>
+            </div>
           </div>
           <div class="ctrl-block">
             <div class="ctrl-row"><span class="lbl">Time (beats)</span><span class="val mono" id="v_delayTimeBeats">0.75</span></div>
@@ -2358,6 +2413,10 @@
               <label class="check-inline">
                 <input type="radio" name="tailMode" value="seamless" />
                 <span>Seamless loop</span>
+              </label>
+              <label class="check-inline" style="margin-top:2px;border-top:1px solid var(--border);padding-top:6px;">
+                <input type="checkbox" id="wavUseChain" />
+                <span>Use 4-slot Chain</span>
               </label>
             </div>
           </div>
@@ -2540,6 +2599,8 @@
           scale: cfg.scale,
           loopLength: cfg.loopLength ?? 16,
           activeBank: 'A',
+          chainEnabled: Boolean(cfg.chainEnabled ?? false),
+          chainSlots: Array.isArray(cfg.chainSlots) && cfg.chainSlots.length === 4 ? cfg.chainSlots.slice() : ['A', 'A', 'B', 'D'],
           banks: {
             A: bankA,
             B: bankB,
@@ -2596,6 +2657,7 @@
           snareDelaySend: cfg.snareDelaySend ?? 0.78,
           hatTone: cfg.hatTone ?? 7600,
           delayMode: cfg.delayMode ?? 'pingpong',
+          delayChar: cfg.delayChar ?? 'tape_dub',
           delayTimeBeats: cfg.delayTimeBeats ?? 0.75,
           delayFeedback: cfg.delayFeedback ?? 0.62,
           delayMix: cfg.delayMix ?? 0.48,
@@ -2853,6 +2915,248 @@
             snare: [0,0,0,0, 0,0,0,0, 0,0,0,makeStep(1,0.38,55,4,0.2,1.0), 0,0,makeStep(1,0.30,40,-2,0,0.9),0],
             ch:    [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
             oh:    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,1,0,0]
+          }
+        }),
+        Kit_05_BBD_Dub: makePresetData({
+          presetName: 'Kit_05_BBD_Dub',
+          bpm: 120,
+          swing: 15,
+          rootMidi: 36,
+          scale: 'minor',
+          synthEngine: 'basic_channel',
+          chordVoicing: 'minor7',
+          chordFilterType: 'bandpass',
+          chordCutoff: 520,
+          chordRes: 5.4,
+          chordFiltEnvAmt: 980,
+          chordFiltAttack: 0.015,
+          chordFiltDecay: 0.32,
+          chordAttack: 0.014,
+          chordDecay: 0.44,
+          timbreAmount: 0.56,
+          chordSpread: 0.52,
+          chordSidechain: 0.42,
+          chordReverbSend: 0.26,
+          subEngine: 'triangle',
+          subCutoff: 195,
+          subRes: 1.6,
+          subDecay: 0.52,
+          subDrive: 0.22,
+          subGlide: 0.045,
+          subSidechain: 0.68,
+          kickEngine: 'deep_sine',
+          kickPitch: 42,
+          kickDecay: 0.42,
+          kickDrive: 0.18,
+          snareEngine: 'dub_rim',
+          snareTone: 340,
+          snareFilter: 1750,
+          snareDecay: 0.09,
+          snareDrive: 0.28,
+          snareReverbSend: 0.36,
+          snareDelaySend: 0.88,
+          hatTone: 8200,
+          delayChar: 'dark_bbd',
+          delayMode: 'mono',
+          delayTimeBeats: 0.75,
+          delayFeedback: 0.56,
+          delayMix: 0.46,
+          delayLowpass: 1350,
+          delayHighpass: 240,
+          noiseLevel: 0.11,
+          noiseType: 'vinyl',
+          noiseFilterType: 'bandpass',
+          noiseCutoff: 1600,
+          noiseRes: 1.2,
+          noiseCrackle: 0.55,
+          patternA: {
+            kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+            sub:   [0,0,1,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
+            chord: [1,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+            snare: [0,0,0,0, makeStep(1,0.40,65,-1,0,0.92),0,0,0, 0,0,0,0, makeStep(1,0.34,50,1,0.1,0.88),0,0,0],
+            ch:    [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+            oh:    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0]
+          },
+          patternB: {
+            kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,1],
+            sub:   [0,0,1,0, 0,0,0,1, 0,0,1,0, 0,1,0,0],
+            chord: [1,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0],
+            snare: [0,0,0,0, makeStep(1,0.42,70,0,0,0.9),0,0,0, 0,0,0,0, makeStep(1,0.38,60,2,0.15,0.95),0,makeStep(1,0.28,45,-2,0,1.0),0],
+            ch:    [0,1,1,0, 0,0,1,0, 0,1,1,0, 0,0,1,0],
+            oh:    [0,0,0,0, 0,0,0,1, 0,0,0,0, 0,0,1,0]
+          }
+        }),
+        Kit_06_Dusk_Organ: makePresetData({
+          presetName: 'Kit_06_Dusk_Organ',
+          bpm: 116,
+          swing: 12,
+          rootMidi: 43,
+          scale: 'dorian',
+          synthEngine: 'sub_organ',
+          chordVoicing: 'minor11',
+          chordFilterType: 'lowpass',
+          chordCutoff: 760,
+          chordRes: 2.6,
+          chordFiltEnvAmt: 820,
+          chordFiltAttack: 0.035,
+          chordFiltDecay: 0.58,
+          chordAttack: 0.028,
+          chordDecay: 0.88,
+          timbreAmount: 0.34,
+          chordSpread: 0.78,
+          chordSidechain: 0.48,
+          chordReverbSend: 0.56,
+          subEngine: 'sine',
+          subCutoff: 155,
+          subRes: 0.9,
+          subDecay: 0.62,
+          subDrive: 0.14,
+          subGlide: 0.06,
+          subSidechain: 0.72,
+          kickEngine: 'sub_boom',
+          kickPitch: 43,
+          kickDecay: 0.52,
+          kickDrive: 0.12,
+          snareEngine: 'ghost_snare',
+          snareTone: 380,
+          snareFilter: 2100,
+          snareDecay: 0.16,
+          snareDrive: 0.16,
+          snareReverbSend: 0.62,
+          snareDelaySend: 0.86,
+          delayChar: 'space_duck',
+          delayMode: 'pingpong',
+          delayTimeBeats: 1.0,
+          delayFeedback: 0.70,
+          delayMix: 0.54,
+          reverbSize: 3.4,
+          reverbMix: 0.42,
+          noiseLevel: 0.09,
+          noiseType: 'pink',
+          noiseFilterType: 'lowpass',
+          noiseCutoff: 1400,
+          patternA: {
+            kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+            sub:   [0,0,0,1, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+            chord: [1,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0],
+            snare: [0,0,0,0, makeStep(1,0.34,55,0,-0.1,0.92),0,0,0, 0,0,0,0, makeStep(1,0.32,48,2,0,0.9),0,0,0],
+            ch:    [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+            oh:    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1]
+          }
+        }),
+        Kit_07_Tape_Clap: makePresetData({
+          presetName: 'Kit_07_Tape_Clap',
+          bpm: 124,
+          swing: 19,
+          rootMidi: 40,
+          scale: 'phrygian',
+          synthEngine: 'acid_pluck',
+          chordVoicing: 'sus2',
+          chordFilterType: 'lowpass',
+          chordCutoff: 920,
+          chordRes: 7.5,
+          chordFiltEnvAmt: 1850,
+          chordFiltAttack: 0.006,
+          chordFiltDecay: 0.28,
+          chordAttack: 0.006,
+          chordDecay: 0.40,
+          timbreAmount: 0.66,
+          chordSpread: 0.60,
+          chordSidechain: 0.44,
+          chordReverbSend: 0.30,
+          subEngine: 'reese_sub',
+          subCutoff: 255,
+          subRes: 2.4,
+          subDecay: 0.42,
+          subDrive: 0.34,
+          subGlide: 0.035,
+          subSidechain: 0.68,
+          kickEngine: 'punch_909',
+          kickPitch: 46,
+          kickDecay: 0.32,
+          kickDrive: 0.26,
+          snareEngine: 'tape_clap',
+          snareTone: 580,
+          snareFilter: 2900,
+          snareDecay: 0.13,
+          snareDrive: 0.32,
+          snareReverbSend: 0.46,
+          snareDelaySend: 0.80,
+          hatTone: 8600,
+          delayChar: 'tape_dub',
+          delayMode: 'pingpong',
+          delayTimeBeats: 0.5,
+          delayFeedback: 0.60,
+          delayMix: 0.48,
+          noiseLevel: 0.07,
+          noiseType: 'white',
+          noiseFilterType: 'bandpass',
+          noiseCutoff: 2800,
+          patternA: {
+            kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+            sub:   [0,0,1,0, 0,0,1,0, 0,0,0,1, 0,0,0,0],
+            chord: [0,0,1,0, 0,0,0,0, 0,0,1,0, 0,1,0,0],
+            snare: [0,0,0,0, makeStep(1,0.44,75,0,0.1,0.85),0,0,0, 0,0,0,0, makeStep(1,0.42,70,-1,0,0.9),0,0,0],
+            ch:    [0,1,1,0, 0,1,1,0, 0,1,1,0, 0,1,1,0],
+            oh:    [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0]
+          }
+        }),
+        Kit_08_Midnight_Pad: makePresetData({
+          presetName: 'Kit_08_Midnight_Pad',
+          bpm: 112,
+          swing: 11,
+          rootMidi: 34,
+          scale: 'minor',
+          synthEngine: 'warm_pad',
+          chordVoicing: 'minor9',
+          chordFilterType: 'lowpass',
+          chordCutoff: 620,
+          chordRes: 3.0,
+          chordFiltEnvAmt: 950,
+          chordFiltAttack: 0.075,
+          chordFiltDecay: 1.05,
+          chordAttack: 0.085,
+          chordDecay: 1.45,
+          timbreAmount: 0.44,
+          chordSpread: 0.92,
+          chordSidechain: 0.30,
+          chordReverbSend: 0.70,
+          subEngine: 'fm_punch',
+          subCutoff: 180,
+          subRes: 1.2,
+          subDecay: 0.64,
+          subDrive: 0.16,
+          subGlide: 0.065,
+          subSidechain: 0.60,
+          kickEngine: 'deep_sine',
+          kickPitch: 40,
+          kickDecay: 0.48,
+          kickDrive: 0.12,
+          snareEngine: 'dub_rim',
+          snareTone: 390,
+          snareFilter: 2200,
+          snareDecay: 0.12,
+          snareDrive: 0.16,
+          snareReverbSend: 0.65,
+          snareDelaySend: 0.90,
+          delayChar: 'space_duck',
+          delayMode: 'pingpong',
+          delayTimeBeats: 1.5,
+          delayFeedback: 0.72,
+          delayMix: 0.56,
+          reverbSize: 4.0,
+          reverbMix: 0.48,
+          noiseLevel: 0.13,
+          noiseType: 'brown',
+          noiseFilterType: 'lowpass',
+          noiseCutoff: 900,
+          patternA: {
+            kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 0,0,0,0],
+            sub:   [0,0,1,0, 0,0,0,0, 0,0,1,0, 0,0,0,1],
+            chord: [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0],
+            snare: [0,0,0,0, makeStep(1,0.34,45,0,-0.2,0.92),0,0,0, 0,0,0,0, makeStep(1,0.32,50,-2,0,0.95),0,0,0],
+            ch:    [0,0,1,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+            oh:    [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0]
           }
         })
       };
@@ -3188,9 +3492,13 @@
 
         const delayWetGain = ctx.createGain();
         delayWetGain.gain.value = (snap.delayMix ?? 0.48) * DELAY_RETURN_GAIN;
+        const delayDuck = ctx.createGain();
+        delayDuck.gain.value = 1.0;
 
         const delaySat = ctx.createWaveShaper();
-        delaySat.curve = makeTapeSatCurve(1.0);
+        const delayChar = snap.delayChar || 'clean';
+        const dSatDrive = delayChar === 'tape_dub' ? 1.65 : (delayChar === 'dark_bbd' ? 1.35 : 1.0);
+        delaySat.curve = makeTapeSatCurve(dSatDrive);
 
         delaySend.connect(delayHP);
         delayHP.connect(delayLP);
@@ -3206,7 +3514,8 @@
         delayR.connect(panR);
         panL.connect(delayWetGain);
         panR.connect(delayWetGain);
-        if (routeFx) delayWetGain.connect(dryDest);
+        delayWetGain.connect(delayDuck);
+        if (routeFx) delayDuck.connect(dryDest);
 
         const beatSec = 60 / snap.bpm;
         const dTime = clamp(beatSec * (snap.delayTimeBeats ?? 0.75), 0.05, 1.9);
@@ -3279,7 +3588,7 @@
         return {
           ctx, noiseBuf, masterShaper, compressor, masterGain, analyser,
           kickBus, subBus, subDuck, chordBus, chordDuck, snareBus, hatsBus,
-          delaySend, delayL, delayR, fbL, fbR, panL, panR, delayLP, delayHP, delayWetGain,
+          delaySend, delayL, delayR, fbL, fbR, panL, panR, delayLP, delayHP, delayWetGain, delayDuck, delaySat,
           reverbSend, convolver, reverbWetGain,
           noiseSrc, noiseFilter, noiseGain, noiseDuck, noiseDelaySendGain, noiseReverbSendGain,
 		  masterLimiter, safetyClip, noiseMidDip, noiseHiCut
@@ -3310,6 +3619,13 @@
           g.setValueAtTime(1.0, when);
           g.linearRampToValueAtTime(Math.max(0.06, 1.0 - nDepth * 0.88), when + 0.014);
           g.exponentialRampToValueAtTime(1.0, when + 0.28);
+        }
+        if ((snap.delayChar || 'clean') === 'space_duck' && nodes.delayDuck) {
+          const g = nodes.delayDuck.gain;
+          g.cancelScheduledValues(when);
+          g.setValueAtTime(1.0, when);
+          g.linearRampToValueAtTime(0.32, when + 0.015);
+          g.exponentialRampToValueAtTime(1.0, when + 0.34);
         }
       }
 
@@ -3939,8 +4255,15 @@
         liveNodes.panL.pan.setTargetAtTime(state.delayMode === 'mono' ? 0 : -0.68, now, 0.04);
         liveNodes.panR.pan.setTargetAtTime(state.delayMode === 'mono' ? 0 : 0.68, now, 0.04);
 
-        liveNodes.delayLP.frequency.setTargetAtTime(safeFreq(state.delayLowpass ?? 1900), now, 0.04);
-        liveNodes.delayHP.frequency.setTargetAtTime(safeFreq(state.delayHighpass ?? 160), now, 0.04);
+        const dChar = state.delayChar || 'clean';
+        const dLpScale = dChar === 'dark_bbd' ? 0.62 : (dChar === 'tape_dub' ? 0.82 : 1.0);
+        const dHpScale = dChar === 'dark_bbd' ? 1.55 : 1.0;
+        const dFbScale = dChar === 'dark_bbd' ? 0.82 : 1.0;
+        liveNodes.fbL.gain.setTargetAtTime(clamp(fb * dFbScale, 0, 0.88), now, 0.04);
+        liveNodes.fbR.gain.setTargetAtTime(clamp((state.delayMode === 'mono' ? fb * 0.5 : fb) * dFbScale, 0, 0.88), now, 0.04);
+        liveNodes.delaySat.curve = makeTapeSatCurve(dChar === 'tape_dub' ? 1.65 : (dChar === 'dark_bbd' ? 1.35 : 1.0));
+        liveNodes.delayLP.frequency.setTargetAtTime(safeFreq((state.delayLowpass ?? 1900) * dLpScale), now, 0.04);
+        liveNodes.delayHP.frequency.setTargetAtTime(safeFreq((state.delayHighpass ?? 160) * dHpScale), now, 0.04);
         liveNodes.delayWetGain.gain.setTargetAtTime(getEffectiveParam(state, 'delayMix', liveTotalSteps) * DELAY_RETURN_GAIN, now, 0.04);
 
         if (Math.abs(lastIrSize - state.reverbSize) > 0.15 || Math.abs(lastIrDamp - state.reverbDamp) > 250) {
@@ -3974,6 +4297,13 @@
         const len = state.loopLength === 32 ? 32 : 16;
 
         while (nextNoteTime < audioCtx.currentTime + scheduleAheadTime) {
+          if (state.chainEnabled && Array.isArray(state.chainSlots) && state.chainSlots.length === 4) {
+            const slotIdx = Math.floor(liveTotalSteps / len) % 4;
+            const slotBank = state.chainSlots[slotIdx];
+            if (slotBank && state.activeBank !== slotBank) {
+              state.activeBank = slotBank;
+            }
+          }
           const swingOffset = (liveStep % 2 === 1) ? swingSec : 0;
           const when = nextNoteTime + swingOffset;
           const lastSubRef = { val: lastSubMidiLive };
@@ -4131,6 +4461,43 @@
         }
         requestAnimationFrame(draw);
       }
+
+      const BANK_ORDER = ['A', 'B', 'C', 'D'];
+      function renderChainUI() {
+        const toggleBtn = document.getElementById('chainToggleBtn');
+        if (toggleBtn) {
+          const on = Boolean(state.chainEnabled);
+          toggleBtn.textContent = on ? 'ON' : 'OFF';
+          toggleBtn.setAttribute('aria-pressed', String(on));
+          toggleBtn.classList.toggle('btn-active', on);
+        }
+        const wrap = document.getElementById('chainSlots');
+        if (!wrap) return;
+        if (!Array.isArray(state.chainSlots) || state.chainSlots.length !== 4) {
+          state.chainSlots = ['A', 'A', 'B', 'D'];
+        }
+        wrap.innerHTML = '';
+        state.chainSlots.forEach((b, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chain-slot-btn' + (state.chainEnabled && idx === 0 && !isPlaying ? ' chain-active' : '');
+          btn.textContent = b;
+          btn.title = `Slot ${idx + 1} (click to cycle A/B/C/D)`;
+          btn.addEventListener('click', () => {
+            const next = BANK_ORDER[(BANK_ORDER.indexOf(b) + 1) % BANK_ORDER.length];
+            state.chainSlots[idx] = next;
+            renderChainUI();
+            syncJsonBox();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      document.getElementById('chainToggleBtn').addEventListener('click', () => {
+        state.chainEnabled = !state.chainEnabled;
+        renderChainUI();
+        syncJsonBox();
+      });
 
       function buildBanks() {
         const wrap = document.getElementById('bankBtns');
@@ -4359,6 +4726,12 @@
         const bar = Math.floor(totalSteps / len) + 1;
         document.getElementById('barStepReadout').innerHTML =
           `Bar: <strong style="color:var(--text);">${bar}</strong> · Step: <strong style="color:var(--accent);">${String(stepIdx + 1).padStart(2, '0')}/${len}</strong>`;
+        if (state.chainEnabled) {
+          const activeSlot = Math.floor(totalSteps / len) % 4;
+          document.querySelectorAll('#chainSlots .chain-slot-btn').forEach((btn, idx) => {
+            btn.classList.toggle('chain-active', idx === activeSlot);
+          });
+        }
       }
 
       function selectPLock(trackId, stepIndex) {
@@ -4579,7 +4952,12 @@
           nodes.noiseGain.gain.linearRampToValueAtTime(computeNoiseGain(snap, getEffectiveParam(snap, 'noiseLevel', 0)), 0.01);
         }
 
+        const useChainWav = Boolean(document.getElementById('wavUseChain')?.checked && Array.isArray(snap.chainSlots) && snap.chainSlots.length === 4);
         for (let s = 0; s < totalStepsToRender; s++) {
+          if (useChainWav) {
+            const slotIdx = Math.floor(s / len) % 4;
+            snap.activeBank = snap.chainSlots[slotIdx];
+          }
           const stepIdx = s % len;
           const when = s * stepDur + ((stepIdx % 2 === 1) ? swingSec : 0);
 
@@ -4735,7 +5113,7 @@
         document.getElementById('v_chordAmpAD').textContent = `${Number(state.chordAttack).toFixed(3)} / ${Number(state.chordDecay).toFixed(2)}`;
         document.getElementById('v_chordSends').textContent = `${Number(state.chordReverbSend).toFixed(2)} / ${Number(state.chordDelaySend).toFixed(2)}`;
 
-        ['rootMidi', 'scale', 'synthEngine', 'chordVoicing', 'chordFilterType', 'subEngine', 'kickEngine', 'snareEngine', 'delayMode', 'noiseType', 'noiseFilterType'].forEach(id => {
+        ['rootMidi', 'scale', 'synthEngine', 'chordVoicing', 'chordFilterType', 'subEngine', 'kickEngine', 'snareEngine', 'delayMode', 'delayChar', 'noiseType', 'noiseFilterType'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.value = String(state[id]);
         });
@@ -4863,6 +5241,7 @@
 
       function syncAllUI() {
         buildBanks();
+        renderChainUI();
         syncSoundSliders();
         renderSequencerGrid();
         renderPerfTab();
@@ -4935,7 +5314,7 @@
         updateLiveAudioParams();
       });
 
-      ['scale', 'synthEngine', 'chordVoicing', 'chordFilterType', 'subEngine', 'kickEngine', 'snareEngine', 'delayMode', 'noiseType', 'noiseFilterType'].forEach(id => {
+      ['scale', 'synthEngine', 'chordVoicing', 'chordFilterType', 'subEngine', 'kickEngine', 'snareEngine', 'delayMode', 'delayChar', 'noiseType', 'noiseFilterType'].forEach(id => {
         document.getElementById(id).addEventListener('change', e => {
           state[id] = e.target.value;
           if (id === 'subEngine') { state.subWave = state.subEngine; scheduleMiniWave('sub', true); }
