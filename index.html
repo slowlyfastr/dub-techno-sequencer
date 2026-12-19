@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.7</title>
+  <title>Dub Techno Sequencer · v5.8</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1534,6 +1534,196 @@
         font-size: 1rem;
       }
     }
+
+    /* === v5.8: SOLO FIX, SUBTLE HARDWARE GLOW, DARK SELECT, COMPACT TABS, PERF FOCUS === */
+    select,
+    select option {
+      color-scheme: dark;
+      background-color: var(--panel-2);
+      color: var(--text);
+    }
+
+    .ctrl-pill select {
+      background-color: var(--panel-2);
+      color: var(--text);
+      border-radius: 4px;
+    }
+
+    .lbl-short { display: none; }
+
+    /* Fix track LED dots clipping their glow */
+    .track-name,
+    .perf-track-head {
+      overflow: visible;
+    }
+
+    .track-name .dot,
+    .card-title .dot,
+    .noise-strip .dot {
+      box-shadow: 0 0 6px color-mix(in srgb, currentColor 60%, transparent);
+    }
+
+    /* Fix Solo button highlight in Performance mode + subtle hardware glow */
+    .perf-ms-row button.mute-on,
+    .track-btn.mute-on {
+      background: rgba(248, 113, 113, 0.22);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.72);
+      box-shadow:
+        0 0 10px rgba(248, 113, 113, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .perf-ms-row button.solo-on,
+    .track-btn.solo-on {
+      background: rgba(74, 222, 128, 0.2);
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.7);
+      box-shadow:
+        0 0 10px rgba(74, 222, 128, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .perf-mode-btn.active {
+      box-shadow: 0 0 6px rgba(224, 159, 62, 0.3);
+    }
+
+    /* Slightly larger Clear M/S button with subtle low-contrast glow */
+    .perf-clear-btn {
+      min-height: 32px;
+      padding: 5px 11px;
+      font-weight: 600;
+      border-color: rgba(224, 159, 62, 0.38);
+      color: #d6c8b4;
+      background: rgba(224, 159, 62, 0.06);
+      box-shadow:
+        0 0 10px rgba(224, 159, 62, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .perf-clear-btn:hover {
+      border-color: rgba(224, 159, 62, 0.65);
+      background: rgba(224, 159, 62, 0.12);
+    }
+
+    /* Subtle hardware glow on active sequencer pads */
+    .pad.active {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 0 6px color-mix(in srgb, var(--track-color, var(--accent)) 22%, transparent);
+    }
+
+    /* Prevent VOL/DLY percentage labels from wrapping or overflowing */
+    .perf-track-card {
+      min-width: 0;
+    }
+
+    .perf-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .perf-slider-row input[type="range"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .perf-slider-row .val {
+      flex: 0 0 38px;
+      width: 38px;
+      min-width: 38px;
+      white-space: nowrap;
+      text-align: right;
+      font-size: 0.68rem;
+      color: #b7a892;
+    }
+
+    /* Consistent muted export buttons */
+    button.ok-btn {
+      background: rgba(74, 222, 128, 0.16);
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.52);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.14);
+      font-weight: 700;
+    }
+
+    button.ok-btn:hover {
+      background: rgba(74, 222, 128, 0.24);
+      border-color: rgba(74, 222, 128, 0.78);
+    }
+
+    .stem-card button[data-stem],
+    #downloadJsonBtn,
+    #loadJsonBtn,
+    #copyJsonBtn {
+      background: var(--panel-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .stem-card button[data-stem]:hover,
+    #downloadJsonBtn:hover,
+    #loadJsonBtn:hover,
+    #copyJsonBtn:hover {
+      border-color: rgba(224, 159, 62, 0.6);
+      color: #f0dfc4;
+    }
+
+    /* Performance Focus Mode (ON/OFF) */
+    body.perf-focus .tabs-nav,
+    body.perf-focus .brand,
+    body.perf-focus .transport-bottom,
+    body.perf-focus #mobileMoreBtn,
+    body.perf-focus #presetSelect,
+    body.perf-focus .transport-controls .ctrl-pill {
+      display: none !important;
+    }
+
+    body.perf-focus .transport-bar {
+      padding: 6px 10px;
+    }
+
+    body.perf-focus .transport-top {
+      justify-content: center;
+    }
+
+    body.perf-focus #playBtn {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    body.perf-focus #perfFocusBtn {
+      background: rgba(224, 159, 62, 0.2);
+      color: var(--accent);
+      border-color: rgba(224, 159, 62, 0.65);
+      box-shadow: 0 0 8px rgba(224, 159, 62, 0.2);
+    }
+
+    /* Single-row scrollable tabs with short labels on mobile */
+    @media (max-width: 820px) {
+      .tabs-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 4px;
+        gap: 4px;
+      }
+      .tabs-nav::-webkit-scrollbar {
+        display: none;
+      }
+      .tab-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 6px 10px;
+        font-size: 0.74rem;
+      }
+      .lbl-full { display: none; }
+      .lbl-short { display: inline; }
+    }
   </style>
 </head>
 <body>
@@ -1546,7 +1736,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.7</span>
+              <span class="brand-ver mono" title="Build version">v5.8</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -1637,12 +1827,12 @@
 
     <!-- TABS NAV -->
     <nav class="tabs-nav" aria-label="Tabs">
-      <button class="tab-btn" data-tab="perf">Perf</button>
-      <button class="tab-btn active" data-tab="seq">Sequencer</button>
-      <button class="tab-btn" data-tab="sounds">Sounds</button>
-      <button class="tab-btn" data-tab="fx">FX, Noise &amp; LFO</button>
-      <button class="tab-btn" data-tab="export">WAV Export</button>
-      <button class="tab-btn" data-tab="json">JSON</button>
+      <button class="tab-btn" data-tab="perf"><span class="lbl-full">Performance</span><span class="lbl-short">Perf</span></button>
+      <button class="tab-btn active" data-tab="seq"><span class="lbl-full">Sequencer</span><span class="lbl-short">Seq</span></button>
+      <button class="tab-btn" data-tab="sounds"><span class="lbl-full">Sounds</span><span class="lbl-short">Sound</span></button>
+      <button class="tab-btn" data-tab="fx"><span class="lbl-full">FX, Noise &amp; LFO</span><span class="lbl-short">FX</span></button>
+      <button class="tab-btn" data-tab="export"><span class="lbl-full">WAV Export</span><span class="lbl-short">WAV</span></button>
+      <button class="tab-btn" data-tab="json"><span class="lbl-full">JSON</span><span class="lbl-short">JSON</span></button>
     </nav>
 
     <!-- TAB 0: PERFORMANCE (MOBILE / LIVE) -->
@@ -1651,7 +1841,10 @@
         <div class="perf-shell">
           <div class="perf-top-bar">
             <div class="perf-bank-row" id="perfBankBtns"></div>
-            <button type="button" id="perfClearSoloBtn" class="btn-sm">Clear M/S</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" id="perfFocusBtn" class="btn-sm" aria-pressed="false" title="Toggle distraction-free Performance Focus mode">Focus: OFF</button>
+              <button type="button" id="perfClearSoloBtn" class="btn-sm perf-clear-btn">Clear M/S</button>
+            </div>
           </div>
 
           <div class="perf-fx-strip">
@@ -4046,7 +4239,7 @@
           muteBtn.className = 'track-btn' + (mix.mute ? ' mute-on' : '');
           muteBtn.textContent = 'M';
           muteBtn.title = 'Mute';
-          muteBtn.addEventListener('click', () => { mix.mute = !mix.mute; renderSequencerGrid(); syncJsonBox(); });
+          muteBtn.addEventListener('click', () => { mix.mute = !mix.mute; renderSequencerGrid(); renderPerfTab(); syncJsonBox(); });
           meta.appendChild(muteBtn);
 
           const soloBtn = document.createElement('button');
@@ -4054,7 +4247,7 @@
           soloBtn.className = 'track-btn' + (mix.solo ? ' solo-on' : '');
           soloBtn.textContent = 'S';
           soloBtn.title = 'Solo';
-          soloBtn.addEventListener('click', () => { mix.solo = !mix.solo; renderSequencerGrid(); syncJsonBox(); });
+          soloBtn.addEventListener('click', () => { mix.solo = !mix.solo; renderSequencerGrid(); renderPerfTab(); syncJsonBox(); });
           meta.appendChild(soloBtn);
 
           const volWrap = document.createElement('div');
@@ -4672,6 +4865,7 @@
         buildBanks();
         syncSoundSliders();
         renderSequencerGrid();
+        renderPerfTab();
         syncJsonBox();
         updateLiveAudioParams();
       }
@@ -5297,6 +5491,15 @@
         TRACK_META.forEach(t => { state.mixer[t.id].mute = false; state.mixer[t.id].solo = false; });
         renderSequencerGrid(); renderPerfTab(); syncJsonBox();
       });
+
+      const perfFocusBtn = document.getElementById('perfFocusBtn');
+      if (perfFocusBtn) {
+        perfFocusBtn.addEventListener('click', () => {
+          const on = document.body.classList.toggle('perf-focus');
+          perfFocusBtn.setAttribute('aria-pressed', String(on));
+          perfFocusBtn.textContent = on ? 'Focus: ON' : 'Focus: OFF';
+        });
+      }
 
       const mobileMoreBtn = document.getElementById('mobileMoreBtn');
       if (mobileMoreBtn) {
