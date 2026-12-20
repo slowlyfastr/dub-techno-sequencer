@@ -399,7 +399,7 @@
           </div>
         </div>
 
-        <!-- SUB-BASS (FULL WIDTH SMALLER COUSIN) -->
+ <!-- SUB-BASS (FULL WIDTH SMALLER COUSIN) -->
         <div class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--sub);color:var(--sub);"></span>SUB-BASS</h2>
@@ -423,7 +423,7 @@
           </div>
           <div class="sub-rack-grid">
             <div class="rack-col">
-              <div class="rack-col-title">Engine &amp; Glide</div>
+              <div class="rack-col-title">Engine &amp; Drive</div>
               <div class="ctrl-block">
                 <div class="ctrl-row"><span class="lbl">Engine</span></div>
                 <select id="subEngine">
@@ -438,8 +438,8 @@
                 </select>
               </div>
               <div class="ctrl-block">
-                <div class="ctrl-row"><span class="lbl">Glide / Portamento</span><span class="val mono" id="v_subGlide">0.040 s</span></div>
-                <input type="range" id="subGlide" min="0" max="0.25" step="0.005" value="0.04" />
+                <div class="ctrl-row"><span class="lbl">Drive</span><span class="val mono" id="v_subDrive">0.20</span></div>
+                <input type="range" id="subDrive" min="0" max="1" step="0.01" value="0.2" />
               </div>
             </div>
             <div class="rack-col">
@@ -460,15 +460,15 @@
               </div>
             </div>
             <div class="rack-col">
-              <div class="rack-col-title">Body &amp; Ducking</div>
+              <div class="rack-col-title">Glide, Decay &amp; Ducking</div>
               <div class="pair-row">
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Glide / Portamento</span><span class="val mono" id="v_subGlide">0.040 s</span></div>
+                  <input type="range" id="subGlide" min="0" max="0.25" step="0.005" value="0.04" />
+                </div>
                 <div class="pair-cell">
                   <div class="pair-head"><span class="lbl">Decay</span><span class="val mono" id="v_subDecay">0.48 s</span></div>
                   <input type="range" id="subDecay" min="0.12" max="1.2" step="0.02" value="0.48" />
-                </div>
-                <div class="pair-cell">
-                  <div class="pair-head"><span class="lbl">Drive</span><span class="val mono" id="v_subDrive">0.20</span></div>
-                  <input type="range" id="subDrive" min="0" max="1" step="0.01" value="0.2" />
                 </div>
               </div>
               <div class="ctrl-block">
