@@ -2270,93 +2270,18 @@ button:disabled:hover {
   }
 }
 
-/* === LARGE MONITOR UI SCALE (1 zmienna = mnożnik) === */
+
+/* === UI ZOOM (1 miejsce do zmiany) === */
 :root {
-  --ui-scale: 1.85; /* <-- JEDYNE miejsce do zmiany (np. 1.25, 1.5, 1.85) */
-}
-
-@media (min-width: 1600px) {
-  html:not(.ui-scale-off) {
-    font-size: calc(13px * var(--ui-scale));
-  }
-}
-
-html:has(body.ui-scale-lg) {
-  font-size: calc(13px * var(--ui-scale));
+  --ui-zoom: 1.5;
 }
 
 @media (min-width: 1600px) {
   html:not(.ui-scale-off) .app-wrap {
-    max-width: calc(1400px * var(--ui-scale));
-    padding: calc(12px * var(--ui-scale)) calc(14px * var(--ui-scale)) calc(48px * var(--ui-scale));
-    gap: calc(12px * var(--ui-scale));
+    zoom: var(--ui-zoom);
   }
-  html:not(.ui-scale-off) .seq-inner { min-width: calc(1020px * var(--ui-scale)); }
-  html:not(.ui-scale-off) .seq-header-row,
-  html:not(.ui-scale-off) .track-row { grid-template-columns: calc(330px * var(--ui-scale)) repeat(16, minmax(0, 1fr)); }
-  html:not(.ui-scale-off) .track-meta { grid-template-columns: calc(98px * var(--ui-scale)) calc(24px * var(--ui-scale)) calc(24px * var(--ui-scale)) 1fr 1fr calc(24px * var(--ui-scale)) calc(24px * var(--ui-scale)); }
-  html:not(.ui-scale-off) .pad { height: calc(38px * var(--ui-scale)); }
-  html:not(.ui-scale-off) .scope-box { width: calc(150px * var(--ui-scale)); height: calc(36px * var(--ui-scale)); }
-  html:not(.ui-scale-off) .wave-mini { width: calc(124px * var(--ui-scale)); height: calc(28px * var(--ui-scale)); }
-  html:not(.ui-scale-off) .viz-mini { height: calc(68px * var(--ui-scale)); }
-  html:not(.ui-scale-off) .viz-mini.viz-fx { height: calc(56px * var(--ui-scale)); }
-  html:not(.ui-scale-off) .auto-row { grid-template-columns: calc(175px * var(--ui-scale)) calc(68px * var(--ui-scale)) minmax(0, 1fr) calc(56px * var(--ui-scale)) calc(110px * var(--ui-scale)) calc(80px * var(--ui-scale)); }
-  html:not(.ui-scale-off) .auto-row.is-inactive { grid-template-columns: calc(175px * var(--ui-scale)) calc(68px * var(--ui-scale)) minmax(0, 1fr) calc(80px * var(--ui-scale)); }
 }
 
 body.ui-scale-lg .app-wrap {
-  max-width: calc(1400px * var(--ui-scale));
-  padding: calc(12px * var(--ui-scale)) calc(14px * var(--ui-scale)) calc(48px * var(--ui-scale));
-  gap: calc(12px * var(--ui-scale));
-}
-body.ui-scale-lg .seq-inner { min-width: calc(1020px * var(--ui-scale)); }
-body.ui-scale-lg .seq-header-row,
-body.ui-scale-lg .track-row { grid-template-columns: calc(330px * var(--ui-scale)) repeat(16, minmax(0, 1fr)); }
-body.ui-scale-lg .track-meta { grid-template-columns: calc(98px * var(--ui-scale)) calc(24px * var(--ui-scale)) calc(24px * var(--ui-scale)) 1fr 1fr calc(24px * var(--ui-scale)) calc(24px * var(--ui-scale)); }
-body.ui-scale-lg .pad { height: calc(38px * var(--ui-scale)); }
-body.ui-scale-lg .scope-box { width: calc(150px * var(--ui-scale)); height: calc(36px * var(--ui-scale)); }
-body.ui-scale-lg .wave-mini { width: calc(124px * var(--ui-scale)); height: calc(28px * var(--ui-scale)); }
-body.ui-scale-lg .viz-mini { height: calc(68px * var(--ui-scale)); }
-body.ui-scale-lg .viz-mini.viz-fx { height: calc(56px * var(--ui-scale)); }
-body.ui-scale-lg .auto-row { grid-template-columns: calc(175px * var(--ui-scale)) calc(68px * var(--ui-scale)) minmax(0, 1fr) calc(56px * var(--ui-scale)) calc(110px * var(--ui-scale)) calc(80px * var(--ui-scale)); }
-body.ui-scale-lg .auto-row.is-inactive { grid-template-columns: calc(175px * var(--ui-scale)) calc(68px * var(--ui-scale)) minmax(0, 1fr) calc(80px * var(--ui-scale)); }
-
-/* === FIX: BRAK PASKA PRZEWIJANIA SEKWENCERA NA FULL HD === */
-@media (min-width: 1600px) and (max-width: 2100px) {
-  html:not(.ui-scale-off) {
-    --ui-scale: 1.35;
-  }
-
-  html:not(.ui-scale-off) .seq-inner {
-    min-width: 0;
-    width: 100%;
-  }
-
-  html:not(.ui-scale-off) .seq-header-row,
-  html:not(.ui-scale-off) .track-row {
-    grid-template-columns: 260px repeat(16, minmax(0, 1fr));
-  }
-
-  html:not(.ui-scale-off) .track-meta {
-    grid-template-columns: 76px 22px 22px 1fr 1fr 22px 22px;
-    padding: 3px 5px;
-  }
-}
-
-/* Ten sam bezpiecznik, gdy ręcznie włączysz body.ui-scale-lg na oknie <= 2100px */
-@media (max-width: 2100px) {
-  body.ui-scale-lg .seq-inner {
-    min-width: 0;
-    width: 100%;
-  }
-
-  body.ui-scale-lg .seq-header-row,
-  body.ui-scale-lg .track-row {
-    grid-template-columns: 260px repeat(16, minmax(0, 1fr));
-  }
-
-  body.ui-scale-lg .track-meta {
-    grid-template-columns: 76px 22px 22px 1fr 1fr 22px 22px;
-    padding: 3px 5px;
-  }
+  zoom: var(--ui-zoom);
 }
