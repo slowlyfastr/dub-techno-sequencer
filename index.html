@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v6.0.2</title>
+  <title>Dub Techno Sequencer · v6.0.3</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -20,7 +20,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v6.0.2</span>
+              <span class="brand-ver mono" title="Build version">v6.0.3</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -169,20 +169,19 @@
       <div class="card">
         <div class="seq-toolbar">
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <label class="check-inline" style="background:var(--panel-2);border:1px solid var(--border);padding:5px 10px;border-radius:7px;">
+            <label class="check-inline" style="background:var(--panel-2);border:1px solid var(--border);padding:5px 10px;border-radius:7px;" title="LMB step · RMB lock">
               <input type="checkbox" id="editModeToggle" />
               <span>Step Edit (P-Lock)</span>
             </label>
             <button type="button" id="seqClearSoloBtn" class="btn-sm perf-clear-btn" title="Clear all Mute and Solo states">Clear M/S</button>
             <button type="button" id="seqClearPatBtn" class="btn-sm perf-clear-btn" title="Clear all steps in active bank (with 1-level Undo)">Clear</button>
             <button type="button" id="seqUndoClearBtn" class="btn-sm" style="display:none;" title="Undo last Clear">Undo Clear</button>
-            <span class="hint">LMB: toggle · RMB / Edit mode: P-Lock</span>
           </div>
 
           <div class="noise-strip" title="Quick noise level &amp; mute">
             <span class="dot" style="background:var(--noise);"></span>
             <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.04em;">NOISE</span>
-            <button type="button" id="noiseQuickMuteBtn" class="track-btn" title="Mute noise">M</button>
+            <button type="button" id="noiseQuickMuteBtn" class="track-btn noise-mute-gap" title="Mute noise">M</button>
             <input type="range" id="noiseQuickLevel" min="0" max="0.5" step="0.005" value="0.08" style="width:82px;" />
             <span id="v_noiseQuickLevel" class="mono" style="font-size:0.72rem;color:var(--noise);min-width:34px;text-align:right;">0.08</span>
           </div>
@@ -222,9 +221,9 @@
           </div>
           <div class="plock-item">
             <div class="top"><span>Delay Send</span><strong id="pl_dly_v" class="mono">auto</strong></div>
-            <div style="display:flex;gap:4px;align-items:center;">
+            <div class="plock-dly-wrap">
               <input type="checkbox" id="pl_dly_on" title="Override Delay Send for this step" />
-              <input type="range" id="pl_dly" min="0" max="1" step="0.02" value="0.7" style="flex:1;" />
+              <input type="range" id="pl_dly" min="0" max="1" step="0.02" value="0.7" />
             </div>
           </div>
           <button id="pl_reset" class="btn-sm">Reset lock</button>
@@ -257,14 +256,13 @@
             <div class="ctrl-row"><span class="lbl">Last Chord (st)</span><span class="val mono" id="v_chordLastSemitone">0</span></div>
             <input type="range" id="chordLastSemitone" min="-12" max="12" step="1" value="0" />
           </div>
-          <div style="display:flex;flex-direction:column;gap:4px;">
+          <div class="turnaround-checks">
             <label class="check-inline"><input type="checkbox" id="chordAltQuiet" /><span>Quiet ghost chord</span></label>
             <label class="check-inline"><input type="checkbox" id="chordAltDecay" /><span>Alt decay (2nd loop)</span></label>
           </div>
         </div>
       </div>
     </section>
-
     <!-- TAB 2: BRZMIENIA -->
     <section id="tab-sounds" class="tab-panel">
       <div class="sounds-stack">
