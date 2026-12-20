@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.14</title>
+  <title>Dub Techno Sequencer · v5.14.1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -2238,7 +2238,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.14</span>
+              <span class="brand-ver mono" title="Build version">v5.14.1</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -7007,9 +7007,11 @@
             const sizeNorm = (size - 0.25) / 4.25;
 
             ctx.fillStyle = revChar === 'tape_plate'
-              ? 'rgba(224,159,62,0.12)'
+              ? 'rgba(45,212,191,0.14)'
               : (revChar === 'dark_hall' ? 'rgba(129,140,248,0.14)' : 'rgba(56,189,248,0.14)');
-            ctx.strokeStyle = revChar === 'tape_plate' ? amber : cool;
+            ctx.strokeStyle = revChar === 'tape_plate'
+              ? '#2dd4bf'
+              : (revChar === 'dark_hall' ? '#818cf8' : cool);
             ctx.lineWidth = 1.5 * dpr;
             ctx.beginPath();
             ctx.moveTo(0, h - 3 * dpr);
@@ -7029,7 +7031,7 @@
             ctx.lineTo(w, h - 3 * dpr);
             ctx.closePath();
             ctx.fill();
-
+            
             const erPositions = revChar === 'dub_room' ? [0.06, 0.13, 0.22] : (revChar === 'dark_hall' ? [0.12, 0.26] : []);
             ctx.save();
             ctx.strokeStyle = 'rgba(230,237,243,0.28)';
