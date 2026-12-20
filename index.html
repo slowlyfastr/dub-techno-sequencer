@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dub Techno Sequencer · v5.13</title>
+  <title>Dub Techno Sequencer · v5.14</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -2238,7 +2238,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v5.13</span>
+              <span class="brand-ver mono" title="Build version">v5.14</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -2817,12 +2817,6 @@
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--accent);color:var(--accent);"></span>Tape Delay</h2>
             <div class="fx-preset-row">
-              <select id="fxQuickPreset" title="Quick FX preset (Delay + Reverb)">
-                <option value="">Preset…</option>
-                <option value="dub_tape">Dub Tape</option>
-                <option value="space_hall">Space Hall</option>
-                <option value="tight_slap">Tight Slap</option>
-              </select>
               <select id="delayChar" style="padding:3px 6px;font-size:0.72rem;" title="Delay tonal character">
                 <option value="clean">Clean</option>
                 <option value="tape_dub">Tape Dub</option>
@@ -2883,7 +2877,15 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--reverb);color:var(--reverb);"></span>Algorithmic Reverb</h2>
-          </div>
+              <div class="fx-preset-row">
+                <select id="reverbChar" style="padding:3px 6px;font-size:0.72rem;" title="Reverb character">
+                  <option value="clean">Clean</option>
+                  <option value="dub_room">Dub Room</option>
+                  <option value="dark_hall">Dark Hall</option>
+                  <option value="tape_plate">Tape Plate</option>
+                </select>
+            </div>
+		  </div>
 
           <div class="fx-viz-single">
             <div class="viz-mini viz-fx" title="Reverb decay envelope (Size + Damp)">
@@ -2894,7 +2896,7 @@
 
           <div class="ctrl-block">
             <div class="ctrl-row"><span class="lbl">Reverb Size (s)</span><span class="val mono" id="v_reverbSize">2.60 s</span></div>
-            <input type="range" id="reverbSize" min="0.8" max="4.5" step="0.1" value="2.6" />
+            <input type="range" id="reverbSize" min="0.25" max="4.5" step="0.05" value="2.6" />
           </div>
           <div class="ctrl-block">
             <div class="ctrl-row"><span class="lbl">Reverb Damp (Hz)</span><span class="val mono" id="v_reverbDamp">3200 Hz</span></div>
@@ -3154,27 +3156,6 @@
         { key: 'noiseLevel', group: 'other', label: 'Noise Level', min: 0, max: 0.5, step: 0.005, maxRange: 0.25, fmt: v => v.toFixed(3) }
       ];
 
-      const FX_QUICK_PRESETS = {
-        dub_tape: {
-          label: 'Dub Tape',
-          delayMode: 'pingpong', delayChar: 'tape_dub', delayTimeBeats: 0.75,
-          delayFeedback: 0.66, delayMix: 0.52, delayLowpass: 1750, delayHighpass: 180,
-          reverbSize: 2.6, reverbDamp: 3000, reverbMix: 0.32
-        },
-        space_hall: {
-          label: 'Space Hall',
-          delayMode: 'pingpong', delayChar: 'space_duck', delayTimeBeats: 1.0,
-          delayFeedback: 0.72, delayMix: 0.56, delayLowpass: 2400, delayHighpass: 140,
-          reverbSize: 4.1, reverbDamp: 4200, reverbMix: 0.52
-        },
-        tight_slap: {
-          label: 'Tight Slap',
-          delayMode: 'mono', delayChar: 'dark_bbd', delayTimeBeats: 0.25,
-          delayFeedback: 0.32, delayMix: 0.36, delayLowpass: 1500, delayHighpass: 260,
-          reverbSize: 1.1, reverbDamp: 2400, reverbMix: 0.16
-        }
-      };
-
       const STEMS = [
         { id: 'master', file: 'master_mix.wav', title: 'Master Mix', desc: 'Full mix + FX & noise' },
         { id: 'kick', file: '01_kick.wav', title: 'Kick', desc: 'Dry kick' },
@@ -3327,6 +3308,7 @@
           delayMix: cfg.delayMix ?? 0.48,
           delayLowpass: cfg.delayLowpass ?? 1900,
           delayHighpass: cfg.delayHighpass ?? 160,
+		  reverbChar: cfg.reverbChar ?? 'dub_room',
           reverbSize: cfg.reverbSize ?? 2.6,
           reverbDamp: cfg.reverbDamp ?? 3200,
           reverbMix: cfg.reverbMix ?? 0.30,
@@ -3890,6 +3872,7 @@
           delayMix: 0.0,
           delayLowpass: 5500,
           delayHighpass: 60,
+		  reverbChar: 'clean',
           reverbSize: 1.5,
           reverbDamp: 5000,
           reverbMix: 0.0,
@@ -3955,6 +3938,8 @@
       let analyserNode = null;
       let lastIrSize = 0;
       let lastIrDamp = 0;
+	  let lastIrChar = '';
+	  let reverbSwapTimer = null;
       let lastNoiseKey = '';
 
       let toastTimer = null;
@@ -4129,24 +4114,70 @@
         return buffer;
       }
 
-      function createReverbIR(ctx, sizeSec, dampHz) {
-        const len = Math.max(1, Math.floor(ctx.sampleRate * clamp(sizeSec, 0.4, 5.0)));
-        const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-        const alpha = clamp(dampHz / (ctx.sampleRate * 0.5), 0.04, 0.95);
-        for (let ch = 0; ch < 2; ch++) {
-          const out = ir.getChannelData(ch);
-          const rng = mulberry32(9001 + ch * 331);
-          let lp = 0;
-          for (let i = 0; i < len; i++) {
-            const t = i / len;
-            const env = Math.pow(1 - t, 2.4);
-            const raw = (rng() * 2 - 1) * env;
-            lp = lp + alpha * (raw - lp);
-            out[i] = lp;
-          }
-        }
-        return ir;
-      }
+       function normalizeReverbChar(charMode) {
+         if (charMode === 'dub_room' || charMode === 'dark_hall' || charMode === 'tape_plate') {
+       	return charMode;
+         }
+         return 'clean';
+       }
+       
+       function createReverbIR(ctx, sizeSec, dampHz, charMode = 'clean') {
+         const mode = normalizeReverbChar(charMode);
+         const clampedSize = clamp(Number(sizeSec) || 1.5, 0.2, 5.0);
+         const len = Math.max(1, Math.floor(ctx.sampleRate * clampedSize));
+         const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+       
+         const dampScale =
+       	mode === 'dark_hall' ? 0.52 :
+       	mode === 'dub_room' ? 0.72 :
+       	mode === 'tape_plate' ? 1.15 : 1.0;
+       
+         const alpha = clamp((dampHz * dampScale) / (ctx.sampleRate * 0.5), 0.03, 0.96);
+         const preDelaySamples = mode === 'dark_hall'
+       	? Math.min(len - 1, Math.floor(ctx.sampleRate * 0.024))
+       	: (mode === 'dub_room' ? Math.min(len - 1, Math.floor(ctx.sampleRate * 0.006)) : 0);
+       
+         for (let ch = 0; ch < 2; ch++) {
+       	const out = ir.getChannelData(ch);
+       	const rng = mulberry32(9001 + ch * 331 + mode.length * 97);
+       	let lp = 0;
+       	let prev = 0;
+       
+       	for (let i = 0; i < len; i++) {
+       	  if (i < preDelaySamples) {
+       		out[i] = 0;
+       		continue;
+       	  }
+       	  const t = (i - preDelaySamples) / Math.max(1, len - preDelaySamples);
+       	  let env;
+       	  if (mode === 'dub_room') {
+       		// Krótki, gęsty pokój z wyraźnym odbiciem początkowym
+       		const early = i < preDelaySamples + Math.floor(ctx.sampleRate * 0.035) ? 0.45 : 0;
+       		env = Math.pow(1 - t, 3.3) + early * (rng() > 0.7 ? 0.5 : 0);
+       	  } else if (mode === 'dark_hall') {
+       		env = Math.pow(1 - t, 1.85);
+       	  } else if (mode === 'tape_plate') {
+       		env = Math.pow(1 - t, 2.65) * (0.85 + 0.15 * Math.sin(t * Math.PI * 18 + ch));
+       	  } else {
+       		env = Math.pow(1 - t, 2.4);
+       	  }
+       
+       	  const raw = (rng() * 2 - 1) * env;
+       	  lp = lp + alpha * (raw - lp);
+       
+       	  let sample = lp;
+       	  if (mode === 'tape_plate') {
+       		// Lekkie nasycenie i gęstszy ogon bez metalicznego dzwonienia
+       		sample = Math.tanh((lp * 0.78 + prev * 0.22) * 1.35);
+       	  } else if (mode === 'dark_hall') {
+       		sample = lp * 0.84 + prev * 0.16;
+       	  }
+       	  prev = lp;
+       	  out[i] = sample;
+       	}
+         }
+         return ir;
+       }
 
       function getShapeValue(phase, shape) {
         if (shape === 'triangle') return 1 - 4 * Math.abs(Math.round(phase - 0.25) - (phase - 0.25));
@@ -4297,7 +4328,7 @@
         // Convolver Reverb
         const reverbSend = ctx.createGain();
         const convolver = ctx.createConvolver();
-        convolver.buffer = createReverbIR(ctx, snap.reverbSize ?? 2.6, snap.reverbDamp ?? 3200);
+        convolver.buffer = createReverbIR(ctx, snap.reverbSize ?? 2.6, snap.reverbDamp ?? 3200, snap.reverbChar ?? 'clean');
         const reverbWetGain = ctx.createGain();
         reverbWetGain.gain.value = (snap.reverbMix ?? 0.30) * REVERB_RETURN_GAIN;
         reverbSend.connect(convolver);
@@ -5103,6 +5134,33 @@
         }
       }
 
+	  function swapReverbIRClickFree(ctx, nodes, targetWetGain) {
+	    const now = ctx.currentTime;
+	    const charMode = normalizeReverbChar(state.reverbChar);
+	    const newBuf = createReverbIR(ctx, state.reverbSize, state.reverbDamp, charMode);
+	  
+	    if (reverbSwapTimer) {
+	  	clearTimeout(reverbSwapTimer);
+	  	reverbSwapTimer = null;
+	    }
+	  
+	    const g = nodes.reverbWetGain.gain;
+	    g.cancelScheduledValues(now);
+	    g.setValueAtTime(Math.max(0.0001, g.value), now);
+	    g.linearRampToValueAtTime(0.0001, now + 0.015);
+	  
+	    reverbSwapTimer = setTimeout(() => {
+	  	reverbSwapTimer = null;
+	  	if (!audioCtx || !liveNodes) return;
+	  	liveNodes.convolver.buffer = newBuf;
+	  	const t = audioCtx.currentTime;
+	  	const rg = liveNodes.reverbWetGain.gain;
+	  	rg.cancelScheduledValues(t);
+	  	rg.setValueAtTime(0.0001, t);
+	  	rg.linearRampToValueAtTime(Math.max(0.0001, targetWetGain), t + 0.024);
+	    }, 18);
+	  }
+
       function updateLiveAudioParams() {
         if (!audioCtx || !liveNodes) return;
         const now = audioCtx.currentTime;
@@ -5128,12 +5186,20 @@
         liveNodes.delayHP.frequency.setTargetAtTime(safeFreq((state.delayHighpass ?? 160) * dHpScale), now, 0.04);
         liveNodes.delayWetGain.gain.setTargetAtTime(getEffectiveParam(state, 'delayMix', liveTotalSteps) * DELAY_RETURN_GAIN, now, 0.04);
 
-        if (Math.abs(lastIrSize - state.reverbSize) > 0.15 || Math.abs(lastIrDamp - state.reverbDamp) > 250) {
-          liveNodes.convolver.buffer = createReverbIR(audioCtx, state.reverbSize, state.reverbDamp);
-          lastIrSize = state.reverbSize;
-          lastIrDamp = state.reverbDamp;
-        }
-        liveNodes.reverbWetGain.gain.setTargetAtTime(clamp(state.reverbMix ?? 0.3, 0, 1) * REVERB_RETURN_GAIN, now, 0.04);
+		const nextRevChar = normalizeReverbChar(state.reverbChar);
+		const revWetTarget = clamp(state.reverbMix ?? 0.3, 0, 1) * REVERB_RETURN_GAIN;
+		  if (
+		    nextRevChar !== lastIrChar ||
+		    Math.abs(lastIrSize - state.reverbSize) > 0.06 ||
+		    Math.abs(lastIrDamp - state.reverbDamp) > 200
+		  ) {
+		    swapReverbIRClickFree(audioCtx, liveNodes, revWetTarget);
+		    lastIrSize = state.reverbSize;
+		    lastIrDamp = state.reverbDamp;
+		    lastIrChar = nextRevChar;
+		  } else if (!reverbSwapTimer) {
+		    liveNodes.reverbWetGain.gain.setTargetAtTime(revWetTarget, now, 0.04);
+         }
 
         rebuildLiveNoiseSource();
         liveNodes.noiseFilter.type = state.noiseFilterType || 'bandpass';
@@ -6076,7 +6142,7 @@
         });
       });
 
-      ['rootMidi', 'scale', 'subLastSkipEvery', 'synthEngine', 'chordVoicing', 'chordFilterType', 'subEngine', 'kickEngine', 'snareEngine', 'delayMode', 'delayChar', 'noiseType', 'noiseFilterType'].forEach(id => {
+      ['rootMidi', 'scale', 'subLastSkipEvery', 'synthEngine', 'chordVoicing', 'chordFilterType', 'subEngine', 'kickEngine', 'snareEngine', 'delayMode', 'delayChar', 'reverbChar', 'noiseType', 'noiseFilterType'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('change', () => {
@@ -6089,22 +6155,6 @@
           updateFxMiniViz();
           syncJsonBox();
         });
-      });
-
-      document.getElementById('fxQuickPreset').addEventListener('change', (e) => {
-        const key = e.target.value;
-        const p = FX_QUICK_PRESETS[key];
-        if (!p) return;
-        Object.keys(p).forEach(k => {
-          if (k !== 'label') state[k] = p[k];
-        });
-        document.getElementById('delayMode').value = state.delayMode;
-        document.getElementById('delayChar').value = state.delayChar;
-        syncSoundSliders();
-        updateLiveAudioParams();
-        syncJsonBox();
-        showToast(`FX Preset: ${p.label}`);
-        e.target.value = '';
       });
 
       ['chordAltQuiet', 'chordAltDecay'].forEach(id => {
@@ -6358,6 +6408,7 @@
             delayMix: state.delayMix,
             delayLowpass: state.delayLowpass,
             delayHighpass: state.delayHighpass,
+			reverbChar: normalizeReverbChar(state.reverbChar),
             reverbSize: state.reverbSize,
             reverbDamp: state.reverbDamp,
             reverbMix: state.reverbMix
@@ -6446,7 +6497,10 @@
           if (h.chDecay !== undefined) state.chDecay = Number(h.chDecay);
           if (h.ohDecay !== undefined) state.ohDecay = Number(h.ohDecay);
         }
-        if (obj.fx) Object.assign(state, obj.fx);
+        if (obj.fx) {
+          Object.assign(state, obj.fx);
+          state.reverbChar = normalizeReverbChar(state.reverbChar ?? obj.fx.reverbChar);
+        }
         if (obj.noise) {
           const n = obj.noise;
           if (n.level !== undefined) state.noiseLevel = Number(n.level);
@@ -6503,6 +6557,7 @@
             state = Object.assign(deepClone(PRESETS.Kit_01_Chord_Dub), parsed);
             state.automation = { ...defaultAutomation(), ...(parsed.automation || {}) };
             if (!state.banks) state.banks = deepClone(PRESETS.Kit_01_Chord_Dub.banks);
+			state.reverbChar = normalizeReverbChar(state.reverbChar);
           }
           selectedLock = null;
           syncAllUI();
@@ -6935,7 +6990,7 @@
           }
         }
 
-        // 3. Reverb Decay Envelope
+        // 3. Reverb Decay Envelope Char
         const cRev = document.getElementById('vizReverbDecay');
         if (cRev) {
           const rect = cRev.getBoundingClientRect();
@@ -6945,25 +7000,53 @@
             if (cRev.width !== w || cRev.height !== h) { cRev.width = w; cRev.height = h; }
             const ctx = cRev.getContext('2d');
             ctx.clearRect(0, 0, w, h);
-            const size = clamp(state.reverbSize ?? 2.6, 0.8, 4.5);
+
+            const revChar = normalizeReverbChar(state.reverbChar);
+            const size = clamp(state.reverbSize ?? 2.6, 0.25, 4.5);
             const damp = clamp((state.reverbDamp ?? 3200) / 8000, 0.12, 1.0);
-            const sizeNorm = size / 4.5;
-            ctx.fillStyle = 'rgba(56,189,248,0.14)';
-            ctx.strokeStyle = cool;
+            const sizeNorm = (size - 0.25) / 4.25;
+
+            ctx.fillStyle = revChar === 'tape_plate'
+              ? 'rgba(224,159,62,0.12)'
+              : (revChar === 'dark_hall' ? 'rgba(129,140,248,0.14)' : 'rgba(56,189,248,0.14)');
+            ctx.strokeStyle = revChar === 'tape_plate' ? amber : cool;
             ctx.lineWidth = 1.5 * dpr;
             ctx.beginPath();
             ctx.moveTo(0, h - 3 * dpr);
             for (let x = 0; x < w; x++) {
               const t = x / Math.max(1, w - 1);
-              const k = 1.4 + (1 - sizeNorm) * 4.2 + (1 - damp) * 1.6;
-              const env = Math.exp(-t * k);
-              const y = h - 3 * dpr - env * (h - 10 * dpr);
+              const charK =
+                revChar === 'dub_room' ? 2.6 :
+                revChar === 'dark_hall' ? -0.9 :
+                revChar === 'tape_plate' ? 0.5 : 0;
+              const k = Math.max(0.7, 1.4 + (1 - sizeNorm) * 4.2 + (1 - damp) * 1.6 + charK);
+              const ripple = revChar === 'tape_plate' ? (0.92 + 0.08 * Math.sin(t * 36)) : 1;
+              const env = Math.exp(-t * k) * ripple;
+              const y = h - 3 * dpr - clamp(env, 0, 1) * (h - 10 * dpr);
               ctx.lineTo(x, y);
             }
             ctx.stroke();
             ctx.lineTo(w, h - 3 * dpr);
             ctx.closePath();
             ctx.fill();
+
+            const erPositions = revChar === 'dub_room' ? [0.06, 0.13, 0.22] : (revChar === 'dark_hall' ? [0.12, 0.26] : []);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(230,237,243,0.28)';
+            ctx.lineWidth = 1 * dpr;
+            erPositions.forEach((p, idx) => {
+              const x = p * w;
+              const topY = h - 3 * dpr - (0.68 - idx * 0.16) * (h - 10 * dpr);
+              ctx.beginPath();
+              ctx.moveTo(x, h - 3 * dpr);
+              ctx.lineTo(x, topY);
+              ctx.stroke();
+            });
+            ctx.fillStyle = 'rgba(221,226,232,0.55)';
+            ctx.font = `${Math.round(9 * dpr)}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'right';
+            ctx.fillText(revChar.toUpperCase(), w - 5 * dpr, 11 * dpr);
+            ctx.restore();
           }
         }
 
