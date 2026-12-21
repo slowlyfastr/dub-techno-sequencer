@@ -714,7 +714,18 @@
       engine === 'analog_brass' ? 2 :
       engine === 'glass_organ' ? 4 : 1;
     const totalOscs = Math.max(1, intervals.length * oscPerNote);
-    const compGain = clamp((opts.polyComp ?? 0.85) / Math.sqrt(totalOscs), 0.12, 1);
+
+	const polyDenom =
+		  engine === 'fm_rhodes' ? Math.sqrt(Math.max(1, intervals.length * 2.4)) :
+		  engine === 'init' ? Math.sqrt(Math.max(1, intervals.length * 1.15)) :
+		  Math.sqrt(totalOscs);
+	const compGain = clamp((opts.polyComp ?? 0.85) / polyDenom, 0.16, 1);
+
+	const enginePeakScale =
+		  engine === 'fm_rhodes' ? 0.92 :
+		  engine === 'init' ? 0.88 :
+		  engine === 'wavetable_shimmer' ? 0.85 : 1;
+	const peakGain = vol * (opts.quiet ? 0.20 : 0.34) * enginePeakScale;
 
     const filter = ctx.createBiquadFilter();
     filter.type = snap.chordFilterType || (engine === 'init' ? 'lowpass' : (engine === 'glass_organ' ? 'highpass' : 'lowpass'));
@@ -731,7 +742,6 @@
     shaper.curve = makeDistortionCurve(driveScale);
 
     const gain = ctx.createGain();
-    const peakGain = vol * (opts.quiet ? 0.20 : 0.34) * (engine === 'wavetable_shimmer' ? 0.85 : 1);
     const initFadeEnd = when + (engine === 'init' ? 0.012 : atk);
     const endAt = when + atk + dur;
     gain.gain.setValueAtTime(0.0001, when);
@@ -804,19 +814,19 @@
           osc.type = 'sine';
           osc.frequency.setValueAtTime(safeFreq(baseFreq), when);
           osc.detune.value = det * (0.4 + amt * 0.6);
-          og.gain.value = ci === 0 ? 0.6 : 0.45;
+          og.gain.value = ci === 0 ? 0.58 : 0.42;
           const mod = ctx.createOscillator();
           const mg = ctx.createGain();
           mod.type = 'sine';
           mod.frequency.setValueAtTime(safeFreq(baseFreq * 2), when);
-          mg.gain.setValueAtTime(baseFreq * (0.55 + amt * 2.4), when);
+          mg.gain.setValueAtTime(baseFreq * (0.45 + amt * 2.1), when)
           mg.gain.exponentialRampToValueAtTime(Math.max(1.5, baseFreq * 0.08), warmEnd);
           mod.connect(mg); mg.connect(osc.frequency);
           const bellMod = ctx.createOscillator();
           const bmg = ctx.createGain();
           bellMod.type = 'sine';
           bellMod.frequency.setValueAtTime(safeFreq(baseFreq * 7), when);
-          bmg.gain.setValueAtTime(baseFreq * (0.18 + amt * 0.9), when);
+          bmg.gain.setValueAtTime(baseFreq * (0.24 + amt * 0.95), when);
           bmg.gain.exponentialRampToValueAtTime(0.01, bellEnd);
           bellMod.connect(bmg); bmg.connect(osc.frequency);
           osc.connect(og); og.connect(panner);
