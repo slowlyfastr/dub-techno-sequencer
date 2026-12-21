@@ -1,6 +1,6 @@
 # PROJECT.md
 
-Wspólny kontekst produktowy dla `dub-techno-sequencer` (**v6.0.3**). Aplikacja działająca w całości w przeglądarce (offline-first dla audio, Google Fonts z CDN).
+Wspólny kontekst produktowy dla `dub-techno-sequencer` (**v6.0.4**). Aplikacja działająca w całości w przeglądarce (offline-first dla audio, Google Fonts z CDN).
 
 ## Co aplikacja robi obecnie
 
@@ -56,11 +56,11 @@ Wspólny kontekst produktowy dla `dub-techno-sequencer` (**v6.0.3**). Aplikacja 
 - **Styl wizualny:** Minimalistyczny, czytelny, bez zbędnego ciężaru.
 
 ### Funkcjonalność i audio
-- **Brzmienie / eksport WAV:** Do weryfikacji/naprawy rozbieżność live vs offline dla `delayChar` (`dark_bbd`, `tape_dub`) opisana w `ARCHITECTURE.md`.
-- **Dalsze pomysły (opcjonalne, po refaktorze):** _do dopisania w miarę potrzeb (np. drobne usprawnienia workflow, autosave w `localStorage` itp.)._
+- **Brzmienie / eksport WAV:** Do weryfikacji/naprawy rozbieżność live vs offline dla `delayChar` (`dark_bbd`, `tape_dub`) oraz błąd prerollu `chainSlots` w trybie `seamless` opisane w `ARCHITECTURE.md`.
+- **Planowana lista zmian:** pełny backlog (dark mode, BPM w topbarze, FHD/2K bez rozmytych canvasów, separacja `LENGTH`/`Page A/B`, blokady `seq`/`sound`/`fx`, 1-bankowe kity + demo, 7. ścieżka `PERC`, integracja `Chance`+`Transpose`, WAV `chainSlots`, PWA) znajduje się w `docs/roadmap.md`.
 
 ### Ograniczenia i kryteria akceptacji
 - **Ograniczenia techniczne:** **Czysty HTML/CSS/JS** — aplikacja ma się otwierać bezpośrednio przez `index.html`, bez build stepu, bundlera, frameworków i dodatkowych narzędzi do instalowania.
-- **Priorytet #1 (najbliższy etap):** Porządek i refaktoring — przede wszystkim odchudzenie i uporządkowanie `css/styles.css` (usunięcie martwego kodu, duplikatów i nadpisanych warstw z zachowaniem obecnego wyglądu i działania na FHD, 2K i mobile).
-- **Kryterium „gotowe” dla najbliższego etapu:** Czystszy, krótszy i przewidywalny `css/styles.css` bez regresji wizualnych i funkcjonalnych.
-- **Dalsze znane problemy z `ARCHITECTURE.md`:** naprawa rozbieżności live vs offline WAV (`dark_bbd`/`tape_dub`), odchudzenie `js/ui-seq.js` i optymalizacja renderowania/pętli `requestAnimationFrame`.
+- **Priorytet #1 (najbliższy etap):** Po udanym podziale 1:1 `css/styles.css` na `css/01-tokens.css`–`css/06-states-responsive.css` (mapa w `docs/css-plan.md`): czyszczenie CSS (duplikaty, `!important`, martwe reguły, ochrona dark mode `<meta name="color-scheme" content="dark">`).
+- **Kryterium „gotowe” dla najbliższego etapu:** Czystsze, krótsze i przewidywalne pliki `css/01–06*.css` bez regresji wizualnych i funkcjonalnych na FHD, 2K i mobile.
+- **Dalsze znane problemy z `ARCHITECTURE.md`:** naprawa rozbieżności live vs offline WAV (`dark_bbd`/`tape_dub`), błąd prerollu `chainSlots` w `seamless`, odchudzenie `js/ui-seq.js` i optymalizacja renderowania/pętli `requestAnimationFrame`.

@@ -1,0 +1,33 @@
+:root {
+  /* Powierzchnie i typografia (motyw / skórka) */
+  --bg: #08090b;
+  --panel: #111317;
+  --panel-2: #0b0d10;
+  --border: #20242b;
+  --border-strong: #323842;
+  --text: #dde2e8;
+  --muted: #767f8c;
+  --val-muted: #b7a892;
+  --accent: #e09f3e;
+
+  /* Stany i feedback */
+  --danger: #f87171;
+  --ok: #4ade80;
+
+  /* Wizualizacje i oscyloskop */
+  --scope-bg: #07080a;
+  --scope-wave: #e09f3e;
+  --scope-grid: #1b1f26;
+
+  /* Ślady sekwencera i powroty FX */
+  --kick: #f59e0b;
+  --sub: #4ade80;
+  --chord: #38bdf8;
+  --snare: #e879f9;
+  --ch: #94a3b8;
+  --oh: #cbd5e1;
+  --noise: #67e8f9;
+  --reverb: #38bdf8;
+  --ui-zoom: 1.5;
+}
+
