@@ -2,6 +2,10 @@
   box-sizing: border-box;
 }
 
+html {
+  color-scheme: dark;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -55,4 +59,3 @@ select option {
 }
 
 .lbl-short { display: none; }
-

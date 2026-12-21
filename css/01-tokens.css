@@ -1,12 +1,14 @@
 :root {
+  color-scheme: dark;
+
   /* Powierzchnie i typografia (motyw / skórka) */
   --bg: #08090b;
   --panel: #111317;
   --panel-2: #0b0d10;
-  --border: #20242b;
-  --border-strong: #323842;
-  --text: #dde2e8;
-  --muted: #767f8c;
+  --border: #252a33;
+  --border-strong: #3b424e;
+  --text: #e3e7ed;
+  --muted: #848e9c;
   --val-muted: #b7a892;
   --accent: #e09f3e;
 
@@ -30,4 +32,3 @@
   --reverb: #38bdf8;
   --ui-zoom: 1.5;
 }
-
