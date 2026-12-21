@@ -336,6 +336,63 @@ input[type="range"]:focus-visible::-moz-range-thumb {
   padding-right: 4px;
 }
 
+.kit-keep-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.keep-title {
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  opacity: 0.55;
+  margin-right: 2px;
+  user-select: none;
+}
+
+.keep-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.keep-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.keep-pill.is-locked {
+  color: #f4efe6;
+  border-color: rgba(235, 178, 82, 0.55);
+  background: rgba(235, 178, 82, 0.12);
+}
+
+.keep-pill.is-locked .keep-dot {
+  background: #ebb252;
+}
+
+.kit-keep-bar.keep-flash {
+  animation: keep-flash 0.7s ease-out;
+}
+
+@keyframes keep-flash {
+  0%, 100% { border-color: rgba(255, 255, 255, 0.09); }
+  35% { border-color: rgba(235, 178, 82, 0.85); box-shadow: 0 0 10px rgba(235, 178, 82, 0.28); }
+}
+
 .transport-divider {
   width: 1px;
   height: 22px;

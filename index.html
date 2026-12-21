@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>Dub Techno Sequencer · v6.0.6</title>
+  <title>Dub Techno Sequencer · v6.1.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -26,7 +26,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v6.0.6</span>
+              <span class="brand-ver mono" title="Build version">v6.1.0</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -187,6 +187,12 @@
             <button type="button" id="seqClearSoloBtn" class="btn-sm perf-clear-btn" title="Clear all Mute and Solo states">Clear M/S</button>
             <button type="button" id="seqClearPatBtn" class="btn-sm perf-clear-btn" title="Clear all steps in active bank (with 1-level Undo)">Clear</button>
             <button type="button" id="seqUndoClearBtn" class="btn-sm" style="display:none;" title="Undo last Clear">Undo Clear</button>
+            <div class="kit-keep-bar" role="group" aria-label="Keep on preset change">
+              <span class="keep-title">KEEP</span>
+              <button type="button" class="keep-pill" data-lock="seq" aria-pressed="false"><span class="keep-dot"></span>SEQ</button>
+              <button type="button" class="keep-pill" data-lock="sounds" aria-pressed="false"><span class="keep-dot"></span>SND</button>
+              <button type="button" class="keep-pill" data-lock="fx" aria-pressed="false"><span class="keep-dot"></span>FX</button>
+            </div>
           </div>
 
           <div class="noise-strip" title="Quick noise level &amp; mute">

@@ -1,4 +1,4 @@
-    (() => {
+(() => {
       'use strict';
 
       function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -25,10 +25,17 @@
       } = window.DubPresets;
 
       let state = deepClone(PRESETS.Kit_01_Chord_Dub);
+      function normalizeBpm(val, fallback = 122) {
+        const num = Number(val);
+        if (!Number.isFinite(num) || num <= 0) return fallback;
+        return clamp(Math.round(num), 95, 145);
+      }
+      state.bpm = normalizeBpm(state.bpm, 122);
       let currentPage = 0;
       let clipboardPattern = null;
       let selectedLock = null;
       let wavBars = 8;
+      let kitKeep = { seq: false, sounds: false, fx: false };
 
       let lfoFilterGroup = 'all';
       let lfoOnlyActive = false;
@@ -73,6 +80,76 @@
         el.className = 'toast show' + (isErr ? ' err' : '');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { el.className = 'toast'; }, 2800);
+      }
+
+      const keepPills = Array.from(document.querySelectorAll('.keep-pill'));
+      try {
+        const saved = JSON.parse(localStorage.getItem('dubKitKeep') || 'null');
+        if (saved && typeof saved === 'object') {
+          kitKeep = {
+            seq: Boolean(saved.seq),
+            sounds: Boolean(saved.sounds),
+            fx: Boolean(saved.fx)
+          };
+        }
+      } catch (_) {}
+
+      function syncKitKeepUI() {
+        keepPills.forEach(btn => {
+          const key = btn.dataset.lock;
+          const locked = Boolean(kitKeep[key]);
+          btn.classList.toggle('is-locked', locked);
+          btn.setAttribute('aria-pressed', String(locked));
+        });
+      }
+
+      keepPills.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.lock;
+          kitKeep[key] = !kitKeep[key];
+          localStorage.setItem('dubKitKeep', JSON.stringify(kitKeep));
+          syncKitKeepUI();
+        });
+      });
+      syncKitKeepUI();
+
+      const soundKeepKeys = [
+        'synthEngine', 'chordVoicing', 'chordFilterType', 'chordCutoff', 'chordRes',
+        'chordFiltEnvAmt', 'chordFiltAttack', 'chordFiltDecay', 'chordAttack', 'chordDecay',
+        'chordRelease', 'chordSidechain', 'timbreAmount', 'chordSpread', 'subEngine',
+        'subWave', 'subCutoff', 'subRes', 'subFiltEnvAmt', 'subFiltAttack', 'subFiltDecay',
+        'subGlide', 'subDecay', 'subDrive', 'subSidechain', 'kickEngine', 'kickPitch',
+        'kickDecay', 'kickDrive', 'snareEngine', 'snareTone', 'snareFilter', 'snareDecay',
+        'snareDrive', 'hatTone', 'chDecay', 'ohDecay'
+      ];
+
+      function applyKitKeep(nextState, snapshot = state) {
+        if (kitKeep.seq) {
+          nextState.banks = deepClone(snapshot.banks);
+          nextState.activeBank = snapshot.activeBank;
+        }
+        if (kitKeep.sounds) {
+          soundKeepKeys.forEach(key => {
+            if (key in snapshot) nextState[key] = deepClone(snapshot[key]);
+          });
+        }
+        if (kitKeep.fx) {
+          Object.keys(snapshot).forEach(key => {
+            if (/^(delay|reverb|master|noise)/.test(key) || key === 'automation' || key === 'reverbChar') {
+              nextState[key] = deepClone(snapshot[key]);
+            }
+          });
+        }
+        return nextState;
+      }
+
+      function flashKitKeep() {
+        const keepBar = document.querySelector('.kit-keep-bar');
+        if (!keepBar) return;
+        keepBar.classList.remove('keep-flash');
+        void keepBar.offsetWidth;
+        keepBar.classList.add('keep-flash');
+        setTimeout(() => keepBar.classList.remove('keep-flash'), 700);
       }
 
       const rootSelect = document.getElementById('rootMidi');
@@ -719,7 +796,7 @@
       const bpmIncBtn = document.getElementById('bpmIncBtn');
 
       function applyBpm(val) {
-        const clamped = clamp(Math.round(Number(val) || 122), 95, 145);
+        const clamped = normalizeBpm(val, normalizeBpm(state.bpm, 122));
         state.bpm = clamped;
         if (bpmReadoutEl) bpmReadoutEl.textContent = String(clamped);
         updateLiveAudioParams();
@@ -809,7 +886,8 @@
       });
 
       function syncSoundSliders() {
-        if (bpmReadoutEl) bpmReadoutEl.textContent = String(Math.round(state.bpm ?? 122));
+        state.bpm = normalizeBpm(state.bpm, 122);
+        if (bpmReadoutEl) bpmReadoutEl.textContent = String(state.bpm);
         BIND_SLIDERS.forEach(b => {
           const el = document.getElementById(b.id);
           const vEl = document.getElementById(`v_${b.id}`);
@@ -917,6 +995,7 @@
       });
       document.getElementById('pastePatBtn').addEventListener('click', () => {
         if (!clipboardPattern) { showToast('Clipboard is empty', true); return; }
+        if (kitKeep.seq) { showToast('SEQ is kept — unlock it to paste', true); return; }
         state.banks[state.activeBank] = cloneBank(clipboardPattern);
         renderSequencerGrid(); syncJsonBox(); showToast(`Pasted into ${state.activeBank}`);
       });
@@ -1020,11 +1099,14 @@
       document.getElementById('presetSelect').addEventListener('change', (e) => {
         const key = e.target.value;
         if (!PRESETS[key]) return;
-        state = deepClone(PRESETS[key]);
+        const preservedBpm = normalizeBpm(state.bpm, 122);
+        state = applyKitKeep(deepClone(PRESETS[key]));
+        state.bpm = preservedBpm;
         currentPage = 0;
         selectedLock = null;
         resetLiveSubMidi();
         syncAllUI();
+        if (kitKeep.seq || kitKeep.sounds || kitKeep.fx) flashKitKeep();
         showToast(`Loaded preset: ${key}`);
       });
 
@@ -1174,7 +1256,10 @@
 
       function applyGroupedJson(obj) {
         if (obj.presetName) state.presetName = String(obj.presetName);
-        if (obj.transport) Object.assign(state, obj.transport);
+        if (obj.transport) {
+          const { bpm: _ignoredBpm, ...transportRest } = obj.transport;
+          Object.assign(state, transportRest);
+        }
         if (obj.chord) {
           const c = obj.chord;
           if (c.engine !== undefined) state.synthEngine = c.engine;
@@ -1282,16 +1367,23 @@
       document.getElementById('applyJsonBtn').addEventListener('click', () => {
         try {
           const parsed = JSON.parse(document.getElementById('jsonArea').value);
+          const preservedBpm = normalizeBpm(state.bpm, 122);
           if (parsed && (parsed.chord || parsed.sub || parsed.fx || parsed.noise) && !parsed.banks) {
+            const before = deepClone(state);
             applyGroupedJson(parsed);
+            state = applyKitKeep(deepClone(state), before);
+            state.bpm = preservedBpm;
           } else {
-            state = Object.assign(deepClone(PRESETS.Kit_01_Chord_Dub), parsed);
-            state.automation = { ...defaultAutomation(), ...(parsed.automation || {}) };
-            if (!state.banks) state.banks = deepClone(PRESETS.Kit_01_Chord_Dub.banks);
-            state.reverbChar = normalizeReverbChar(state.reverbChar);
+            const nextState = Object.assign(deepClone(PRESETS.Kit_01_Chord_Dub), parsed);
+            nextState.automation = { ...defaultAutomation(), ...(parsed.automation || {}) };
+            if (!nextState.banks) nextState.banks = deepClone(PRESETS.Kit_01_Chord_Dub.banks);
+            nextState.reverbChar = normalizeReverbChar(nextState.reverbChar);
+            state = applyKitKeep(nextState);
+            state.bpm = preservedBpm;
           }
           selectedLock = null;
           syncAllUI();
+          if (kitKeep.seq || kitKeep.sounds || kitKeep.fx) flashKitKeep();
           showToast('JSON preset applied');
         } catch (err) {
           showToast(`JSON Error: ${err.message}`, true);
@@ -1554,6 +1646,10 @@
       let lastClearedBankSnapshot = null;
 
       function clearActiveBankWithUndo() {
+        if (kitKeep.seq) {
+          showToast('SEQ is kept — unlock it to clear the bank', true);
+          return;
+        }
         const bankId = state.activeBank;
         lastClearedBankSnapshot = {
           bankId,
@@ -1576,6 +1672,10 @@
       }
 
       function undoClearBank() {
+        if (kitKeep.seq) {
+          showToast('SEQ is kept — unlock it to restore the bank', true);
+          return;
+        }
         if (!lastClearedBankSnapshot) return;
         const { bankId, data } = lastClearedBankSnapshot;
         state.banks[bankId] = cloneBank(data);
@@ -1588,6 +1688,10 @@
       }
 
       function clearAllMuteSolo() {
+        if (kitKeep.seq) {
+          showToast('SEQ is kept — unlock it to clear Mute/Solo', true);
+          return;
+        }
         TRACK_META.forEach(t => {
           state.mixer[t.id].mute = false;
           state.mixer[t.id].solo = false;
