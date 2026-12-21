@@ -312,6 +312,38 @@ input[type="range"]:focus-visible::-moz-range-thumb {
   border-radius: 4px;
 }
 
+.kit-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.kit-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  user-select: none;
+}
+
+.kit-group select#presetSelect {
+  border: none;
+  background: transparent;
+  padding-right: 4px;
+}
+
+.transport-divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.14);
+  flex: 0 0 auto;
+}
+
 button.ok-btn {
   background: rgba(74, 222, 128, 0.16);
   color: #86efac;

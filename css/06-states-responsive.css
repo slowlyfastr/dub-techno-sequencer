@@ -159,6 +159,13 @@ textarea {
   .ctrl-pill input[type="range"] {
 	width: 54px;
   }
+
+.transport-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
   .tabs-nav {
 	padding: 4px;
 	gap: 4px;
