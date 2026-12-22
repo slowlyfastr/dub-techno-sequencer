@@ -1338,7 +1338,90 @@
       }
 
       function syncJsonBox() {
-        document.getElementById('jsonArea').value = JSON.stringify(state, null, 2);
+        document.getElementById('jsonArea').value = formatExportJson(buildExportJson());
+      }
+
+      function isEmptyBank(bank) {
+        if (!bank || typeof bank !== 'object') return true;
+        return TRACK_META.every(track => {
+          const steps = bank[track.id];
+          if (!Array.isArray(steps)) return true;
+          return steps.every(step => (
+            !step.active &&
+            (step.vel === undefined || step.vel === 0.85) &&
+            (step.chance === undefined || step.chance === 100) &&
+            (step.transpose === undefined || step.transpose === 0) &&
+            (step.filterOffset === undefined || step.filterOffset === 0) &&
+            (step.delaySendLock === undefined || step.delaySendLock === null)
+          ));
+        });
+      }
+
+      function buildExportJson() {
+        const exported = deepClone(state);
+        const mixer = exported.mixer;
+        delete exported.mixer;
+        if (exported.banks) {
+          const banks = exported.banks;
+          delete exported.banks;
+          ['B', 'C', 'D'].forEach(bankId => {
+            if (isEmptyBank(banks[bankId])) delete banks[bankId];
+          });
+          return { ...exported, ...(mixer ? { mixer } : {}), banks };
+        }
+        return mixer ? { ...exported, mixer } : exported;
+      }
+
+      function formatExportJson(value, indent = 0) {
+        const pad = ' '.repeat(indent);
+        const childPad = ' '.repeat(indent + 2);
+
+        if (Array.isArray(value)) {
+          if (!value.length) return '[]';
+          if (value.every(item => item === null || ['string', 'number', 'boolean'].includes(typeof item))) {
+            return `[${value.map(item => JSON.stringify(item)).join(', ')}]`;
+          }
+          if (value.every(item => item && typeof item === 'object' && !Array.isArray(item))) {
+            const compactItems = value.map(item => JSON.stringify(item));
+            if (compactItems.every(item => item.length <= 120)) {
+              return '[\n' + compactItems.map(item => childPad + item).join(',\n') + '\n' + pad + ']';
+            }
+          }
+          return '[\n' + value.map(item => childPad + formatExportJson(item, indent + 2)).join(',\n') + '\n' + pad + ']';
+        }
+
+        if (value && typeof value === 'object') {
+          const entries = Object.entries(value);
+          if (!entries.length) return '{}';
+          return '{\n' + entries.map(([key, item]) => {
+            return childPad + JSON.stringify(key) + ': ' + formatExportJson(item, indent + 2);
+          }).join(',\n') + '\n' + pad + '}';
+        }
+
+        return JSON.stringify(value);
+      }
+
+      function mergeBanksWithFallback(importedBanks) {
+        const result = {
+          A: cloneBank({}),
+          B: cloneBank({}),
+          C: cloneBank({}),
+          D: cloneBank({})
+        };
+        if (!importedBanks || typeof importedBanks !== 'object') return result;
+
+        BANK_ORDER.forEach(bankId => {
+          const importedBank = importedBanks[bankId];
+          if (!importedBank || typeof importedBank !== 'object') return;
+
+          TRACK_META.forEach(track => {
+            const importedSteps = importedBank[track.id];
+            if (Array.isArray(importedSteps)) {
+              result[bankId][track.id] = buildStepsFromArray(importedSteps);
+            }
+          });
+        });
+        return result;
       }
 
       document.getElementById('includeSeqInJson').addEventListener('change', syncJsonBox);
@@ -1357,7 +1440,7 @@
       });
 
       document.getElementById('copyJsonBtn').addEventListener('click', () => {
-        const json = JSON.stringify(state, null, 2);
+        const json = formatExportJson(buildExportJson());
         navigator.clipboard.writeText(json)
           .then(() => showToast('JSON copied to clipboard'))
           .catch(() => showToast('Copy failed', true));
@@ -1373,7 +1456,7 @@
           } else {
             const nextState = Object.assign(deepClone(PRESETS.Kit_01_Chord_Dub), parsed);
             nextState.automation = { ...defaultAutomation(), ...(parsed.automation || {}) };
-            if (!nextState.banks) nextState.banks = deepClone(PRESETS.Kit_01_Chord_Dub.banks);
+            nextState.banks = mergeBanksWithFallback(parsed.banks);
             nextState.reverbChar = normalizeReverbChar(nextState.reverbChar);
             state = applyKitKeep(nextState);
             state.bpm = normalizeBpm(state.bpm, 122);
@@ -1388,7 +1471,7 @@
       });
 
       document.getElementById('downloadJsonBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const blob = new Blob([formatExportJson(buildExportJson())], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
