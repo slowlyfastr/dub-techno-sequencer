@@ -1099,9 +1099,7 @@
       document.getElementById('presetSelect').addEventListener('change', (e) => {
         const key = e.target.value;
         if (!PRESETS[key]) return;
-        const preservedBpm = normalizeBpm(state.bpm, 122);
         state = applyKitKeep(deepClone(PRESETS[key]));
-        state.bpm = preservedBpm;
         currentPage = 0;
         selectedLock = null;
         resetLiveSubMidi();
@@ -1257,8 +1255,9 @@
       function applyGroupedJson(obj) {
         if (obj.presetName) state.presetName = String(obj.presetName);
         if (obj.transport) {
-          const { bpm: _ignoredBpm, ...transportRest } = obj.transport;
+          const { bpm, ...transportRest } = obj.transport;
           Object.assign(state, transportRest);
+          if (bpm !== undefined) state.bpm = normalizeBpm(bpm, normalizeBpm(state.bpm, 122));
         }
         if (obj.chord) {
           const c = obj.chord;
@@ -1339,8 +1338,7 @@
       }
 
       function syncJsonBox() {
-        const inc = document.getElementById('includeSeqInJson')?.checked;
-        document.getElementById('jsonArea').value = JSON.stringify(inc ? state : buildGroupedJson(), null, 2);
+        document.getElementById('jsonArea').value = JSON.stringify(state, null, 2);
       }
 
       document.getElementById('includeSeqInJson').addEventListener('change', syncJsonBox);
@@ -1359,7 +1357,8 @@
       });
 
       document.getElementById('copyJsonBtn').addEventListener('click', () => {
-        navigator.clipboard.writeText(document.getElementById('jsonArea').value)
+        const json = JSON.stringify(state, null, 2);
+        navigator.clipboard.writeText(json)
           .then(() => showToast('JSON copied to clipboard'))
           .catch(() => showToast('Copy failed', true));
       });
@@ -1367,19 +1366,17 @@
       document.getElementById('applyJsonBtn').addEventListener('click', () => {
         try {
           const parsed = JSON.parse(document.getElementById('jsonArea').value);
-          const preservedBpm = normalizeBpm(state.bpm, 122);
           if (parsed && (parsed.chord || parsed.sub || parsed.fx || parsed.noise) && !parsed.banks) {
             const before = deepClone(state);
             applyGroupedJson(parsed);
             state = applyKitKeep(deepClone(state), before);
-            state.bpm = preservedBpm;
           } else {
             const nextState = Object.assign(deepClone(PRESETS.Kit_01_Chord_Dub), parsed);
             nextState.automation = { ...defaultAutomation(), ...(parsed.automation || {}) };
             if (!nextState.banks) nextState.banks = deepClone(PRESETS.Kit_01_Chord_Dub.banks);
             nextState.reverbChar = normalizeReverbChar(nextState.reverbChar);
             state = applyKitKeep(nextState);
-            state.bpm = preservedBpm;
+            state.bpm = normalizeBpm(state.bpm, 122);
           }
           selectedLock = null;
           syncAllUI();
@@ -1391,7 +1388,7 @@
       });
 
       document.getElementById('downloadJsonBtn').addEventListener('click', () => {
-        const blob = new Blob([document.getElementById('jsonArea').value], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
