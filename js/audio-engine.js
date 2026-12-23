@@ -55,7 +55,8 @@
     onExportDone: null,
     onExportError: null,
     onScopeStart: null,
-    onKickDiag: null
+    onKickDiag: null,
+    onPercTrigger: null
   };
 
   function presets() {
@@ -1257,17 +1258,30 @@
     const vol = clamp(snap.mixer?.perc?.vol ?? 0.5, 0, 1) * clamp(opts.vel ?? 1, 0.05, 1);
     if (vol <= 0.001) return;
     const engine = snap.percEngine ?? 'rimshot';
+    const isCrackle = engine === 'noise_crackle';
     const decay = clamp(snap.percDecay ?? 0.12, 0.02, 0.8);
     const pitch = safeFreq((snap.percPitch ?? 600) * Math.pow(2, (opts.transpose || 0) / 12));
     const filter = ctx.createBiquadFilter();
-    filter.type = engine === 'shaker' ? 'highpass' : 'lowpass';
-    filter.frequency.value = safeFreq((snap.percFilter ?? 5000) * Math.pow(2, (opts.filterOffset || 0) * 1.4));
+    filter.type = isCrackle ? 'bandpass' : (engine === 'shaker' ? 'highpass' : 'lowpass');
+    const filterHz = (snap.percFilter ?? 5000) * Math.pow(2, (opts.filterOffset || 0) * 1.4);
+    filter.frequency.value = safeFreq(isCrackle ? filterHz * 0.7 + pitch * 1.2 : filterHz);
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(vol * 0.3, when);
-    gain.gain.exponentialRampToValueAtTime(0.0001, when + decay);
-    const source = engine === 'shaker' || engine === 'noise_click'
+    if (isCrackle) {
+      const attack = Math.min(0.006, decay / 3);
+      gain.gain.setValueAtTime(0, when);
+      gain.gain.linearRampToValueAtTime(vol * 0.18, when + attack);
+      for (let t = attack + 0.006; t < decay - 0.005; t += 0.006 + Math.random() * 0.009) {
+        const level = vol * 0.3 * Math.exp(-4 * t / decay) * (0.25 + Math.random() * 0.75);
+        gain.gain.linearRampToValueAtTime(level, when + t);
+      }
+      gain.gain.linearRampToValueAtTime(0, when + decay);
+    } else {
+      gain.gain.setValueAtTime(vol * 0.3, when);
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + decay);
+    }
+    const source = engine === 'shaker' || engine === 'noise_click' || isCrackle
       ? ctx.createBufferSource() : ctx.createOscillator();
-    if (engine === 'shaker' || engine === 'noise_click') {
+    if (engine === 'shaker' || engine === 'noise_click' || isCrackle) {
       source.buffer = nodes.noiseBuf;
       source.loop = true;
       source.playbackRate.value = clamp(pitch / 600, 0.25, 4);
@@ -1288,8 +1302,12 @@
       gain.connect(nodes.percDelaySend);
     }
     gain.connect(nodes.percReverbSend);
-    source.start(when);
+    if (isCrackle) source.start(when, Math.random() * Math.min(1, nodes.noiseBuf.duration));
+    else source.start(when);
     source.stop(when + decay + 0.02);
+    if (ctx === audioCtx && nodes === liveNodes && typeof hooks.onPercTrigger === 'function') {
+      hooks.onPercTrigger(when, decay, clamp(opts.vel ?? 1, 0.05, 1));
+    }
   }
 
   function isTrackAudible(snap, trackId) {

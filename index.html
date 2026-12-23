@@ -26,7 +26,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v6.3.0</span>
+              <span class="brand-ver mono" title="Build version">v6.3.1</span>
             </div>
             <div class="brand-sub">7 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -623,7 +623,10 @@
         <div class="card">
           <div class="card-head">
             <h2 class="card-title"><span class="dot" style="background:var(--accent);color:var(--accent);"></span>PERC</h2>
-            <div class="card-head-actions"><button id="testPercBtn" class="btn-sm btn-active">▶ Test PERC</button></div>
+            <div class="card-head-actions">
+              <div class="wave-mini" title="Approximate percussion waveform and activity"><canvas id="wavePerc"></canvas></div>
+              <button id="testPercBtn" class="btn-sm btn-active">▶ Test PERC</button>
+            </div>
           </div>
           <div class="mini-grid">
             <div class="ctrl-block" style="grid-column:1 / -1;">
@@ -632,6 +635,7 @@
                 <option value="rimshot">Rimshot</option>
                 <option value="shaker">Shaker</option>
                 <option value="noise_click">Noise/Click</option>
+                <option value="noise_crackle">Noise/Crackle</option>
                 <option value="woodblock">Woodblock/Tom</option>
               </select>
             </div>

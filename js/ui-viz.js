@@ -6,6 +6,8 @@ let scopeLoopStarted = false;
 let scopeTimeData = null;
 let scopeFreqData = null;
 let scopeListenersBound = false;
+let percPreviewEvents = [];
+let percPreviewActive = false;
 
 const canvasCache = new Map();
 
@@ -119,6 +121,7 @@ if (scopeLoopStarted) return;
 scopeLoopStarted = true;
 
 function draw() {
+  drawPercActivity();
   const analyser = getAnalyser();
   const sized = ensureSizedCanvas('scopeCanvas', 10, false);
 
@@ -231,6 +234,52 @@ for (let x = 0; x < w; x++) {
   else ctx.lineTo(x, y);
 }
 ctx.stroke();
+}
+
+function drawPercPreview(activity = 0) {
+const state = getState();
+const engine = state.percEngine || 'rimshot';
+const pitch = clampVal(state.percPitch ?? 600, 100, 3000);
+const decay = clampVal(state.percDecay ?? 0.12, 0.02, 0.8);
+const filter = clampVal(state.percFilter ?? 5000, 200, 12000);
+const color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f59e0b';
+drawMiniWave('wavePerc', color, t => {
+  const envelope = Math.exp(-t * clampVal(0.7 / decay, 1, 10));
+  const phase = t * Math.PI * 2 * (2 + pitch / 250);
+  let wave = Math.sin(phase);
+  if (engine === 'shaker' || engine === 'noise_click' || engine === 'noise_crackle') {
+    wave = Math.sin(t * (120 + filter / 45)) * Math.sin(t * (260 + pitch / 8));
+    if (engine === 'noise_crackle') wave *= Math.sin(t * 37) * Math.sin(t * 19);
+  }
+  return wave * envelope * (0.3 + 0.7 * activity);
+});
+}
+
+function queuePercPreview(when, decay, velocity) {
+percPreviewEvents.push({ when, decay: Math.max(decay, 0.12), velocity });
+if (percPreviewEvents.length > 32) percPreviewEvents.shift();
+}
+
+function clearPercPreview() {
+percPreviewEvents = [];
+percPreviewActive = false;
+drawPercPreview();
+}
+
+function drawPercActivity() {
+if (!percPreviewEvents.length && !percPreviewActive) return;
+const audioCtx = getBridge().getAudioContext?.();
+if (!audioCtx) return;
+const now = audioCtx.currentTime;
+let activity = 0;
+percPreviewEvents = percPreviewEvents.filter(event => {
+  const elapsed = now - event.when;
+  if (elapsed >= event.decay) return false;
+  if (elapsed >= 0) activity = Math.max(activity, event.velocity * Math.exp(-3 * elapsed / event.decay));
+  return true;
+});
+if (activity > 0 || percPreviewActive) drawPercPreview(activity);
+percPreviewActive = activity > 0;
 }
 
 function drawFilterCurve(canvasId, colorCss, type, cutoff, res, minF, maxF, peakCutoff = null) {
@@ -537,6 +586,7 @@ drawMiniWave('waveSnare', cSnare, (t) => {
 	  : (body + noise * 0.65) * env);
   return Math.tanh(s * (1 + snDrive * 1.6));
 });
+drawPercPreview();
 }
 
 window.DubUiViz = {
@@ -549,7 +599,9 @@ drawMiniWave,
 drawFilterCurve,
 drawDualEnv,
 updateFxMiniViz,
-updateSoundWaveforms
+updateSoundWaveforms,
+queuePercPreview,
+clearPercPreview
 };
 
 if (document.readyState === 'loading') {

@@ -108,6 +108,7 @@
       window.DubUiVizBridge = {
         getState: () => state,
         getAnalyser: () => getAnalyser(),
+        getAudioContext,
         clamp,
         normalizeReverbChar
       };
@@ -152,7 +153,7 @@
         }
       }
 
-      const percEngines = ['rimshot', 'shaker', 'noise_click', 'woodblock'];
+      const percEngines = ['rimshot', 'shaker', 'noise_click', 'noise_crackle', 'woodblock'];
       const percRanges = { percPitch: [100, 3000], percDecay: [0.02, 0.8], percFilter: [200, 12000] };
       let savedPercJson = null;
       try {
@@ -1288,6 +1289,7 @@
       function runPanic() {
         try {
           panic();
+          if (window.DubUiViz) window.DubUiViz.clearPercPreview();
           document.getElementById('testNoiseBtn').textContent = '▶ Preview';
         } catch (err) {
           console.error('PANIC failed:', err);
@@ -2088,6 +2090,9 @@
             if (window.DubUiViz && typeof window.DubUiViz.startScopeLoop === 'function') {
               window.DubUiViz.startScopeLoop();
             }
+          },
+          onPercTrigger: (when, decay, velocity) => {
+            if (window.DubUiViz) window.DubUiViz.queuePercPreview(when, decay, velocity);
           }
         }
       });
