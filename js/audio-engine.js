@@ -40,6 +40,8 @@
   let lastIrChar = '';
   let reverbSwapTimer = null;
   let lastNoiseKey = '';
+  const kickBufferCache = new WeakMap();
+  const KICK_CACHE_MAX = 24;
   let lastKickDiagWhen = null;
   let masterBusStages = { revDly: true, sat: true, comp: true, gain: true, limit: true, clip: true };
 
@@ -556,6 +558,58 @@
     }
   }
 
+  function getKickBufferCache(ctx) {
+    let cache = kickBufferCache.get(ctx);
+    if (!cache) {
+      cache = new Map();
+      kickBufferCache.set(ctx, cache);
+    }
+    return cache;
+  }
+
+  function createKickBuffer(ctx, engine, rootHz, decay, drive) {
+    const totalDur = engine === 'sub_boom' ? decay * 1.35 : decay;
+    const clickDur = engine === 'punch_909' ? 0.03 : 0;
+    const length = Math.max(1, Math.ceil(ctx.sampleRate * (Math.max(totalDur, clickDur) + 0.04)));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    const k = drive * 0.7 * 5;
+    const norm = Math.tanh(k);
+    let phase = 0;
+    let clickPhase = 0;
+
+    for (let i = 0; i < length; i++) {
+      const t = i / ctx.sampleRate;
+      let freq = rootHz;
+      if (engine === 'punch_909') {
+        if (t < 0.04) freq = rootHz * 4.2 * Math.pow((1.4 / 4.2), t / 0.04);
+        else if (t < 0.14) freq = rootHz * 1.4 * Math.pow((1 / 1.4), (t - 0.04) / 0.10);
+      } else if (engine === 'sub_boom') {
+        if (t < 0.18) freq = rootHz * 2.2 * Math.pow((1 / 2.2), t / 0.18);
+      } else if (engine !== 'init' && t < 0.13) {
+        freq = rootHz * 2.9 * Math.pow((1 / 2.9), t / 0.13);
+      }
+
+      phase += 2 * Math.PI * freq / ctx.sampleRate;
+      let body = Math.sin(phase);
+      const envelope = t >= totalDur
+        ? 0.0001 / 0.92
+        : Math.pow(0.0001 / 0.92, t / totalDur);
+      body *= envelope;
+      if (k > 0.0001) body = Math.tanh(k * body) / norm;
+
+      let sample = body;
+      if (engine === 'punch_909' && t < 0.022) {
+        const clickFreq = 1900 * Math.pow((180 / 1900), t / 0.018);
+        clickPhase += 2 * Math.PI * clickFreq / ctx.sampleRate;
+        const triangle = 2 / Math.PI * Math.asin(Math.sin(clickPhase));
+        sample += triangle * Math.pow(0.0001, t / 0.022) * (0.28 / 0.92);
+      }
+      data[i] = sample;
+    }
+    return buffer;
+  }
+
   function synthKick(ctx, nodes, snap, when, opts = {}) {
     const vel = clamp(opts.vel ?? 1, 0.05, 1);
     const vol = clamp(snap.mixer?.kick?.vol ?? 0.9, 0, 1) * vel;
@@ -567,44 +621,66 @@
     const decay = clamp(snap.kickDecay ?? 0.38, 0.14, 1.0);
     const drive = clamp(snap.kickDrive ?? 0.15, 0, 1);
 
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    const shaper = ctx.createWaveShaper();
-    shaper.curve = makeDistortionCurve(drive * 0.7);
-
-    osc.type = 'sine';
-    if (engine === 'punch_909') {
-      osc.frequency.setValueAtTime(safeFreq(rootHz * 4.2), when);
-      osc.frequency.exponentialRampToValueAtTime(safeFreq(rootHz * 1.4), when + 0.04);
-      osc.frequency.exponentialRampToValueAtTime(rootHz, when + 0.14);
-      const click = ctx.createOscillator();
-      const cg = ctx.createGain();
-      click.type = 'triangle';
-      click.frequency.setValueAtTime(1900, when);
-      click.frequency.exponentialRampToValueAtTime(180, when + 0.018);
-      cg.gain.setValueAtTime(vol * 0.28, when);
-      cg.gain.exponentialRampToValueAtTime(0.0001, when + 0.022);
-      click.connect(cg);
-      cg.connect(nodes.kickBus);
-      click.start(when);
-      click.stop(when + 0.03);
-    } else if (engine === 'sub_boom') {
-      osc.frequency.setValueAtTime(safeFreq(rootHz * 2.2), when);
-      osc.frequency.exponentialRampToValueAtTime(rootHz, when + 0.18);
-    } else if (engine === 'init') {
-      osc.frequency.setValueAtTime(rootHz, when);
-    } else {
-      osc.frequency.setValueAtTime(safeFreq(rootHz * 2.9), when);
-      osc.frequency.exponentialRampToValueAtTime(rootHz, when + 0.13);
+    const totalDur = engine === 'sub_boom' ? decay * 1.35 : decay;
+    let buffer = null;
+    const cacheKey = `${ctx.sampleRate}|${engine}|${rootHz.toFixed(3)}|${decay.toFixed(3)}|${drive.toFixed(3)}`;
+    try {
+      const cache = getKickBufferCache(ctx);
+      buffer = cache.get(cacheKey) || null;
+      if (!buffer) {
+        buffer = createKickBuffer(ctx, engine, rootHz, decay, drive);
+        cache.set(cacheKey, buffer);
+        if (cache.size > KICK_CACHE_MAX) cache.delete(cache.keys().next().value);
+      }
+    } catch (_) {
+      buffer = null;
     }
 
-    const totalDur = engine === 'sub_boom' ? decay * 1.35 : decay;
+    const gain = ctx.createGain();
     gain.gain.setValueAtTime(safeGain(vol * 0.92), when);
-    gain.gain.exponentialRampToValueAtTime(0.0001, when + totalDur);
-
-    osc.connect(shaper);
-    shaper.connect(gain);
-    gain.connect(nodes.kickBus);
+    if (buffer) {
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(gain);
+      gain.connect(nodes.kickBus);
+      source.start(when);
+      source.stop(when + totalDur + 0.04);
+    } else {
+      const osc = ctx.createOscillator();
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = makeDistortionCurve(drive * 0.7);
+      osc.type = 'sine';
+      if (engine === 'punch_909') {
+        osc.frequency.setValueAtTime(safeFreq(rootHz * 4.2), when);
+        osc.frequency.exponentialRampToValueAtTime(safeFreq(rootHz * 1.4), when + 0.04);
+        osc.frequency.exponentialRampToValueAtTime(rootHz, when + 0.14);
+        const click = ctx.createOscillator();
+        const cg = ctx.createGain();
+        click.type = 'triangle';
+        click.frequency.setValueAtTime(1900, when);
+        click.frequency.exponentialRampToValueAtTime(180, when + 0.018);
+        cg.gain.setValueAtTime(vol * 0.28, when);
+        cg.gain.exponentialRampToValueAtTime(0.0001, when + 0.022);
+        click.connect(cg);
+        cg.connect(nodes.kickBus);
+        click.start(when);
+        click.stop(when + 0.03);
+      } else if (engine === 'sub_boom') {
+        osc.frequency.setValueAtTime(safeFreq(rootHz * 2.2), when);
+        osc.frequency.exponentialRampToValueAtTime(rootHz, when + 0.18);
+      } else if (engine === 'init') {
+        osc.frequency.setValueAtTime(rootHz, when);
+      } else {
+        osc.frequency.setValueAtTime(safeFreq(rootHz * 2.9), when);
+        osc.frequency.exponentialRampToValueAtTime(rootHz, when + 0.13);
+      }
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + totalDur);
+      osc.connect(shaper);
+      shaper.connect(gain);
+      gain.connect(nodes.kickBus);
+      osc.start(when);
+      osc.stop(when + totalDur + 0.04);
+    }
 
     const dlySendAmt = clamp(opts.delaySendOverride ?? snap.mixer?.kick?.delaySend ?? 0, 0, 1);
     if (dlySendAmt > 0.01) {
@@ -631,8 +707,6 @@
         baseLatency: typeof ctx.baseLatency === 'number' ? ctx.baseLatency : null
       });
     }
-    osc.start(when);
-    osc.stop(when + totalDur + 0.04);
   }
 
   function synthSub(ctx, nodes, snap, when, midi, prevMidi, totalSteps, opts = {}) {
@@ -779,17 +853,17 @@
       engine === 'glass_organ' ? 4 : 1;
     const totalOscs = Math.max(1, intervals.length * oscPerNote);
 
-	const polyDenom =
-		  engine === 'fm_rhodes' ? Math.sqrt(Math.max(1, intervals.length * 2.4)) :
-		  engine === 'init' ? Math.sqrt(Math.max(1, intervals.length * 1.15)) :
-		  Math.sqrt(totalOscs);
-	const compGain = clamp((opts.polyComp ?? 0.85) / polyDenom, 0.16, 1);
+    const polyDenom =
+      engine === 'fm_rhodes' ? Math.sqrt(Math.max(1, intervals.length * 2.4)) :
+      engine === 'init' ? Math.sqrt(Math.max(1, intervals.length * 1.15)) :
+      Math.sqrt(totalOscs);
+    const compGain = clamp((opts.polyComp ?? 0.85) / polyDenom, 0.16, 1);
 
-	const enginePeakScale =
-		  engine === 'fm_rhodes' ? 0.92 :
-		  engine === 'init' ? 0.88 :
-		  engine === 'wavetable_shimmer' ? 0.85 : 1;
-	const peakGain = vol * (opts.quiet ? 0.20 : 0.34) * enginePeakScale;
+    const enginePeakScale =
+      engine === 'fm_rhodes' ? 0.92 :
+      engine === 'init' ? 0.88 :
+      engine === 'wavetable_shimmer' ? 0.85 : 1;
+    const peakGain = vol * (opts.quiet ? 0.20 : 0.34) * enginePeakScale;
 
     const filter = ctx.createBiquadFilter();
     filter.type = snap.chordFilterType || (engine === 'init' ? 'lowpass' : (engine === 'glass_organ' ? 'highpass' : 'lowpass'));
@@ -883,7 +957,7 @@
           const mg = ctx.createGain();
           mod.type = 'sine';
           mod.frequency.setValueAtTime(safeFreq(baseFreq * 2), when);
-          mg.gain.setValueAtTime(baseFreq * (0.45 + amt * 2.1), when)
+          mg.gain.setValueAtTime(baseFreq * (0.45 + amt * 2.1), when);
           mg.gain.exponentialRampToValueAtTime(Math.max(1.5, baseFreq * 0.08), warmEnd);
           mod.connect(mg); mg.connect(osc.frequency);
           const bellMod = ctx.createOscillator();
