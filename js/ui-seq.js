@@ -79,6 +79,7 @@
         configure: configureAudio,
         initLiveAudio,
         togglePlay,
+        panic,
         updatePlayheadLoop,
         updateLiveAudioParams,
         getShapeValue,
@@ -117,6 +118,37 @@
         el.className = 'toast show' + (isErr ? ' err' : '');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { el.className = 'toast'; }, 2800);
+      }
+
+      const hatSendTracks = ['ch', 'oh'];
+      const hatSendKeys = ['delaySend', 'reverbSend'];
+      try {
+        const saved = JSON.parse(localStorage.getItem('dubHatSends') || 'null');
+        if (saved && typeof saved === 'object') {
+          hatSendTracks.forEach(track => hatSendKeys.forEach(key => {
+            const value = saved[track]?.[key];
+            if (typeof value === 'number' && Number.isFinite(value)) {
+              state.mixer[track][key] = clamp(value, 0, 1);
+            }
+          }));
+        }
+      } catch (err) {
+        console.warn('Could not restore hi-hat sends:', err);
+      }
+
+      function saveHatSends() {
+        const sends = {};
+        hatSendTracks.forEach(track => {
+          sends[track] = {
+            delaySend: state.mixer[track].delaySend ?? 0,
+            reverbSend: state.mixer[track].reverbSend ?? 0
+          };
+        });
+        try {
+          localStorage.setItem('dubHatSends', JSON.stringify(sends));
+        } catch (err) {
+          console.warn('Could not save hi-hat sends:', err);
+        }
       }
 
       const keepPills = Array.from(document.querySelectorAll('.keep-pill'));
@@ -422,6 +454,10 @@
             mix.delaySend = parseFloat(dlySlider.value);
             if (t.id === 'chord') state.chordDelaySend = mix.delaySend;
             if (t.id === 'snare') state.snareDelaySend = mix.delaySend;
+            if (hatSendTracks.includes(t.id)) {
+              updateLiveAudioParams();
+              saveHatSends();
+            }
             syncSoundSliders();
             syncJsonBox();
           });
@@ -828,6 +864,10 @@
         { id: 'hatTone', fmt: v => `${Math.round(v)} Hz`, live: false },
         { id: 'chDecay', fmt: v => `${Number(v).toFixed(3)} s`, live: false },
         { id: 'ohDecay', fmt: v => `${Number(v).toFixed(2)} s`, live: false },
+        { id: 'chDelaySend', fmt: v => Number(v).toFixed(2), live: true, mixerTrack: 'ch', mixerKey: 'delaySend' },
+        { id: 'chReverbSend', fmt: v => Number(v).toFixed(2), live: true, mixerTrack: 'ch', mixerKey: 'reverbSend' },
+        { id: 'ohDelaySend', fmt: v => Number(v).toFixed(2), live: true, mixerTrack: 'oh', mixerKey: 'delaySend' },
+        { id: 'ohReverbSend', fmt: v => Number(v).toFixed(2), live: true, mixerTrack: 'oh', mixerKey: 'reverbSend' },
         { id: 'delayTimeBeats', fmt: v => Number(v).toFixed(3), live: true },
         { id: 'delayFeedback', fmt: v => Number(v).toFixed(2), live: true },
         { id: 'delayMix', fmt: v => Number(v).toFixed(2), live: true },
@@ -968,7 +1008,7 @@
           const vEl = document.getElementById(`v_${b.id}`);
           if (!el || !vEl) return;
           let val = state[b.id];
-          if (b.mixerTrack && b.mixerKey) val = state.mixer[b.mixerTrack][b.mixerKey];
+          if (b.mixerTrack && b.mixerKey) val = state.mixer[b.mixerTrack][b.mixerKey] ?? 0;
           el.value = val;
           vEl.textContent = b.fmt(val);
         });
@@ -988,12 +1028,19 @@
         if (!el) return;
         el.addEventListener('input', () => {
           const val = parseFloat(el.value);
-          state[b.id] = val;
+          if (!hatSendTracks.includes(b.mixerTrack)) state[b.id] = val;
           if (b.mixerTrack && b.mixerKey) state.mixer[b.mixerTrack][b.mixerKey] = val;
           if (b.id === 'masterVol') syncMasterVolInputs(val);
           else if (b.id === 'noiseLevel') syncNoiseLevelInputs(val);
           else document.getElementById(`v_${b.id}`).textContent = b.fmt(val);
           if (b.id === 'chordDelaySend' || b.id === 'snareDelaySend') renderSequencerGrid();
+          if (hatSendTracks.includes(b.mixerTrack)) {
+            saveHatSends();
+            if (b.mixerKey === 'delaySend') {
+              renderSequencerGrid();
+              renderPerfTab();
+            }
+          }
           if (b.live) updateLiveAudioParams();
           if (b.id === 'bpm') updateWavSummary();
           if (window.DubUiViz && typeof window.DubUiViz.updateSoundWaveforms === 'function') {
@@ -1171,10 +1218,21 @@
       });
 
       document.getElementById('playBtn').addEventListener('click', togglePlay);
+      function runPanic() {
+        try {
+          panic();
+          document.getElementById('testNoiseBtn').textContent = '▶ Preview';
+        } catch (err) {
+          console.error('PANIC failed:', err);
+          showToast(`PANIC failed: ${err.message}`, true);
+        }
+      }
+      document.getElementById('panicBtn').addEventListener('click', runPanic);
       document.getElementById('presetSelect').addEventListener('change', (e) => {
         const key = e.target.value;
         if (!PRESETS[key]) return;
         state = applyKitKeep(deepClone(PRESETS[key]));
+        saveHatSends();
         currentPage = 0;
         selectedLock = null;
         resetLiveSubMidi();
@@ -1284,7 +1342,11 @@
           hats: {
             tone: state.hatTone,
             chDecay: state.chDecay,
-            ohDecay: state.ohDecay
+            ohDecay: state.ohDecay,
+            chDelaySend: state.mixer.ch.delaySend ?? 0,
+            chReverbSend: state.mixer.ch.reverbSend ?? 0,
+            ohDelaySend: state.mixer.oh.delaySend ?? 0,
+            ohReverbSend: state.mixer.oh.reverbSend ?? 0
           },
           fx: {
             delayMode: state.delayMode,
@@ -1386,6 +1448,10 @@
           if (h.tone !== undefined) state.hatTone = Number(h.tone);
           if (h.chDecay !== undefined) state.chDecay = Number(h.chDecay);
           if (h.ohDecay !== undefined) state.ohDecay = Number(h.ohDecay);
+          hatSendTracks.forEach(track => hatSendKeys.forEach(key => {
+            const field = track + key[0].toUpperCase() + key.slice(1);
+            state.mixer[track][key] = clamp(Number(h[field] ?? 0), 0, 1);
+          }));
         }
         if (obj.fx) {
           Object.assign(state, obj.fx);
@@ -1524,12 +1590,21 @@
       document.getElementById('applyJsonBtn').addEventListener('click', () => {
         try {
           const parsed = JSON.parse(document.getElementById('jsonArea').value);
-          if (parsed && (parsed.chord || parsed.sub || parsed.fx || parsed.noise) && !parsed.banks) {
+          if (parsed && (parsed.chord || parsed.sub || parsed.fx || parsed.noise || parsed.hats) && !parsed.banks) {
             const before = deepClone(state);
             applyGroupedJson(parsed);
             state = applyKitKeep(deepClone(state), before);
           } else {
             const nextState = Object.assign(deepClone(PRESETS.Kit_01_Chord_Dub), parsed);
+            if (!nextState.mixer) nextState.mixer = deepClone(PRESETS.Kit_01_Chord_Dub.mixer);
+            hatSendTracks.forEach(track => {
+              nextState.mixer[track] = {
+                ...PRESETS.Kit_01_Chord_Dub.mixer[track],
+                ...parsed.mixer?.[track],
+                delaySend: parsed.mixer?.[track]?.delaySend ?? 0,
+                reverbSend: parsed.mixer?.[track]?.reverbSend ?? 0
+              };
+            });
             nextState.automation = { ...defaultAutomation(), ...(parsed.automation || {}) };
             nextState.banks = mergeBanksWithFallback(parsed.banks);
             nextState.reverbChar = normalizeReverbChar(nextState.reverbChar);
@@ -1537,6 +1612,7 @@
             state.bpm = normalizeBpm(state.bpm, 122);
           }
           selectedLock = null;
+          saveHatSends();
           syncAllUI();
           if (kitKeep.seq || kitKeep.sounds || kitKeep.fx) flashKitKeep();
           showToast('JSON preset applied');
@@ -1654,6 +1730,14 @@
       });
 
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !e.repeat &&
+            !document.activeElement?.isContentEditable &&
+            !document.activeElement?.matches('input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable]:not([contenteditable="false"])') &&
+            !document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) {
+          e.preventDefault();
+          runPanic();
+          return;
+        }
         if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
           e.preventDefault();
           togglePlay();
@@ -1775,6 +1859,10 @@
               mix.delaySend = v;
               if (t.id === 'chord') state.chordDelaySend = v;
               if (t.id === 'snare') state.snareDelaySend = v;
+              if (hatSendTracks.includes(t.id)) {
+                updateLiveAudioParams();
+                saveHatSends();
+              }
               syncSoundSliders();
             }
             valSpan.textContent = `${Math.round(v * 100)}%`;

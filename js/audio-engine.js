@@ -362,14 +362,17 @@
     clipWetGain.connect(clipMix);
     clipDryGain.connect(clipMix);
 
+    const outputGain = ctx.createGain();
+    outputGain.gain.value = options.outputGain ?? 1;
+    clipMix.connect(outputGain);
     let analyser = null;
     if (!options.offline) {
       analyser = ctx.createAnalyser();
       analyser.fftSize = 1024;
-      clipMix.connect(analyser);
+      outputGain.connect(analyser);
       analyser.connect(ctx.destination);
     } else {
-      clipMix.connect(ctx.destination);
+      outputGain.connect(ctx.destination);
     }
 
     const kickBus = ctx.createGain();
@@ -453,12 +456,25 @@
 
     const reverbSend = ctx.createGain();
     const convolver = ctx.createConvolver();
-    convolver.buffer = createReverbIR(ctx, snap.reverbSize ?? 2.6, snap.reverbDamp ?? 3200, snap.reverbChar ?? 'clean');
+    convolver.buffer = options.reverbBuffer ?? createReverbIR(ctx, snap.reverbSize ?? 2.6, snap.reverbDamp ?? 3200, snap.reverbChar ?? 'clean');
     const reverbWetGain = ctx.createGain();
     reverbWetGain.gain.value = masterBusStages.revDly ? (snap.reverbMix ?? 0.30) * REVERB_RETURN_GAIN : 0;
     reverbSend.connect(convolver);
     convolver.connect(reverbWetGain);
     if (routeFx) reverbWetGain.connect(dryDest);
+
+    const hatSends = {};
+    for (const trackId of ['ch', 'oh']) {
+      const delay = ctx.createGain();
+      const reverb = ctx.createGain();
+      const dlyAmt = clamp(snap.mixer?.[trackId]?.delaySend ?? 0, 0, 1);
+      const revAmt = clamp(snap.mixer?.[trackId]?.reverbSend ?? 0, 0, 1);
+      delay.gain.value = dlyAmt > 0.01 ? dlyAmt * 0.5 : 0;
+      reverb.gain.value = revAmt > 0.01 ? revAmt * 0.4 : 0;
+      delay.connect(delaySend);
+      reverb.connect(reverbSend);
+      hatSends[trackId] = { delay, reverb };
+    }
 
     const noiseSrc = ctx.createBufferSource();
     noiseSrc.buffer = noiseTextureBuf;
@@ -511,12 +527,12 @@
     noiseSrc.start(0);
 
     return {
-      ctx, noiseBuf, masterShaper, compressor, masterGain, analyser,
+      ctx, noiseBuf, masterShaper, compressor, masterGain, analyser, outputGain,
       masterInput, satWetGain, satDryGain, satMix,
       compWetGain, compDryGain, compMix,
       limitWetGain, limitDryGain, limitMix,
       clipWetGain, clipDryGain, clipMix,
-      kickBus, subBus, subDuck, chordBus, chordDuck, snareBus, hatsBus,
+      kickBus, subBus, subDuck, chordBus, chordDuck, snareBus, hatsBus, hatSends,
       delaySend, delayL, delayR, fbL, fbR, panL, panR, delayLP, delayHP, delayWetGain, delayDuck, delaySat,
       reverbSend, convolver, reverbWetGain,
       noiseSrc, noiseFilter, noiseGain, noiseDuck, noiseDelaySendGain, noiseReverbSendGain,
@@ -1196,8 +1212,8 @@
 
   function synthHat(ctx, nodes, snap, trackId, when, opts = {}) {
     const vel = clamp(opts.vel ?? 1, 0.05, 1);
-    const mix = snap.mixer?.[trackId] || { vol: 0.45, delaySend: 0.15, reverbSend: 0.15 };
-    const vol = clamp(mix.vol, 0, 1) * vel;
+    const mix = snap.mixer?.[trackId] || {};
+    const vol = clamp(mix.vol ?? 0.45, 0, 1) * vel;
     if (vol <= 0.001) return;
 
     const isOpen = trackId === 'oh';
@@ -1214,16 +1230,16 @@
     g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
     ns.connect(hp); hp.connect(g); g.connect(nodes.hatsBus);
 
-    const dlyAmt = clamp(opts.delaySendOverride ?? mix.delaySend ?? 0, 0, 1);
-    if (dlyAmt > 0.01) {
-      const dg = ctx.createGain(); dg.gain.value = dlyAmt * 0.5;
-      g.connect(dg); dg.connect(nodes.delaySend);
+    if (opts.delaySendOverride != null) {
+      const dlyAmt = clamp(opts.delaySendOverride, 0, 1);
+      if (dlyAmt > 0.01) {
+        const dg = ctx.createGain(); dg.gain.value = dlyAmt * 0.5;
+        g.connect(dg); dg.connect(nodes.delaySend);
+      }
+    } else {
+      g.connect(nodes.hatSends[trackId].delay);
     }
-    const revAmt = clamp(mix.reverbSend ?? 0, 0, 1);
-    if (revAmt > 0.01) {
-      const rg = ctx.createGain(); rg.gain.value = revAmt * 0.4;
-      g.connect(rg); rg.connect(nodes.reverbSend);
-    }
+    g.connect(nodes.hatSends[trackId].reverb);
     ns.start(when); ns.stop(when + dur + 0.02);
   }
 
@@ -1446,6 +1462,12 @@
     if (!audioCtx || !liveNodes) return;
     const state = getState();
     const now = audioCtx.currentTime;
+    for (const trackId of ['ch', 'oh']) {
+      const dlyAmt = clamp(state.mixer?.[trackId]?.delaySend ?? 0, 0, 1);
+      const revAmt = clamp(state.mixer?.[trackId]?.reverbSend ?? 0, 0, 1);
+      liveNodes.hatSends[trackId].delay.gain.setTargetAtTime(dlyAmt > 0.01 ? dlyAmt * 0.5 : 0, now, 0.015);
+      liveNodes.hatSends[trackId].reverb.gain.setTargetAtTime(revAmt > 0.01 ? revAmt * 0.4 : 0, now, 0.015);
+    }
     const beatSec = 60 / state.bpm;
     const dTime = clamp(beatSec * (state.delayTimeBeats ?? 0.75), 0.05, 1.9);
     liveNodes.delayL.delayTime.setTargetAtTime(dTime, now, 0.04);
@@ -1575,6 +1597,62 @@
       updateLiveAudioParams();
     }
     return isPlaying;
+  }
+
+  function panic() {
+    const reverbPending = Boolean(reverbSwapTimer);
+    if (isPlaying) togglePlay();
+    noisePreviewing = false;
+    clearReverbSwapTimer();
+    if (!audioCtx || !liveNodes) return;
+
+    const oldNodes = liveNodes;
+    const now = audioCtx.currentTime;
+    const fadeEnd = now + 0.01;
+    oldNodes.outputGain.gain.cancelScheduledValues(now);
+    oldNodes.outputGain.gain.setValueAtTime(oldNodes.outputGain.gain.value, now);
+    oldNodes.outputGain.gain.linearRampToValueAtTime(0, fadeEnd);
+
+    let cleanNodes;
+    try {
+      const state = getState();
+      let reverbBuffer = oldNodes.convolver.buffer;
+      if (reverbPending) {
+        try {
+          reverbBuffer = createReverbIR(audioCtx, state.reverbSize ?? 2.6, state.reverbDamp ?? 3200, state.reverbChar ?? 'clean');
+        } catch (err) {
+          console.warn('PANIC: could not refresh reverb IR; using previous IR:', err);
+        }
+      }
+      cleanNodes = buildAudioGraph(audioCtx, state, {
+        offline: false,
+        stemMode: 'master',
+        outputGain: 0,
+        reverbBuffer
+      });
+    } catch (err) {
+      const recoveryTime = audioCtx.currentTime;
+      oldNodes.outputGain.gain.cancelScheduledValues(recoveryTime);
+      oldNodes.outputGain.gain.setTargetAtTime(1, recoveryTime, 0.01);
+      updateLiveAudioParams();
+      throw err;
+    }
+
+    liveNodes = cleanNodes;
+    analyserNode = cleanNodes.analyser;
+    const resumeAt = audioCtx.currentTime;
+    cleanNodes.outputGain.gain.setValueAtTime(0, resumeAt);
+    cleanNodes.outputGain.gain.linearRampToValueAtTime(1, resumeAt + 0.01);
+    oldNodes.fbL.gain.setValueAtTime(0, Math.max(fadeEnd, resumeAt));
+    oldNodes.fbR.gain.setValueAtTime(0, Math.max(fadeEnd, resumeAt));
+    oldNodes.noiseSrc.stop(Math.max(fadeEnd, resumeAt));
+    setTimeout(() => {
+      oldNodes.fbL.disconnect();
+      oldNodes.fbR.disconnect();
+      oldNodes.outputGain.disconnect();
+      oldNodes.analyser.disconnect();
+    }, Math.max(0, (fadeEnd - audioCtx.currentTime) * 1000) + 20);
+    updateLiveAudioParams();
   }
 
   function audioBufferToWav(buffer) {
@@ -1720,6 +1798,7 @@
     configure,
     initLiveAudio,
     togglePlay,
+    panic,
     schedulerTick,
     updatePlayheadLoop,
     buildAudioGraph,

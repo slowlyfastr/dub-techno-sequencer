@@ -26,7 +26,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v6.1.4</span>
+              <span class="brand-ver mono" title="Build version">v6.2.0</span>
             </div>
             <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -76,6 +76,7 @@
             <span id="v_masterVolTop" class="val mono" style="min-width:32px;">0.78</span>
           </div>
 
+          <button type="button" id="panicBtn" class="panic-btn" title="Stop playback and silence all audio (Esc)">PANIC</button>
           <button id="playBtn" class="primary" title="Space = Play/Stop">▶ PLAY</button>
           <button type="button" id="mobileMoreBtn" class="btn-sm mobile-more-btn" aria-expanded="false">More</button>
         </div>
@@ -600,6 +601,22 @@
             <div class="ctrl-block" style="margin:0;">
               <div class="ctrl-row"><span class="lbl">OH Decay</span><span class="val mono" id="v_ohDecay">0.16 s</span></div>
               <input type="range" id="ohDecay" min="0.06" max="0.60" step="0.01" value="0.16" />
+            </div>
+            <div class="ctrl-block" style="margin:0;">
+              <div class="ctrl-row"><span class="lbl">CH Delay Send</span><span class="val mono" id="v_chDelaySend">0.14</span></div>
+              <input type="range" id="chDelaySend" min="0" max="1" step="0.01" value="0.14" />
+            </div>
+            <div class="ctrl-block" style="margin:0;">
+              <div class="ctrl-row"><span class="lbl">CH Reverb Send</span><span class="val mono" id="v_chReverbSend">0.12</span></div>
+              <input type="range" id="chReverbSend" min="0" max="1" step="0.01" value="0.12" />
+            </div>
+            <div class="ctrl-block" style="margin:0;">
+              <div class="ctrl-row"><span class="lbl">OH Delay Send</span><span class="val mono" id="v_ohDelaySend">0.22</span></div>
+              <input type="range" id="ohDelaySend" min="0" max="1" step="0.01" value="0.22" />
+            </div>
+            <div class="ctrl-block" style="margin:0;">
+              <div class="ctrl-row"><span class="lbl">OH Reverb Send</span><span class="val mono" id="v_ohReverbSend">0.22</span></div>
+              <input type="range" id="ohReverbSend" min="0" max="1" step="0.01" value="0.22" />
             </div>
           </div>
         </div>

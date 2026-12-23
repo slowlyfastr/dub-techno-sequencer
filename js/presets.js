@@ -130,8 +130,8 @@
 		sub: { vol: cfg.mixer?.sub?.vol ?? 0.85, mute: false, solo: false, delaySend: cfg.mixer?.sub?.delaySend ?? 0.0, reverbSend: 0.0 },
 		chord: { vol: cfg.mixer?.chord?.vol ?? 0.80, mute: false, solo: false, delaySend: cfg.mixer?.chord?.delaySend ?? 0.65, reverbSend: cfg.chordReverbSend ?? 0.32 },
 		snare: { vol: cfg.mixer?.snare?.vol ?? 0.45, mute: false, solo: false, delaySend: cfg.snareDelaySend ?? 0.78, reverbSend: cfg.snareReverbSend ?? 0.42 },
-		ch: { vol: cfg.mixer?.ch?.vol ?? 0.48, mute: false, solo: false, delaySend: cfg.mixer?.ch?.delaySend ?? 0.14, reverbSend: 0.12 },
-		oh: { vol: cfg.mixer?.oh?.vol ?? 0.42, mute: false, solo: false, delaySend: cfg.mixer?.oh?.delaySend ?? 0.22, reverbSend: 0.22 }
+		ch: { vol: cfg.mixer?.ch?.vol ?? 0.48, mute: false, solo: false, delaySend: cfg.mixer?.ch?.delaySend ?? 0.14, reverbSend: cfg.mixer?.ch?.reverbSend ?? 0.12 },
+		oh: { vol: cfg.mixer?.oh?.vol ?? 0.42, mute: false, solo: false, delaySend: cfg.mixer?.oh?.delaySend ?? 0.22, reverbSend: cfg.mixer?.oh?.reverbSend ?? 0.22 }
 	  },
 	  subStepSemitone: cfg.subStepSemitone ?? 3,
 	  subLastSkipEvery: cfg.subLastSkipEvery ?? 4,

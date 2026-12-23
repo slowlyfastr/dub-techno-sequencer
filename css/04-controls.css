@@ -64,6 +64,22 @@ button.primary.playing {
   color: var(--bg);
 }
 
+button.panic-btn {
+  padding: 6px 9px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+button.panic-btn:hover {
+  color: #f0c2a0;
+  border-color: #b66b4b;
+}
+
+button.panic-btn:active {
+  background: #663b30;
+  color: #fff;
+}
+
 button.ok-btn {
   background: var(--ok);
   color: var(--bg);
