@@ -58,8 +58,13 @@ textarea {
 }
 
 .pad.playhead {
-  outline: 2px solid var(--accent);
+  outline: 1.5px solid color-mix(in srgb, var(--accent) 42%, #0b0d10);
   outline-offset: -2px;
+}
+
+.pad.playhead,
+.pad.active.playhead {
+  box-shadow: 0 0 7px color-mix(in srgb, var(--accent) calc(var(--audio-pulse, 0) * 24%), transparent);
 }
 
 .cheatsheet {

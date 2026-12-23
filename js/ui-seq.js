@@ -108,6 +108,7 @@
       window.DubUiVizBridge = {
         getState: () => state,
         getAnalyser: () => getAnalyser(),
+        getIsPlaying,
         getAudioContext,
         clamp,
         normalizeReverbChar
@@ -625,6 +626,43 @@
           }
         }
         document.querySelectorAll(`.pad[data-step="${stepIdx}"]`).forEach(p => p.classList.add('playhead'));
+      }
+
+      const pulseGrid = document.getElementById('sequencerGrid');
+      let pulseData = null;
+      let audioPulse = 0;
+      let lastPulseTime = null;
+      let displayedPulse = '';
+      function updateAudioPulse(time) {
+        const elapsed = lastPulseTime === null ? 0 : Math.min(time - lastPulseTime, 100);
+        lastPulseTime = time;
+        const analyser = getIsPlaying() ? getAnalyser() : null;
+        let target = 0;
+        if (analyser) {
+          if (!pulseData || pulseData.length !== analyser.frequencyBinCount) {
+            pulseData = new Uint8Array(analyser.frequencyBinCount);
+          }
+          analyser.getByteFrequencyData(pulseData);
+          const binHz = analyser.context.sampleRate / analyser.fftSize;
+          const first = Math.max(1, Math.floor(45 / binHz));
+          const end = Math.min(pulseData.length, Math.max(first + 1, Math.ceil(180 / binHz)));
+          for (let i = first; i < end; i++) {
+            const db = analyser.minDecibels + (pulseData[i] / 255) * (analyser.maxDecibels - analyser.minDecibels);
+            target += Math.pow(10, db / 20);
+          }
+          if (end > first) target /= end - first;
+          target = Math.sqrt(clamp((target - 0.002) / 0.028, 0, 1));
+          audioPulse += (target - audioPulse) * (1 - Math.exp(-elapsed / (target > audioPulse ? 25 : 110)));
+        } else {
+          audioPulse = 0;
+        }
+        if (audioPulse < 0.001 && target === 0) audioPulse = 0;
+        const value = audioPulse.toFixed(3);
+        if (value !== displayedPulse) {
+          pulseGrid.style.setProperty('--audio-pulse', value);
+          displayedPulse = value;
+        }
+        requestAnimationFrame(updateAudioPulse);
       }
 
       function updatePLockBar() {
@@ -2102,4 +2140,5 @@
       syncAllUI();
       enforceDesktopTabFallback();
       requestAnimationFrame(updatePlayheadLoop);
+      requestAnimationFrame(updateAudioPulse);
     })();

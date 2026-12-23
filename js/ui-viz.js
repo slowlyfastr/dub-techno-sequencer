@@ -91,6 +91,7 @@ return { canvas: entry.canvas, ctx: entry.ctx, w, h, dpr };
 function setScopeMode(mode) {
 if (!SCOPE_MODES.includes(mode)) return;
 scopeMode = mode;
+document.body.classList.toggle('scope-glow', mode === 'glw');
 document.querySelectorAll('.scope-mode-btn').forEach(btn => {
   btn.classList.toggle('active', btn.dataset.scope === mode);
 });
@@ -588,6 +589,7 @@ queuePercPreview,
 clearPercPreview
 };
 
+setScopeMode(scopeMode);
 if (document.readyState === 'loading') {
 document.addEventListener('DOMContentLoaded', bindScopeControls, { once: true });
 } else {
