@@ -120,8 +120,7 @@ bindScopeControls();
 if (scopeLoopStarted) return;
 scopeLoopStarted = true;
 
-function draw() {
-  drawPercActivity();
+function draw() {  
   const analyser = getAnalyser();
   const sized = ensureSizedCanvas('scopeCanvas', 10, false);
 
@@ -266,21 +265,6 @@ percPreviewActive = false;
 drawPercPreview();
 }
 
-function drawPercActivity() {
-if (!percPreviewEvents.length && !percPreviewActive) return;
-const audioCtx = getBridge().getAudioContext?.();
-if (!audioCtx) return;
-const now = audioCtx.currentTime;
-let activity = 0;
-percPreviewEvents = percPreviewEvents.filter(event => {
-  const elapsed = now - event.when;
-  if (elapsed >= event.decay) return false;
-  if (elapsed >= 0) activity = Math.max(activity, event.velocity * Math.exp(-3 * elapsed / event.decay));
-  return true;
-});
-if (activity > 0 || percPreviewActive) drawPercPreview(activity);
-percPreviewActive = activity > 0;
-}
 
 function drawFilterCurve(canvasId, colorCss, type, cutoff, res, minF, maxF, peakCutoff = null) {
 const sized = ensureSizedCanvas(canvasId, 2, true);
