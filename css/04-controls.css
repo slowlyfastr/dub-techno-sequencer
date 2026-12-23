@@ -384,6 +384,36 @@ input[type="range"]:focus-visible::-moz-range-thumb {
   background: #ebb252;
 }
 
+.master-bus-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.master-bus-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.master-bus-pill.is-active {
+  color: #f4efe6;
+  border-color: rgba(235, 178, 82, 0.55);
+  background: rgba(235, 178, 82, 0.12);
+}
+
+.master-bus-pill.is-active .master-bus-dot {
+  background: #ebb252;
+}
+
 .kit-keep-bar.keep-flash {
   animation: keep-flash 0.7s ease-out;
 }

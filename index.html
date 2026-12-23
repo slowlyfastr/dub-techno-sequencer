@@ -718,6 +718,17 @@
             <div class="ctrl-row"><span class="lbl">Master Volume</span><span class="val mono" id="v_masterVol">0.78</span></div>
             <input type="range" id="masterVol" min="0" max="1.5" step="0.01" value="0.78" />
           </div>
+          <div class="ctrl-block">
+            <div class="ctrl-row"><span class="lbl">Master Bypass</span></div>
+            <div class="kit-keep-bar" role="group" aria-label="Master bus stages">
+              <button type="button" class="master-bus-pill" data-master-bus-stage="revDly" aria-pressed="true" title="IR Reverb + Delay"><span class="master-bus-dot"></span>REVDLY</button>
+              <button type="button" class="master-bus-pill" data-master-bus-stage="sat" aria-pressed="true" title="Tape Soft Saturation"><span class="master-bus-dot"></span>SAT</button>
+              <button type="button" class="master-bus-pill" data-master-bus-stage="comp" aria-pressed="true" title="Bus Compressor"><span class="master-bus-dot"></span>COMP</button>
+              <button type="button" class="master-bus-pill" data-master-bus-stage="gain" aria-pressed="true" title="Master Gain"><span class="master-bus-dot"></span>GAIN</button>
+              <button type="button" class="master-bus-pill" data-master-bus-stage="limit" aria-pressed="true" title="Limiter -1.5 dB"><span class="master-bus-dot"></span>LIMIT</button>
+              <button type="button" class="master-bus-pill" data-master-bus-stage="clip" aria-pressed="true" title="Safety Soft-Clip"><span class="master-bus-dot"></span>CLIP</button>
+            </div>
+          </div>
           <div class="rack-col" style="margin-top:12px;gap:6px;">
             <div class="rack-col-title">Signal Chain</div>
             <p class="hint" style="line-height:1.45;">IR Reverb + Tape Soft Sat → Bus Comp → Master Gain → Limiter (-1.5 dB) &amp; Safety Soft-Clip.</p>

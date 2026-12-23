@@ -40,6 +40,8 @@
   let lastIrChar = '';
   let reverbSwapTimer = null;
   let lastNoiseKey = '';
+  let lastKickDiagWhen = null;
+  let masterBusStages = { revDly: true, sat: true, comp: true, gain: true, limit: true, clip: true };
 
   let getStateFn = () => ({});
   let hooks = {
@@ -50,7 +52,8 @@
     onExportProgress: null,
     onExportDone: null,
     onExportError: null,
-    onScopeStart: null
+    onScopeStart: null,
+    onKickDiag: null
   };
 
   function presets() {
@@ -290,8 +293,21 @@
     const noiseBuf = createNoiseBuffer(ctx, 2.0);
     const noiseTextureBuf = createNoiseTextureBuffer(ctx, snap.noiseType || 'pink', snap.noiseCrackle ?? 0.35, 4.0);
 
+    const masterInput = ctx.createGain();
+    masterInput.gain.value = 1;
+
     const masterShaper = ctx.createWaveShaper();
     masterShaper.curve = makeDistortionCurve(snap.masterDrive || 0);
+    const satWetGain = ctx.createGain();
+    const satDryGain = ctx.createGain();
+    const satMix = ctx.createGain();
+    satWetGain.gain.value = masterBusStages.sat ? 1 : 0;
+    satDryGain.gain.value = masterBusStages.sat ? 0 : 1;
+    masterInput.connect(masterShaper);
+    masterShaper.connect(satWetGain);
+    masterInput.connect(satDryGain);
+    satWetGain.connect(satMix);
+    satDryGain.connect(satMix);
 
     const compressor = ctx.createDynamicsCompressor();
     compressor.threshold.value = -8;
@@ -299,9 +315,20 @@
     compressor.ratio.value = 2.5;
     compressor.attack.value = 0.015;
     compressor.release.value = 0.18;
+    const compWetGain = ctx.createGain();
+    const compDryGain = ctx.createGain();
+    const compMix = ctx.createGain();
+    compWetGain.gain.value = masterBusStages.comp ? 1 : 0;
+    compDryGain.gain.value = masterBusStages.comp ? 0 : 1;
+    satMix.connect(compressor);
+    satMix.connect(compDryGain);
+    compressor.connect(compWetGain);
+    compWetGain.connect(compMix);
+    compDryGain.connect(compMix);
 
     const masterGain = ctx.createGain();
-    masterGain.gain.value = clamp(snap.masterVol ?? 0.78, 0, 1.5);
+    masterGain.gain.value = masterBusStages.gain ? clamp(snap.masterVol ?? 0.78, 0, 1.5) : 1;
+    compMix.connect(masterGain);
 
     const masterLimiter = ctx.createDynamicsCompressor();
     masterLimiter.threshold.value = -1.5;
@@ -309,23 +336,38 @@
     masterLimiter.ratio.value = 20;
     masterLimiter.attack.value = 0.002;
     masterLimiter.release.value = 0.08;
+    const limitWetGain = ctx.createGain();
+    const limitDryGain = ctx.createGain();
+    const limitMix = ctx.createGain();
+    limitWetGain.gain.value = masterBusStages.limit ? 1 : 0;
+    limitDryGain.gain.value = masterBusStages.limit ? 0 : 1;
+    masterGain.connect(masterLimiter);
+    masterGain.connect(limitDryGain);
+    masterLimiter.connect(limitWetGain);
+    limitWetGain.connect(limitMix);
+    limitDryGain.connect(limitMix);
 
     const safetyClip = ctx.createWaveShaper();
     safetyClip.curve = makeSafetyClipCurve();
-
-    masterShaper.connect(compressor);
-    compressor.connect(masterGain);
-    masterGain.connect(masterLimiter);
-    masterLimiter.connect(safetyClip);
+    const clipWetGain = ctx.createGain();
+    const clipDryGain = ctx.createGain();
+    const clipMix = ctx.createGain();
+    clipWetGain.gain.value = masterBusStages.clip ? 1 : 0;
+    clipDryGain.gain.value = masterBusStages.clip ? 0 : 1;
+    limitMix.connect(safetyClip);
+    limitMix.connect(clipDryGain);
+    safetyClip.connect(clipWetGain);
+    clipWetGain.connect(clipMix);
+    clipDryGain.connect(clipMix);
 
     let analyser = null;
     if (!options.offline) {
       analyser = ctx.createAnalyser();
       analyser.fftSize = 1024;
-      safetyClip.connect(analyser);
+      clipMix.connect(analyser);
       analyser.connect(ctx.destination);
     } else {
-      safetyClip.connect(ctx.destination);
+      clipMix.connect(ctx.destination);
     }
 
     const kickBus = ctx.createGain();
@@ -340,7 +382,7 @@
     const snareBus = ctx.createGain();
     const hatsBus = ctx.createGain();
 
-    const dryDest = masterShaper;
+    const dryDest = masterInput;
 
     const routeKickDry = stemMode === 'master' || stemMode === 'kick';
     const routeSubDry = stemMode === 'master' || stemMode === 'sub';
@@ -374,7 +416,7 @@
     panR.pan.value = snap.delayMode === 'mono' ? 0 : 0.68;
 
     const delayWetGain = ctx.createGain();
-    delayWetGain.gain.value = (snap.delayMix ?? 0.48) * DELAY_RETURN_GAIN;
+    delayWetGain.gain.value = masterBusStages.revDly ? (snap.delayMix ?? 0.48) * DELAY_RETURN_GAIN : 0;
     const delayDuck = ctx.createGain();
     delayDuck.gain.value = 1.0;
 
@@ -411,7 +453,7 @@
     const convolver = ctx.createConvolver();
     convolver.buffer = createReverbIR(ctx, snap.reverbSize ?? 2.6, snap.reverbDamp ?? 3200, snap.reverbChar ?? 'clean');
     const reverbWetGain = ctx.createGain();
-    reverbWetGain.gain.value = (snap.reverbMix ?? 0.30) * REVERB_RETURN_GAIN;
+    reverbWetGain.gain.value = masterBusStages.revDly ? (snap.reverbMix ?? 0.30) * REVERB_RETURN_GAIN : 0;
     reverbSend.connect(convolver);
     convolver.connect(reverbWetGain);
     if (routeFx) reverbWetGain.connect(dryDest);
@@ -468,6 +510,10 @@
 
     return {
       ctx, noiseBuf, masterShaper, compressor, masterGain, analyser,
+      masterInput, satWetGain, satDryGain, satMix,
+      compWetGain, compDryGain, compMix,
+      limitWetGain, limitDryGain, limitMix,
+      clipWetGain, clipDryGain, clipMix,
       kickBus, subBus, subDuck, chordBus, chordDuck, snareBus, hatsBus,
       delaySend, delayL, delayR, fbL, fbR, panL, panR, delayLP, delayHP, delayWetGain, delayDuck, delaySat,
       reverbSend, convolver, reverbWetGain,
@@ -566,6 +612,24 @@
       sg.gain.value = dlySendAmt * 0.45;
       gain.connect(sg);
       sg.connect(nodes.delaySend);
+    }
+    if (opts.diagSrc && typeof hooks.onKickDiag === 'function') {
+      const dtMs = lastKickDiagWhen == null ? 0 : (when - lastKickDiagWhen) * 1000;
+      lastKickDiagWhen = when;
+      hooks.onKickDiag({
+        src: opts.diagSrc,
+        step: opts.diagStep ?? null,
+        lagMs: (when - ctx.currentTime) * 1000,
+        dtMs,
+        vel,
+        tr: opts.transpose || 0,
+        swing: opts.diagSwingMs || 0,
+        decay,
+        drive,
+        compRed: nodes.compressor ? nodes.compressor.reduction : null,
+        ctxState: ctx.state,
+        baseLatency: typeof ctx.baseLatency === 'number' ? ctx.baseLatency : null
+      });
     }
     osc.start(when);
     osc.stop(when + totalDur + 0.04);
@@ -1105,7 +1169,7 @@
     return -1;
   }
 
-  function scheduleStep(ctx, nodes, snap, stepIdx, totalSteps, when, randFn, lastSubRef) {
+  function scheduleStep(ctx, nodes, snap, stepIdx, totalSteps, when, randFn, lastSubRef, opts = {}) {
     const bank = snap.banks[snap.activeBank] || snap.banks.A;
     const len = snap.loopLength === 32 ? 32 : 16;
     const loopIndex = Math.floor(totalSteps / len);
@@ -1117,7 +1181,10 @@
         synthKick(ctx, nodes, snap, when, {
           vel: kickStep.vel,
           transpose: kickStep.transpose,
-          delaySendOverride: kickStep.delaySendLock
+          delaySendOverride: kickStep.delaySendLock,
+          diagSrc: opts.diagSrc,
+          diagStep: opts.diagStep,
+          diagSwingMs: opts.diagSwingMs
         });
       }
     }
@@ -1256,6 +1323,46 @@
     }, 18);
   }
 
+  function rampGain(gainParam, target, now = audioCtx ? audioCtx.currentTime : 0) {
+    gainParam.cancelScheduledValues(now);
+    gainParam.setTargetAtTime(target, now, 0.012);
+  }
+
+  function setMasterBusStage(stage, enabled) {
+    if (!Object.prototype.hasOwnProperty.call(masterBusStages, stage)) return;
+    masterBusStages[stage] = Boolean(enabled);
+    if (!audioCtx || !liveNodes) return;
+    const now = audioCtx.currentTime;
+
+    if (stage === 'revDly') {
+      const state = getState();
+      const reverbTarget = masterBusStages.revDly ? (clamp(state.reverbMix ?? 0.3, 0, 1) * REVERB_RETURN_GAIN) : 0;
+      const delayTarget = masterBusStages.revDly ? (getEffectiveParam(state, 'delayMix', liveTotalSteps) * DELAY_RETURN_GAIN) : 0;
+      rampGain(liveNodes.reverbWetGain.gain, reverbTarget, now);
+      rampGain(liveNodes.delayWetGain.gain, delayTarget, now);
+    } else if (stage === 'sat') {
+      rampGain(liveNodes.satWetGain.gain, masterBusStages.sat ? 1 : 0, now);
+      rampGain(liveNodes.satDryGain.gain, masterBusStages.sat ? 0 : 1, now);
+    } else if (stage === 'comp') {
+      rampGain(liveNodes.compWetGain.gain, masterBusStages.comp ? 1 : 0, now);
+      rampGain(liveNodes.compDryGain.gain, masterBusStages.comp ? 0 : 1, now);
+    } else if (stage === 'gain') {
+      const state = getState();
+      const target = masterBusStages.gain ? clamp(state.masterVol ?? 0.78, 0, 1.5) : 1;
+      rampGain(liveNodes.masterGain.gain, target, now);
+    } else if (stage === 'limit') {
+      rampGain(liveNodes.limitWetGain.gain, masterBusStages.limit ? 1 : 0, now);
+      rampGain(liveNodes.limitDryGain.gain, masterBusStages.limit ? 0 : 1, now);
+    } else if (stage === 'clip') {
+      rampGain(liveNodes.clipWetGain.gain, masterBusStages.clip ? 1 : 0, now);
+      rampGain(liveNodes.clipDryGain.gain, masterBusStages.clip ? 0 : 1, now);
+    }
+  }
+
+  function getMasterBusStages() {
+    return { ...masterBusStages };
+  }
+
   function updateLiveAudioParams() {
     if (!audioCtx || !liveNodes) return;
     const state = getState();
@@ -1280,10 +1387,14 @@
     liveNodes.delaySat.curve = makeTapeSatCurve(dChar === 'tape_dub' ? 1.65 : (dChar === 'dark_bbd' ? 1.35 : 1.0));
     liveNodes.delayLP.frequency.setTargetAtTime(safeFreq((state.delayLowpass ?? 1900) * dLpScale), now, 0.04);
     liveNodes.delayHP.frequency.setTargetAtTime(safeFreq((state.delayHighpass ?? 160) * dHpScale), now, 0.04);
-    liveNodes.delayWetGain.gain.setTargetAtTime(getEffectiveParam(state, 'delayMix', liveTotalSteps) * DELAY_RETURN_GAIN, now, 0.04);
+    liveNodes.delayWetGain.gain.setTargetAtTime(
+      masterBusStages.revDly ? (getEffectiveParam(state, 'delayMix', liveTotalSteps) * DELAY_RETURN_GAIN) : 0,
+      now,
+      0.04
+    );
 
     const nextRevChar = presets().normalizeReverbChar ? presets().normalizeReverbChar(state.reverbChar) : (state.reverbChar || 'clean');
-    const revWetTarget = clamp(state.reverbMix ?? 0.3, 0, 1) * REVERB_RETURN_GAIN;
+    const revWetTarget = masterBusStages.revDly ? (clamp(state.reverbMix ?? 0.3, 0, 1) * REVERB_RETURN_GAIN) : 0;
     if (
       nextRevChar !== lastIrChar ||
       Math.abs(lastIrSize - state.reverbSize) > 0.06 ||
@@ -1308,7 +1419,11 @@
     liveNodes.noiseGain.gain.setTargetAtTime(activeNoiseGain, now, 0.06);
 
     liveNodes.masterShaper.curve = makeDistortionCurve(state.masterDrive || 0);
-    liveNodes.masterGain.gain.setTargetAtTime(clamp(state.masterVol ?? 0.78, 0, 1.5), now, 0.04);
+    liveNodes.masterGain.gain.setTargetAtTime(
+      masterBusStages.gain ? clamp(state.masterVol ?? 0.78, 0, 1.5) : 1,
+      now,
+      0.04
+    );
   }
 
   const scheduleAheadTime = 0.12;
@@ -1332,7 +1447,11 @@
       const swingOffset = (liveStep % 2 === 1) ? swingSec : 0;
       const when = nextNoteTime + swingOffset;
       const lastSubRef = { val: lastSubMidiLive };
-      scheduleStep(audioCtx, liveNodes, state, liveStep, liveTotalSteps, when, Math.random, lastSubRef);
+      scheduleStep(audioCtx, liveNodes, state, liveStep, liveTotalSteps, when, Math.random, lastSubRef, {
+        diagSrc: 'seq',
+        diagStep: liveStep,
+        diagSwingMs: swingOffset * 1000
+      });
       lastSubMidiLive = lastSubRef.val;
 
       uiStepQueue.push({ step: liveStep, total: liveTotalSteps, time: when });
@@ -1551,6 +1670,8 @@
     setNoisePreviewing,
     isNoisePreviewing,
     resetLiveSubMidi,
+    setMasterBusStage,
+    getMasterBusStages,
     getAudioContext,
     getLiveNodes,
     getAnalyser,

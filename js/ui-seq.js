@@ -25,6 +25,41 @@
       } = window.DubPresets;
 
       let state = deepClone(PRESETS.Kit_01_Chord_Dub);
+      const dspDiagEnabled = new URLSearchParams(window.location.search).get('diag') === '1';
+      const dspDiagRing = [];
+      let dspDiagTimer = null;
+
+      if (dspDiagEnabled) {
+        const panel = document.createElement('aside');
+        panel.style.cssText = 'position:fixed;right:12px;bottom:12px;width:min(420px,calc(100vw - 24px));z-index:9999;background:#111;color:#ddd;border:1px solid #555;padding:8px;';
+        panel.innerHTML = '<div style="display:flex;gap:6px;margin-bottom:6px;"><button id="dsp-diag-copy" type="button">Copy</button><button id="dsp-diag-clear" type="button">Clear</button></div><pre id="dsp-diag-out" style="height:220px;margin:0;overflow:auto;font-size:11px;"></pre>';
+        document.body.appendChild(panel);
+
+        const refresh = () => {
+          document.getElementById('dsp-diag-out').textContent = JSON.stringify(dspDiagRing, null, 2);
+        };
+        refresh();
+
+        document.getElementById('dsp-diag-clear').addEventListener('click', () => {
+          dspDiagRing.length = 0;
+          refresh();
+        });
+        document.getElementById('dsp-diag-copy').addEventListener('click', async () => {
+          const text = JSON.stringify(dspDiagRing, null, 2);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+        });
+
+        dspDiagTimer = window.setInterval(refresh, 200);
+      }
       function normalizeBpm(val, fallback = 122) {
         const num = Number(val);
         if (!Number.isFinite(num) || num <= 0) return fallback;
@@ -59,6 +94,8 @@
         setNoisePreviewing,
         isNoisePreviewing,
         resetLiveSubMidi,
+        setMasterBusStage,
+        getMasterBusStages,
         getAudioContext,
         getLiveNodes,
         getAnalyser,
@@ -83,6 +120,44 @@
       }
 
       const keepPills = Array.from(document.querySelectorAll('.keep-pill'));
+      const masterBusPills = Array.from(document.querySelectorAll('[data-master-bus-stage]'));
+      const masterBusDefaults = { revDly: true, sat: true, comp: true, gain: true, limit: true, clip: true };
+      try {
+        const savedBus = JSON.parse(localStorage.getItem('dubMasterBusStages') || 'null');
+        if (savedBus && typeof savedBus === 'object') {
+          Object.keys(masterBusDefaults).forEach(key => {
+            if (typeof savedBus[key] === 'boolean') setMasterBusStage(key, savedBus[key]);
+          });
+        }
+      } catch (_) {}
+
+      function syncMasterBusPills(stage) {
+        const actual = getMasterBusStages();
+        masterBusPills.forEach(btn => {
+          const key = btn.dataset.masterBusStage;
+          if (stage && key !== stage) return;
+          const enabled = actual[key] !== false;
+          btn.classList.toggle('is-active', enabled);
+          btn.setAttribute('aria-pressed', String(enabled));
+        });
+      }
+
+      syncMasterBusPills();
+      Object.keys(masterBusDefaults).forEach(key => {
+        setMasterBusStage(key, getMasterBusStages()[key]);
+      });
+      masterBusPills.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.masterBusStage;
+          const actual = getMasterBusStages();
+          const enabled = actual[key] === false;
+          setMasterBusStage(key, enabled);
+          try {
+            localStorage.setItem('dubMasterBusStages', JSON.stringify(getMasterBusStages()));
+          } catch (_) {}
+          syncMasterBusPills(key);
+        });
+      });
       try {
         const saved = JSON.parse(localStorage.getItem('dubKitKeep') || 'null');
         if (saved && typeof saved === 'object') {
@@ -1008,7 +1083,7 @@
       });
 
       document.getElementById('testKickBtn').addEventListener('click', () => {
-        initLiveAudio(); const ctx = getAudioContext(); synthKick(ctx, getLiveNodes(), state, ctx.currentTime + 0.01, { vel: 1 });
+        initLiveAudio(); const ctx = getAudioContext(); synthKick(ctx, getLiveNodes(), state, ctx.currentTime + 0.01, { vel: 1, diagSrc: dspDiagEnabled ? 'test' : undefined, diagStep: null, diagSwingMs: 0 });
       });
       document.getElementById('testSubBtn').addEventListener('click', () => {
         initLiveAudio(); const ctx = getAudioContext(); synthSub(ctx, getLiveNodes(), state, ctx.currentTime + 0.01, state.rootMidi, null, getLiveTotalSteps(), { vel: 1 });
@@ -1814,6 +1889,10 @@
             btn.textContent = playing ? '■ STOP' : '▶ PLAY';
             btn.classList.toggle('playing', playing);
           },
+          onKickDiag: dspDiagEnabled ? (record) => {
+            dspDiagRing.push(record);
+            if (dspDiagRing.length > 32) dspDiagRing.shift();
+          } : null,
           onExportProgress: (msg, pct) => {
             const statusEl = document.getElementById('wavStatus');
             const progEl = document.getElementById('wavProgress');
