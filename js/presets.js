@@ -20,7 +20,8 @@
 	{ id: 'chord', name: 'CHORD', colorVar: '--chord' },
 	{ id: 'snare', name: 'SNARE / RIM', colorVar: '--snare' },
 	{ id: 'ch', name: 'CH', colorVar: '--ch' },
-	{ id: 'oh', name: 'OH', colorVar: '--oh' }
+	{ id: 'oh', name: 'OH', colorVar: '--oh' },
+	{ id: 'perc', name: 'PERC', colorVar: '--accent' }
   ];
 
   const AUTO_PARAMS = [
@@ -43,6 +44,7 @@
 	{ id: 'chord_dry', file: '03_chords_dry.wav', title: 'Chords DRY', desc: 'No FX' },
 	{ id: 'snare_dry', file: '04_snare_rim_dry.wav', title: 'Snare / Rim DRY', desc: 'No FX' },
 	{ id: 'hats', file: '05_hats.wav', title: 'Hats DRY', desc: 'CH + OH' },
+	{ id: 'perc', file: '05b_perc.wav', title: 'Percussion DRY', desc: 'Percussion without FX' },
 	{ id: 'fx_wet', file: '06_fx_delay_reverb.wav', title: 'FX Return', desc: 'Delay + Reverb' },
 	{ id: 'noise_hiss', file: 'noise_hiss.wav', title: 'Noise / Tape Hiss', desc: 'Filtered + sidechain' }
   ];
@@ -131,7 +133,8 @@
 		chord: { vol: cfg.mixer?.chord?.vol ?? 0.80, mute: false, solo: false, delaySend: cfg.mixer?.chord?.delaySend ?? 0.65, reverbSend: cfg.chordReverbSend ?? 0.32 },
 		snare: { vol: cfg.mixer?.snare?.vol ?? 0.45, mute: false, solo: false, delaySend: cfg.snareDelaySend ?? 0.78, reverbSend: cfg.snareReverbSend ?? 0.42 },
 		ch: { vol: cfg.mixer?.ch?.vol ?? 0.48, mute: false, solo: false, delaySend: cfg.mixer?.ch?.delaySend ?? 0.14, reverbSend: cfg.mixer?.ch?.reverbSend ?? 0.12 },
-		oh: { vol: cfg.mixer?.oh?.vol ?? 0.42, mute: false, solo: false, delaySend: cfg.mixer?.oh?.delaySend ?? 0.22, reverbSend: cfg.mixer?.oh?.reverbSend ?? 0.22 }
+		oh: { vol: cfg.mixer?.oh?.vol ?? 0.42, mute: false, solo: false, delaySend: cfg.mixer?.oh?.delaySend ?? 0.22, reverbSend: cfg.mixer?.oh?.reverbSend ?? 0.22 },
+		perc: { vol: cfg.mixer?.perc?.vol ?? 0.5, mute: cfg.mixer?.perc?.mute ?? false, solo: cfg.mixer?.perc?.solo ?? false, delaySend: cfg.mixer?.perc?.delaySend ?? 0, reverbSend: cfg.mixer?.perc?.reverbSend ?? 0 }
 	  },
 	  subStepSemitone: cfg.subStepSemitone ?? 3,
 	  subLastSkipEvery: cfg.subLastSkipEvery ?? 4,
@@ -178,6 +181,10 @@
 	  hatTone: cfg.hatTone ?? 7600,
 	  chDecay: cfg.chDecay ?? 0.042,
 	  ohDecay: cfg.ohDecay ?? 0.16,
+	  percEngine: cfg.percEngine ?? 'rimshot',
+	  percPitch: cfg.percPitch ?? 600,
+	  percDecay: cfg.percDecay ?? 0.12,
+	  percFilter: cfg.percFilter ?? 5000,
 	  delayMode: cfg.delayMode ?? 'pingpong',
 	  delayChar: cfg.delayChar ?? 'tape_dub',
 	  delayTimeBeats: cfg.delayTimeBeats ?? 0.75,

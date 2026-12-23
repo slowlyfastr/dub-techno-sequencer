@@ -26,9 +26,9 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v6.2.0</span>
+              <span class="brand-ver mono" title="Build version">v6.3.0</span>
             </div>
-            <div class="brand-sub">6 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
+            <div class="brand-sub">7 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
           <div class="scope-cluster" title="Live oscilloscope (click canvas to cycle mode)">
             <div class="scope-box">
@@ -617,6 +617,43 @@
             <div class="ctrl-block" style="margin:0;">
               <div class="ctrl-row"><span class="lbl">OH Reverb Send</span><span class="val mono" id="v_ohReverbSend">0.22</span></div>
               <input type="range" id="ohReverbSend" min="0" max="1" step="0.01" value="0.22" />
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><span class="dot" style="background:var(--accent);color:var(--accent);"></span>PERC</h2>
+            <div class="card-head-actions"><button id="testPercBtn" class="btn-sm btn-active">▶ Test PERC</button></div>
+          </div>
+          <div class="mini-grid">
+            <div class="ctrl-block" style="grid-column:1 / -1;">
+              <div class="ctrl-row"><span class="lbl">Engine</span></div>
+              <select id="percEngine">
+                <option value="rimshot">Rimshot</option>
+                <option value="shaker">Shaker</option>
+                <option value="noise_click">Noise/Click</option>
+                <option value="woodblock">Woodblock/Tom</option>
+              </select>
+            </div>
+            <div class="ctrl-block">
+              <div class="ctrl-row"><span class="lbl">Pitch</span><span class="val mono" id="v_percPitch">600 Hz</span></div>
+              <input type="range" id="percPitch" min="100" max="3000" step="10" value="600" />
+            </div>
+            <div class="ctrl-block">
+              <div class="ctrl-row"><span class="lbl">Decay</span><span class="val mono" id="v_percDecay">0.12 s</span></div>
+              <input type="range" id="percDecay" min="0.02" max="0.8" step="0.01" value="0.12" />
+            </div>
+            <div class="ctrl-block">
+              <div class="ctrl-row"><span class="lbl">Filter</span><span class="val mono" id="v_percFilter">5000 Hz</span></div>
+              <input type="range" id="percFilter" min="200" max="12000" step="50" value="5000" />
+            </div>
+            <div class="ctrl-block">
+              <div class="ctrl-row"><span class="lbl">Delay Send</span><span class="val mono" id="v_percDelaySend">0.00</span></div>
+              <input type="range" id="percDelaySend" min="0" max="1" step="0.01" value="0" />
+            </div>
+            <div class="ctrl-block">
+              <div class="ctrl-row"><span class="lbl">Reverb Send</span><span class="val mono" id="v_percReverbSend">0.00</span></div>
+              <input type="range" id="percReverbSend" min="0" max="1" step="0.01" value="0" />
             </div>
           </div>
         </div>

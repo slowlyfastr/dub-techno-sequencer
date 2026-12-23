@@ -89,6 +89,7 @@
         synthChord,
         synthSnare,
         synthHat,
+        synthPerc,
         renderStemOffline,
         audioBufferToWav,
         exportSingleStem: audioExportSingleStem,
@@ -148,6 +149,52 @@
           localStorage.setItem('dubHatSends', JSON.stringify(sends));
         } catch (err) {
           console.warn('Could not save hi-hat sends:', err);
+        }
+      }
+
+      const percEngines = ['rimshot', 'shaker', 'noise_click', 'woodblock'];
+      const percRanges = { percPitch: [100, 3000], percDecay: [0.02, 0.8], percFilter: [200, 12000] };
+      let savedPercJson = null;
+      try {
+        const saved = JSON.parse(localStorage.getItem('dubPerc') || 'null');
+        if (saved && typeof saved === 'object') {
+          if (percEngines.includes(saved.percEngine)) state.percEngine = saved.percEngine;
+          Object.keys(percRanges).forEach(key => {
+            if (typeof saved[key] === 'number' && Number.isFinite(saved[key])) {
+              state[key] = clamp(saved[key], ...percRanges[key]);
+            }
+          });
+          ['vol', 'delaySend', 'reverbSend'].forEach(key => {
+            const value = saved.mixer?.[key];
+            if (typeof value === 'number' && Number.isFinite(value)) state.mixer.perc[key] = clamp(value, 0, 1);
+          });
+          ['mute', 'solo'].forEach(key => {
+            if (typeof saved.mixer?.[key] === 'boolean') state.mixer.perc[key] = saved.mixer[key];
+          });
+          ['A', 'B', 'C', 'D'].forEach(bank => {
+            if (Array.isArray(saved.banks?.[bank]) && saved.banks[bank].length) {
+              state.banks[bank].perc = buildStepsFromArray(saved.banks[bank]);
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Could not restore percussion:', err);
+      }
+
+      function savePercState() {
+        const banks = {};
+        ['A', 'B', 'C', 'D'].forEach(bank => { banks[bank] = state.banks[bank].perc; });
+        const json = JSON.stringify({
+          percEngine: state.percEngine, percPitch: state.percPitch,
+          percDecay: state.percDecay, percFilter: state.percFilter,
+          mixer: state.mixer.perc, banks
+        });
+        if (json === savedPercJson) return;
+        try {
+          localStorage.setItem('dubPerc', json);
+          savedPercJson = json;
+        } catch (err) {
+          console.warn('Could not save percussion:', err);
         }
       }
 
@@ -227,7 +274,8 @@
         'subWave', 'subCutoff', 'subRes', 'subFiltEnvAmt', 'subFiltAttack', 'subFiltDecay',
         'subGlide', 'subDecay', 'subDrive', 'subSidechain', 'kickEngine', 'kickPitch',
         'kickDecay', 'kickDrive', 'snareEngine', 'snareTone', 'snareFilter', 'snareDecay',
-        'snareDrive', 'hatTone', 'chDecay', 'ohDecay'
+        'snareDrive', 'hatTone', 'chDecay', 'ohDecay',
+        'percEngine', 'percPitch', 'percDecay', 'percFilter'
       ];
 
       function applyKitKeep(nextState, snapshot = state) {
@@ -246,6 +294,10 @@
               nextState[key] = deepClone(snapshot[key]);
             }
           });
+          if (snapshot.mixer?.perc && nextState.mixer?.perc) {
+            nextState.mixer.perc.delaySend = snapshot.mixer.perc.delaySend ?? 0;
+            nextState.mixer.perc.reverbSend = snapshot.mixer.perc.reverbSend ?? 0;
+          }
         }
         return nextState;
       }
@@ -363,6 +415,9 @@
           } else if (trackId === 'oh') {
             active = (i % 4 === 2 && Math.random() < 0.45) || Math.random() < 0.12;
             vel = 0.55 + Math.random() * 0.3;
+          } else if (trackId === 'perc') {
+            active = Math.random() < 0.2;
+            vel = 0.4 + Math.random() * 0.4;
           }
           bank[trackId][i] = makeStep(active, Number(vel.toFixed(2)), chance, trans, 0, null);
         }
@@ -454,9 +509,9 @@
             mix.delaySend = parseFloat(dlySlider.value);
             if (t.id === 'chord') state.chordDelaySend = mix.delaySend;
             if (t.id === 'snare') state.snareDelaySend = mix.delaySend;
-            if (hatSendTracks.includes(t.id)) {
+            if (hatSendTracks.includes(t.id) || t.id === 'perc') {
               updateLiveAudioParams();
-              saveHatSends();
+              if (t.id !== 'perc') saveHatSends();
             }
             syncSoundSliders();
             syncJsonBox();
@@ -868,6 +923,11 @@
         { id: 'chReverbSend', fmt: v => Number(v).toFixed(2), live: true, mixerTrack: 'ch', mixerKey: 'reverbSend' },
         { id: 'ohDelaySend', fmt: v => Number(v).toFixed(2), live: true, mixerTrack: 'oh', mixerKey: 'delaySend' },
         { id: 'ohReverbSend', fmt: v => Number(v).toFixed(2), live: true, mixerTrack: 'oh', mixerKey: 'reverbSend' },
+        { id: 'percPitch', fmt: v => `${Math.round(v)} Hz`, live: false },
+        { id: 'percDecay', fmt: v => `${Number(v).toFixed(2)} s`, live: false },
+        { id: 'percFilter', fmt: v => `${Math.round(v)} Hz`, live: false },
+        { id: 'percDelaySend', fmt: v => Number(v).toFixed(2), live: true, mixerTrack: 'perc', mixerKey: 'delaySend' },
+        { id: 'percReverbSend', fmt: v => Number(v).toFixed(2), live: true, mixerTrack: 'perc', mixerKey: 'reverbSend' },
         { id: 'delayTimeBeats', fmt: v => Number(v).toFixed(3), live: true },
         { id: 'delayFeedback', fmt: v => Number(v).toFixed(2), live: true },
         { id: 'delayMix', fmt: v => Number(v).toFixed(2), live: true },
@@ -1028,7 +1088,7 @@
         if (!el) return;
         el.addEventListener('input', () => {
           const val = parseFloat(el.value);
-          if (!hatSendTracks.includes(b.mixerTrack)) state[b.id] = val;
+          if (!hatSendTracks.includes(b.mixerTrack) && b.mixerTrack !== 'perc') state[b.id] = val;
           if (b.mixerTrack && b.mixerKey) state.mixer[b.mixerTrack][b.mixerKey] = val;
           if (b.id === 'masterVol') syncMasterVolInputs(val);
           else if (b.id === 'noiseLevel') syncNoiseLevelInputs(val);
@@ -1040,6 +1100,10 @@
               renderSequencerGrid();
               renderPerfTab();
             }
+          }
+          if (b.mixerTrack === 'perc' && b.mixerKey === 'delaySend') {
+            renderSequencerGrid();
+            renderPerfTab();
           }
           if (b.live) updateLiveAudioParams();
           if (b.id === 'bpm') updateWavSummary();
@@ -1053,7 +1117,7 @@
         });
       });
 
-      ['rootMidi', 'scale', 'subLastSkipEvery', 'synthEngine', 'chordVoicing', 'chordFilterType', 'subEngine', 'kickEngine', 'snareEngine', 'delayMode', 'delayChar', 'reverbChar', 'noiseType', 'noiseFilterType'].forEach(id => {
+      ['rootMidi', 'scale', 'subLastSkipEvery', 'synthEngine', 'chordVoicing', 'chordFilterType', 'subEngine', 'kickEngine', 'snareEngine', 'percEngine', 'delayMode', 'delayChar', 'reverbChar', 'noiseType', 'noiseFilterType'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('change', () => {
@@ -1146,6 +1210,9 @@
       });
       document.getElementById('testOhBtn').addEventListener('click', () => {
         initLiveAudio(); const ctx = getAudioContext(); synthHat(ctx, getLiveNodes(), state, 'oh', ctx.currentTime + 0.01, { vel: 1 });
+      });
+      document.getElementById('testPercBtn').addEventListener('click', () => {
+        initLiveAudio(); const ctx = getAudioContext(); synthPerc(ctx, getLiveNodes(), state, ctx.currentTime + 0.01, { vel: 1 });
       });
       document.getElementById('testNoiseBtn').addEventListener('click', (e) => {
         initLiveAudio();
@@ -1253,6 +1320,7 @@
         document.getElementById('subEngine').value = state.subEngine;
         document.getElementById('kickEngine').value = state.kickEngine;
         document.getElementById('snareEngine').value = state.snareEngine;
+        document.getElementById('percEngine').value = state.percEngine ?? 'rimshot';
         document.getElementById('delayMode').value = state.delayMode;
         document.getElementById('delayChar').value = state.delayChar || 'tape_dub';
         document.getElementById('reverbChar').value = normalizeReverbChar(state.reverbChar);
@@ -1347,6 +1415,11 @@
             chReverbSend: state.mixer.ch.reverbSend ?? 0,
             ohDelaySend: state.mixer.oh.delaySend ?? 0,
             ohReverbSend: state.mixer.oh.reverbSend ?? 0
+          },
+          perc: {
+            engine: state.percEngine, pitch: state.percPitch, decay: state.percDecay,
+            filter: state.percFilter, delaySend: state.mixer.perc.delaySend ?? 0,
+            reverbSend: state.mixer.perc.reverbSend ?? 0
           },
           fx: {
             delayMode: state.delayMode,
@@ -1453,6 +1526,15 @@
             state.mixer[track][key] = clamp(Number(h[field] ?? 0), 0, 1);
           }));
         }
+        if (obj.perc) {
+          const perc = obj.perc;
+          if (perc.engine !== undefined) state.percEngine = perc.engine;
+          if (perc.pitch !== undefined) state.percPitch = Number(perc.pitch);
+          if (perc.decay !== undefined) state.percDecay = Number(perc.decay);
+          if (perc.filter !== undefined) state.percFilter = Number(perc.filter);
+          state.mixer.perc.delaySend = Number(perc.delaySend ?? 0);
+          state.mixer.perc.reverbSend = Number(perc.reverbSend ?? 0);
+        }
         if (obj.fx) {
           Object.assign(state, obj.fx);
           state.reverbChar = normalizeReverbChar(state.reverbChar ?? obj.fx.reverbChar);
@@ -1479,6 +1561,7 @@
       }
 
       function syncJsonBox() {
+        savePercState();
         document.getElementById('jsonArea').value = formatExportJson(buildExportJson());
       }
 
@@ -1590,13 +1673,17 @@
       document.getElementById('applyJsonBtn').addEventListener('click', () => {
         try {
           const parsed = JSON.parse(document.getElementById('jsonArea').value);
-          if (parsed && (parsed.chord || parsed.sub || parsed.fx || parsed.noise || parsed.hats) && !parsed.banks) {
+          if (parsed && (parsed.chord || parsed.sub || parsed.fx || parsed.noise || parsed.hats || parsed.perc) && !parsed.banks) {
             const before = deepClone(state);
             applyGroupedJson(parsed);
             state = applyKitKeep(deepClone(state), before);
           } else {
             const nextState = Object.assign(deepClone(PRESETS.Kit_01_Chord_Dub), parsed);
             if (!nextState.mixer) nextState.mixer = deepClone(PRESETS.Kit_01_Chord_Dub.mixer);
+            nextState.mixer.perc = {
+              ...PRESETS.Kit_01_Chord_Dub.mixer.perc,
+              ...parsed.mixer?.perc
+            };
             hatSendTracks.forEach(track => {
               nextState.mixer[track] = {
                 ...PRESETS.Kit_01_Chord_Dub.mixer[track],
@@ -1859,9 +1946,9 @@
               mix.delaySend = v;
               if (t.id === 'chord') state.chordDelaySend = v;
               if (t.id === 'snare') state.snareDelaySend = v;
-              if (hatSendTracks.includes(t.id)) {
+              if (hatSendTracks.includes(t.id) || t.id === 'perc') {
                 updateLiveAudioParams();
-                saveHatSends();
+                if (t.id !== 'perc') saveHatSends();
               }
               syncSoundSliders();
             }

@@ -386,6 +386,7 @@
 
     const snareBus = ctx.createGain();
     const hatsBus = ctx.createGain();
+    const percBus = ctx.createGain();
 
     const dryDest = masterInput;
 
@@ -394,6 +395,7 @@
     const routeChordDry = stemMode === 'master' || stemMode === 'chord_dry';
     const routeSnareDry = stemMode === 'master' || stemMode === 'snare_dry';
     const routeHatsDry = stemMode === 'master' || stemMode === 'hats';
+    const routePercDry = stemMode === 'master' || stemMode === 'perc';
     const routeFx = stemMode === 'master' || stemMode === 'fx_wet';
     const routeNoiseDry = stemMode === 'master' || stemMode === 'noise_hiss';
 
@@ -402,6 +404,7 @@
     if (routeChordDry) chordDuck.connect(dryDest);
     if (routeSnareDry) snareBus.connect(dryDest);
     if (routeHatsDry) hatsBus.connect(dryDest);
+    if (routePercDry) percBus.connect(dryDest);
 
     const delaySend = ctx.createGain();
     const delayLP = ctx.createBiquadFilter();
@@ -475,6 +478,12 @@
       reverb.connect(reverbSend);
       hatSends[trackId] = { delay, reverb };
     }
+    const percDelaySend = ctx.createGain();
+    const percReverbSend = ctx.createGain();
+    percDelaySend.gain.value = clamp(snap.mixer?.perc?.delaySend ?? 0, 0, 1) * 0.5;
+    percReverbSend.gain.value = clamp(snap.mixer?.perc?.reverbSend ?? 0, 0, 1) * 0.4;
+    percDelaySend.connect(delaySend);
+    percReverbSend.connect(reverbSend);
 
     const noiseSrc = ctx.createBufferSource();
     noiseSrc.buffer = noiseTextureBuf;
@@ -533,6 +542,7 @@
       limitWetGain, limitDryGain, limitMix,
       clipWetGain, clipDryGain, clipMix,
       kickBus, subBus, subDuck, chordBus, chordDuck, snareBus, hatsBus, hatSends,
+      percBus, percDelaySend, percReverbSend,
       delaySend, delayL, delayR, fbL, fbR, panL, panR, delayLP, delayHP, delayWetGain, delayDuck, delaySat,
       reverbSend, convolver, reverbWetGain,
       noiseSrc, noiseFilter, noiseGain, noiseDuck, noiseDelaySendGain, noiseReverbSendGain,
@@ -1243,6 +1253,45 @@
     ns.start(when); ns.stop(when + dur + 0.02);
   }
 
+  function synthPerc(ctx, nodes, snap, when, opts = {}) {
+    const vol = clamp(snap.mixer?.perc?.vol ?? 0.5, 0, 1) * clamp(opts.vel ?? 1, 0.05, 1);
+    if (vol <= 0.001) return;
+    const engine = snap.percEngine ?? 'rimshot';
+    const decay = clamp(snap.percDecay ?? 0.12, 0.02, 0.8);
+    const pitch = safeFreq((snap.percPitch ?? 600) * Math.pow(2, (opts.transpose || 0) / 12));
+    const filter = ctx.createBiquadFilter();
+    filter.type = engine === 'shaker' ? 'highpass' : 'lowpass';
+    filter.frequency.value = safeFreq((snap.percFilter ?? 5000) * Math.pow(2, (opts.filterOffset || 0) * 1.4));
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol * 0.3, when);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + decay);
+    const source = engine === 'shaker' || engine === 'noise_click'
+      ? ctx.createBufferSource() : ctx.createOscillator();
+    if (engine === 'shaker' || engine === 'noise_click') {
+      source.buffer = nodes.noiseBuf;
+      source.loop = true;
+      source.playbackRate.value = clamp(pitch / 600, 0.25, 4);
+    } else {
+      source.type = engine === 'woodblock' ? 'sine' : 'triangle';
+      source.frequency.setValueAtTime(pitch, when);
+      source.frequency.exponentialRampToValueAtTime(safeFreq(pitch * (engine === 'woodblock' ? 0.6 : 0.8)), when + Math.min(decay, 0.08));
+    }
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(nodes.percBus);
+    if (opts.delaySendOverride != null) {
+      const delay = ctx.createGain();
+      delay.gain.value = clamp(opts.delaySendOverride, 0, 1) * 0.5;
+      gain.connect(delay);
+      delay.connect(nodes.delaySend);
+    } else {
+      gain.connect(nodes.percDelaySend);
+    }
+    gain.connect(nodes.percReverbSend);
+    source.start(when);
+    source.stop(when + decay + 0.02);
+  }
+
   function isTrackAudible(snap, trackId) {
     const trackMeta = presets().TRACK_META || [];
     const anySolo = trackMeta.some(t => snap.mixer?.[t.id]?.solo);
@@ -1350,6 +1399,16 @@
         }
       }
     });
+    const percStep = bank.perc?.[stepIdx];
+    if (percStep && percStep.active && isTrackAudible(snap, 'perc') &&
+        (percStep.chance >= 100 || randFn(totalSteps * 7 + 7) * 100 < percStep.chance)) {
+      synthPerc(ctx, nodes, snap, when, {
+        vel: percStep.vel,
+        transpose: percStep.transpose,
+        filterOffset: percStep.filterOffset,
+        delaySendOverride: percStep.delaySendLock
+      });
+    }
   }
 
   function initLiveAudio() {
@@ -1468,6 +1527,8 @@
       liveNodes.hatSends[trackId].delay.gain.setTargetAtTime(dlyAmt > 0.01 ? dlyAmt * 0.5 : 0, now, 0.015);
       liveNodes.hatSends[trackId].reverb.gain.setTargetAtTime(revAmt > 0.01 ? revAmt * 0.4 : 0, now, 0.015);
     }
+    liveNodes.percDelaySend.gain.setTargetAtTime(clamp(state.mixer?.perc?.delaySend ?? 0, 0, 1) * 0.5, now, 0.015);
+    liveNodes.percReverbSend.gain.setTargetAtTime(clamp(state.mixer?.perc?.reverbSend ?? 0, 0, 1) * 0.4, now, 0.015);
     const beatSec = 60 / state.bpm;
     const dTime = clamp(beatSec * (state.delayTimeBeats ?? 0.75), 0.05, 1.9);
     liveNodes.delayL.delayTime.setTargetAtTime(dTime, now, 0.04);
@@ -1695,7 +1756,9 @@
     const len = snap.loopLength === 32 ? 32 : 16;
 
     const isFx = stemId === 'master' || stemId === 'fx_wet' || stemId === 'chord_dry' || stemId === 'snare_dry';
-    const tailSec = (tailMode === 'tail' && isFx) ? Math.max(4.0, (snap.reverbSize || 2.6) + 2.0) : 0.08;
+    const tailSec = (tailMode === 'tail' && isFx)
+      ? Math.max(4.0, (snap.reverbSize || 2.6) + 2.0)
+      : (tailMode === 'tail' && stemId === 'perc' ? clamp(snap.percDecay ?? 0.12, 0.02, 0.8) + 0.02 : 0.08);
     const prerollBars = (tailMode === 'seamless') ? Math.min(bars, 2) : 0;
     const prerollSteps = prerollBars * 16;
     const renderSec = prerollSteps * stepDur + loopSec + tailSec;
@@ -1817,6 +1880,7 @@
     synthChord,
     synthSnare,
     synthHat,
+    synthPerc,
     scheduleStep,
     isTrackAudible,
     getShapeValue,
