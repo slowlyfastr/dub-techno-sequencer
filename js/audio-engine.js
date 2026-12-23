@@ -607,6 +607,11 @@
       }
       data[i] = sample;
     }
+
+    const fadeInSamples = Math.min(length, Math.round(ctx.sampleRate * 0.002));
+    for (let i = 0; i < fadeInSamples; i++) {
+      data[i] *= i / fadeInSamples;
+    }
     return buffer;
   }
 
