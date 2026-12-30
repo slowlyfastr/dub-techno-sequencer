@@ -26,7 +26,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v6.3.4</span>
+              <span class="brand-ver mono" title="Build version">v6.3.5</span>
             </div>
             <div class="brand-sub">7 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -320,6 +320,10 @@
                 </select>
               </div>
               <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Vol</span><span class="val mono" data-track-volume-value="chord">0.80</span></div>
+                <input type="range" data-track-volume="chord" aria-label="Chord Vol" min="0" max="1" step="0.01" value="0.80" />
+              </div>
+              <div class="ctrl-block">
                 <div class="ctrl-row"><span class="lbl">Voicing</span></div>
                 <select id="chordVoicing">
                   <option value="scale">Scale</option>
@@ -449,6 +453,10 @@
                 </select>
               </div>
               <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Vol</span><span class="val mono" data-track-volume-value="sub">0.85</span></div>
+                <input type="range" data-track-volume="sub" aria-label="Sub Vol" min="0" max="1" step="0.01" value="0.85" />
+              </div>
+              <div class="ctrl-block">
                 <div class="ctrl-row"><span class="lbl">Drive</span><span class="val mono" id="v_subDrive">0.20</span></div>
                 <input type="range" id="subDrive" min="0" max="1" step="0.01" value="0.2" />
               </div>
@@ -472,6 +480,16 @@
             </div>
             <div class="rack-col">
               <div class="rack-col-title">Glide, Decay &amp; Ducking</div>
+              <div class="pair-row">
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Delay Send</span><span class="val mono" id="v_subDelaySend">0.00</span></div>
+                  <input type="range" id="subDelaySend" min="0" max="1" step="0.01" value="0" />
+                </div>
+                <div class="pair-cell">
+                  <div class="pair-head"><span class="lbl">Reverb Send</span><span class="val mono" id="v_subReverbSend">0.00</span></div>
+                  <input type="range" id="subReverbSend" min="0" max="1" step="0.01" value="0" />
+                </div>
+              </div>
               <div class="pair-row">
                 <div class="pair-cell">
                   <div class="pair-head"><span class="lbl">Glide / Portamento</span><span class="val mono" id="v_subGlide">0.040 s</span></div>
@@ -512,6 +530,10 @@
                   <option value="sub_boom">Sub Boom</option>
                 </select>
               </div>
+              <div class="ctrl-block" style="grid-column: 1 / -1;">
+                <div class="ctrl-row"><span class="lbl">Vol</span><span class="val mono" data-track-volume-value="kick">0.90</span></div>
+                <input type="range" data-track-volume="kick" aria-label="Kick Vol" min="0" max="1" step="0.01" value="0.90" />
+              </div>
               <div class="ctrl-block">
                 <div class="ctrl-row"><span class="lbl">Pitch (Hz)</span><span class="val mono" id="v_kickPitch">45 Hz</span></div>
                 <input type="range" id="kickPitch" min="35" max="65" step="0.5" value="45" />
@@ -523,6 +545,14 @@
               <div class="ctrl-block" style="grid-column: 1 / -1;">
                 <div class="ctrl-row"><span class="lbl">Drive</span><span class="val mono" id="v_kickDrive">0.15</span></div>
                 <input type="range" id="kickDrive" min="0" max="1" step="0.01" value="0.15" />
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Delay Send</span><span class="val mono" id="v_kickDelaySend">0.00</span></div>
+                <input type="range" id="kickDelaySend" min="0" max="1" step="0.01" value="0" />
+              </div>
+              <div class="ctrl-block">
+                <div class="ctrl-row"><span class="lbl">Reverb Send</span><span class="val mono" id="v_kickReverbSend">0.04</span></div>
+                <input type="range" id="kickReverbSend" min="0" max="1" step="0.01" value="0.04" />
               </div>
             </div>
           </div>
@@ -546,6 +576,10 @@
                   <option value="tape_clap">Tape Clap</option>
                   <option value="metal_hit">Metal Hit</option>
                 </select>
+              </div>
+              <div class="ctrl-block" style="grid-column: 1 / -1;">
+                <div class="ctrl-row"><span class="lbl">Vol</span><span class="val mono" data-track-volume-value="snare">0.45</span></div>
+                <input type="range" data-track-volume="snare" aria-label="Snare Vol" min="0" max="1" step="0.01" value="0.45" />
               </div>
               <div class="ctrl-block">
                 <div class="ctrl-row"><span class="lbl">Tone (Hz)</span><span class="val mono" id="v_snareTone">420 Hz</span></div>
@@ -585,6 +619,14 @@
             </div>
           </div>
           <div class="sub-rack-grid">
+            <div class="ctrl-block" style="margin:0;">
+              <div class="ctrl-row"><span class="lbl">CH Vol</span><span class="val mono" data-track-volume-value="ch">0.48</span></div>
+              <input type="range" data-track-volume="ch" aria-label="CH Vol" min="0" max="1" step="0.01" value="0.48" />
+            </div>
+            <div class="ctrl-block" style="margin:0;">
+              <div class="ctrl-row"><span class="lbl">OH Vol</span><span class="val mono" data-track-volume-value="oh">0.42</span></div>
+              <input type="range" data-track-volume="oh" aria-label="OH Vol" min="0" max="1" step="0.01" value="0.42" />
+            </div>
             <div class="ctrl-block" style="margin:0;">
               <div class="ctrl-row"><span class="lbl">Hat Tone (HP)</span><span class="val mono" id="v_hatTone">7600 Hz</span></div>
               <input type="range" id="hatTone" min="4000" max="12000" step="100" value="7600" />
@@ -633,6 +675,10 @@
                 <option value="noise_crackle">Noise/Crackle</option>
                 <option value="woodblock">Woodblock/Tom</option>
               </select>
+            </div>
+            <div class="ctrl-block" style="grid-column:1 / -1;">
+              <div class="ctrl-row"><span class="lbl">Vol</span><span class="val mono" data-track-volume-value="perc">0.50</span></div>
+              <input type="range" data-track-volume="perc" aria-label="Perc Vol" min="0" max="1" step="0.01" value="0.50" />
             </div>
             <div class="ctrl-block">
               <div class="ctrl-row"><span class="lbl">Pitch</span><span class="val mono" id="v_percPitch">600 Hz</span></div>

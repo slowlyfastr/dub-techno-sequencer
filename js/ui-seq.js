@@ -450,7 +450,7 @@
         const empty = document.createElement('div');
         empty.style.fontSize = '0.68rem';
         empty.style.color = 'var(--muted)';
-        empty.textContent = 'TRACK · M / S · VOL / DLY · RND / ×';
+        empty.textContent = 'TRACK · M / S · VOL';
         head.appendChild(empty);
 
         for (let i = 0; i < 16; i++) {
@@ -496,40 +496,12 @@
           volWrap.innerHTML = `<span>Vol</span>`;
           const volSlider = document.createElement('input');
           volSlider.type = 'range'; volSlider.min = '0'; volSlider.max = '1'; volSlider.step = '0.01';
+          volSlider.dataset.trackVolume = t.id;
+          volSlider.setAttribute('aria-label', `${t.name} Vol`);
           volSlider.value = mix.vol;
-          volSlider.addEventListener('input', () => { mix.vol = parseFloat(volSlider.value); syncJsonBox(); });
+          volSlider.addEventListener('input', () => setTrackVolume(t.id, volSlider.value));
           volWrap.appendChild(volSlider);
           meta.appendChild(volWrap);
-
-          const dlyWrap = document.createElement('div');
-          dlyWrap.className = 'mini-slider-wrap';
-          dlyWrap.innerHTML = `<span>Dly</span>`;
-          const dlySlider = document.createElement('input');
-          dlySlider.type = 'range'; dlySlider.min = '0'; dlySlider.max = '1'; dlySlider.step = '0.01';
-          dlySlider.value = mix.delaySend;
-          dlySlider.addEventListener('input', () => {
-            mix.delaySend = parseFloat(dlySlider.value);
-            if (t.id === 'chord') state.chordDelaySend = mix.delaySend;
-            if (t.id === 'snare') state.snareDelaySend = mix.delaySend;
-            if (hatSendTracks.includes(t.id) || t.id === 'perc') {
-              updateLiveAudioParams();
-              if (t.id !== 'perc') saveHatSends();
-            }
-            syncSoundSliders();
-            syncJsonBox();
-          });
-          dlyWrap.appendChild(dlySlider);
-          meta.appendChild(dlyWrap);
-
-          const randBtn = document.createElement('button');
-          randBtn.type = 'button'; randBtn.className = 'track-btn'; randBtn.textContent = '🎲'; randBtn.title = 'Randomize track';
-          randBtn.addEventListener('click', () => randomizeTrack(t.id));
-          meta.appendChild(randBtn);
-
-          const clrBtn = document.createElement('button');
-          clrBtn.type = 'button'; clrBtn.className = 'track-btn'; clrBtn.textContent = '×'; clrBtn.title = 'Clear track';
-          clrBtn.addEventListener('click', () => clearTrack(t.id));
-          meta.appendChild(clrBtn);
 
           row.appendChild(meta);
 
@@ -946,9 +918,13 @@
         { id: 'subDrive', fmt: v => Number(v).toFixed(2), live: false },
         { id: 'subGlide', fmt: v => `${Number(v).toFixed(3)} s`, live: false },
         { id: 'subSidechain', fmt: v => Number(v).toFixed(2), live: false },
+        { id: 'subDelaySend', fmt: v => Number(v).toFixed(2), live: false, mixerTrack: 'sub', mixerKey: 'delaySend' },
+        { id: 'subReverbSend', fmt: v => Number(v).toFixed(2), live: false, mixerTrack: 'sub', mixerKey: 'reverbSend' },
         { id: 'kickPitch', fmt: v => `${Number(v).toFixed(1)} Hz`, live: false },
         { id: 'kickDecay', fmt: v => `${Number(v).toFixed(2)} s`, live: false },
         { id: 'kickDrive', fmt: v => Number(v).toFixed(2), live: false },
+        { id: 'kickDelaySend', fmt: v => Number(v).toFixed(2), live: false, mixerTrack: 'kick', mixerKey: 'delaySend' },
+        { id: 'kickReverbSend', fmt: v => Number(v).toFixed(2), live: false, mixerTrack: 'kick', mixerKey: 'reverbSend' },
         { id: 'snareTone', fmt: v => `${Math.round(v)} Hz`, live: false },
         { id: 'snareFilter', fmt: v => `${Math.round(v)} Hz`, live: false },
         { id: 'snareDecay', fmt: v => `${Number(v).toFixed(2)} s`, live: false },
@@ -1099,9 +1075,27 @@
         syncJsonBox();
       });
 
+      function syncTrackVolume(track) {
+        const vol = state.mixer[track].vol;
+        document.querySelectorAll(`[data-track-volume="${track}"]`).forEach(el => { el.value = vol; });
+        document.querySelectorAll(`[data-track-volume-value="${track}"]`).forEach(el => { el.textContent = Number(vol).toFixed(2); });
+        document.querySelectorAll(`[data-track-volume-percent="${track}"]`).forEach(el => { el.textContent = `${Math.round(vol * 100)}%`; });
+      }
+
+      function setTrackVolume(track, value) {
+        state.mixer[track].vol = parseFloat(value);
+        syncTrackVolume(track);
+        syncJsonBox();
+      }
+
+      document.querySelectorAll('#tab-sounds [data-track-volume]').forEach(el => {
+        el.addEventListener('input', () => setTrackVolume(el.dataset.trackVolume, el.value));
+      });
+
       function syncSoundSliders() {
         state.bpm = normalizeBpm(state.bpm, 122);
         if (bpmReadoutEl) bpmReadoutEl.textContent = String(state.bpm);
+        TRACK_META.forEach(t => syncTrackVolume(t.id));
         BIND_SLIDERS.forEach(b => {
           const el = document.getElementById(b.id);
           const vEl = document.getElementById(`v_${b.id}`);
@@ -1127,23 +1121,13 @@
         if (!el) return;
         el.addEventListener('input', () => {
           const val = parseFloat(el.value);
-          if (!hatSendTracks.includes(b.mixerTrack) && b.mixerTrack !== 'perc') state[b.id] = val;
+          if (!b.mixerTrack || b.mixerTrack === 'chord' || b.mixerTrack === 'snare') state[b.id] = val;
           if (b.mixerTrack && b.mixerKey) state.mixer[b.mixerTrack][b.mixerKey] = val;
           if (b.id === 'masterVol') syncMasterVolInputs(val);
           else if (b.id === 'noiseLevel') syncNoiseLevelInputs(val);
           else document.getElementById(`v_${b.id}`).textContent = b.fmt(val);
-          if (b.id === 'chordDelaySend' || b.id === 'snareDelaySend') renderSequencerGrid();
-          if (hatSendTracks.includes(b.mixerTrack)) {
-            saveHatSends();
-            if (b.mixerKey === 'delaySend') {
-              renderSequencerGrid();
-              renderPerfTab();
-            }
-          }
-          if (b.mixerTrack === 'perc' && b.mixerKey === 'delaySend') {
-            renderSequencerGrid();
-            renderPerfTab();
-          }
+          if (hatSendTracks.includes(b.mixerTrack)) saveHatSends();
+          if (b.mixerKey === 'delaySend' && selectedLock?.trackId === b.mixerTrack) updatePLockBar();
           if (b.live) updateLiveAudioParams();
           if (b.id === 'bpm') updateWavSummary();
           if (window.DubUiViz && typeof window.DubUiViz.updateSoundWaveforms === 'function') {
@@ -1882,7 +1866,6 @@
         });
       }
 
-      let perfSliderMode = {};
       function renderPerfTab() {
         const bankWrap = document.getElementById('perfBankBtns');
         if (bankWrap) {
@@ -1921,7 +1904,6 @@
 
         TRACK_META.forEach(t => {
           const mix = state.mixer[t.id];
-          const mode = perfSliderMode[t.id] || 'vol';
           const card = document.createElement('div');
           card.className = 'perf-track-card';
 
@@ -1932,20 +1914,6 @@
           name.innerHTML = `<span class="dot" style="background:var(${t.colorVar});color:var(${t.colorVar});"></span><span>${t.name}</span>`;
           head.appendChild(name);
 
-          const sw = document.createElement('div');
-          sw.className = 'perf-mode-switch';
-          ['vol', 'dly'].forEach(m => {
-            const mb = document.createElement('button');
-            mb.type = 'button';
-            mb.className = 'perf-mode-btn' + (mode === m ? ' active' : '');
-            mb.textContent = m.toUpperCase();
-            mb.addEventListener('click', () => {
-              perfSliderMode[t.id] = m;
-              renderPerfTab();
-            });
-            sw.appendChild(mb);
-          });
-          head.appendChild(sw);
           card.appendChild(head);
 
           const msRow = document.createElement('div');
@@ -1975,27 +1943,14 @@
           sRow.className = 'perf-slider-row';
           const sl = document.createElement('input');
           sl.type = 'range'; sl.min = '0'; sl.max = '1'; sl.step = '0.01';
-          sl.value = mode === 'vol' ? mix.vol : mix.delaySend;
+          sl.dataset.trackVolume = t.id;
+          sl.setAttribute('aria-label', `${t.name} Vol`);
+          sl.value = mix.vol;
           const valSpan = document.createElement('span');
           valSpan.className = 'val mono';
-          valSpan.textContent = `${Math.round((mode === 'vol' ? mix.vol : mix.delaySend) * 100)}%`;
-          sl.addEventListener('input', () => {
-            const v = parseFloat(sl.value);
-            if (mode === 'vol') mix.vol = v;
-            else {
-              mix.delaySend = v;
-              if (t.id === 'chord') state.chordDelaySend = v;
-              if (t.id === 'snare') state.snareDelaySend = v;
-              if (hatSendTracks.includes(t.id) || t.id === 'perc') {
-                updateLiveAudioParams();
-                if (t.id !== 'perc') saveHatSends();
-              }
-              syncSoundSliders();
-            }
-            valSpan.textContent = `${Math.round(v * 100)}%`;
-            renderSequencerGrid();
-            syncJsonBox();
-          });
+          valSpan.dataset.trackVolumePercent = t.id;
+          valSpan.textContent = `${Math.round(mix.vol * 100)}%`;
+          sl.addEventListener('input', () => setTrackVolume(t.id, sl.value));
           sRow.appendChild(sl);
           sRow.appendChild(valSpan);
           card.appendChild(sRow);

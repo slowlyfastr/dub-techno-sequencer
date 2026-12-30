@@ -721,6 +721,13 @@
       gain.connect(sg);
       sg.connect(nodes.delaySend);
     }
+    const revSendAmt = clamp(snap.mixer?.kick?.reverbSend ?? 0, 0, 1);
+    if (revSendAmt > 0.01) {
+      const sg = ctx.createGain();
+      sg.gain.value = revSendAmt * 0.4;
+      gain.connect(sg);
+      sg.connect(nodes.reverbSend);
+    }
     if (opts.diagSrc && typeof hooks.onKickDiag === 'function') {
       const dtMs = lastKickDiagWhen == null ? 0 : (when - lastKickDiagWhen) * 1000;
       lastKickDiagWhen = when;
@@ -792,6 +799,13 @@
       sg.gain.value = dlySendAmt * 0.4;
       gain.connect(sg);
       sg.connect(nodes.delaySend);
+    }
+    const revSendAmt = clamp(snap.mixer?.sub?.reverbSend ?? 0, 0, 1);
+    if (revSendAmt > 0.01) {
+      const sg = ctx.createGain();
+      sg.gain.value = revSendAmt * 0.4;
+      gain.connect(sg);
+      sg.connect(nodes.reverbSend);
     }
 
     const attachGlide = (osc, mult = 1, det = 0) => {

@@ -21,7 +21,7 @@
 
 .seq-header-row, .track-row {
   display: grid;
-  grid-template-columns: 330px repeat(16, minmax(0, 1fr));
+  grid-template-columns: 220px repeat(16, minmax(0, 1fr));
   gap: 4px;
   align-items: center;
 }
@@ -44,7 +44,7 @@
 
 .track-meta {
   display: grid;
-  grid-template-columns: 98px 24px 24px 1fr 1fr 24px 24px;
+  grid-template-columns: 98px 24px 24px 1fr;
   gap: 4px;
   align-items: center;
   background: var(--panel-2);
