@@ -26,7 +26,7 @@
           <div>
             <div class="brand-title-row">
               <h1>Dub Techno Sequencer</h1>
-              <span class="brand-ver mono" title="Build version">v6.3.5</span>
+              <span class="brand-ver mono" title="Build version">v6.3.6</span>
             </div>
             <div class="brand-sub">7 tracks · Parameter Locks · Stereo Delay · Noise · WAV Stems</div>
           </div>
@@ -282,7 +282,13 @@
         <!-- CHORD / SYNTH (FULL WIDTH RACK) -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><span class="dot" style="background:var(--chord);color:var(--chord);"></span>CHORD / SYNTH</h2>
+            <div class="sound-track-heading">
+              <h2 class="card-title"><span class="dot" style="background:var(--chord);color:var(--chord);"></span>CHORD / SYNTH</h2>
+              <div class="sound-track-controls" role="group" aria-label="Chord mute and solo">
+                <button type="button" class="track-btn" data-sound-track="chord" data-sound-action="mute" aria-label="Mute chord" aria-pressed="false">M</button>
+                <button type="button" class="track-btn" data-sound-track="chord" data-sound-action="solo" aria-label="Solo chord" aria-pressed="false">S</button>
+              </div>
+            </div>
             <div class="card-head-actions">
               <button id="testChordBtn" class="btn-sm btn-active">▶ Test Chord</button>
             </div>
@@ -417,7 +423,13 @@
  <!-- SUB-BASS (FULL WIDTH SMALLER COUSIN) -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><span class="dot" style="background:var(--sub);color:var(--sub);"></span>SUB-BASS</h2>
+            <div class="sound-track-heading">
+              <h2 class="card-title"><span class="dot" style="background:var(--sub);color:var(--sub);"></span>SUB-BASS</h2>
+              <div class="sound-track-controls" role="group" aria-label="Sub mute and solo">
+                <button type="button" class="track-btn" data-sound-track="sub" data-sound-action="mute" aria-label="Mute sub" aria-pressed="false">M</button>
+                <button type="button" class="track-btn" data-sound-track="sub" data-sound-action="solo" aria-label="Solo sub" aria-pressed="false">S</button>
+              </div>
+            </div>
             <div class="card-head-actions">
               <button id="testSubBtn" class="btn-sm btn-active">▶ Test Sub</button>
             </div>
@@ -513,7 +525,13 @@
           <!-- KICK -->
           <div class="card">
             <div class="card-head">
-              <h2 class="card-title"><span class="dot" style="background:var(--kick);color:var(--kick);"></span>KICK</h2>
+              <div class="sound-track-heading">
+                <h2 class="card-title"><span class="dot" style="background:var(--kick);color:var(--kick);"></span>KICK</h2>
+                <div class="sound-track-controls" role="group" aria-label="Kick mute and solo">
+                  <button type="button" class="track-btn" data-sound-track="kick" data-sound-action="mute" aria-label="Mute kick" aria-pressed="false">M</button>
+                  <button type="button" class="track-btn" data-sound-track="kick" data-sound-action="solo" aria-label="Solo kick" aria-pressed="false">S</button>
+                </div>
+              </div>
               <div class="card-head-actions">
                 <div class="wave-mini" title="Kick waveform preview"><canvas id="waveKick"></canvas></div>
                 <button id="tuneKickBtn" class="btn-sm" title="Tune kick to root note">Tune to Root</button>
@@ -560,7 +578,13 @@
           <!-- SNARE / RIMSHOT -->
           <div class="card">
             <div class="card-head">
-              <h2 class="card-title"><span class="dot" style="background:var(--snare);color:var(--snare);"></span>SNARE / RIMSHOT</h2>
+              <div class="sound-track-heading">
+                <h2 class="card-title"><span class="dot" style="background:var(--snare);color:var(--snare);"></span>SNARE / RIMSHOT</h2>
+                <div class="sound-track-controls" role="group" aria-label="Snare mute and solo">
+                  <button type="button" class="track-btn" data-sound-track="snare" data-sound-action="mute" aria-label="Mute snare" aria-pressed="false">M</button>
+                  <button type="button" class="track-btn" data-sound-track="snare" data-sound-action="solo" aria-label="Solo snare" aria-pressed="false">S</button>
+                </div>
+              </div>
               <div class="card-head-actions">
                 <div class="wave-mini" title="Snare waveform preview"><canvas id="waveSnare"></canvas></div>
                 <button id="testSnareBtn" class="btn-sm btn-active">▶ Test Snare</button>
@@ -612,7 +636,19 @@
         <!-- HI-HATS (CH / OH) -->
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><span class="dot" style="background:var(--oh);color:var(--oh);"></span>HI-HATS (CH / OH)</h2>
+            <div class="sound-track-heading">
+              <h2 class="card-title"><span class="dot" style="background:var(--oh);color:var(--oh);"></span>HI-HATS</h2>
+              <div class="sound-track-controls" role="group" aria-label="CH mute and solo">
+                <span>CH</span>
+                <button type="button" class="track-btn" data-sound-track="ch" data-sound-action="mute" aria-label="Mute CH" aria-pressed="false">M</button>
+                <button type="button" class="track-btn" data-sound-track="ch" data-sound-action="solo" aria-label="Solo CH" aria-pressed="false">S</button>
+              </div>
+              <div class="sound-track-controls" role="group" aria-label="OH mute and solo">
+                <span>OH</span>
+                <button type="button" class="track-btn" data-sound-track="oh" data-sound-action="mute" aria-label="Mute OH" aria-pressed="false">M</button>
+                <button type="button" class="track-btn" data-sound-track="oh" data-sound-action="solo" aria-label="Solo OH" aria-pressed="false">S</button>
+              </div>
+            </div>
             <div class="card-head-actions">
               <button id="testChBtn" class="btn-sm btn-active">▶ Test CH</button>
               <button id="testOhBtn" class="btn-sm btn-active">▶ Test OH</button>
@@ -659,7 +695,13 @@
         </div>
         <div class="card">
           <div class="card-head">
-            <h2 class="card-title"><span class="dot" style="background:var(--accent);color:var(--accent);"></span>PERC</h2>
+            <div class="sound-track-heading">
+              <h2 class="card-title"><span class="dot" style="background:var(--accent);color:var(--accent);"></span>PERC</h2>
+              <div class="sound-track-controls" role="group" aria-label="Perc mute and solo">
+                <button type="button" class="track-btn" data-sound-track="perc" data-sound-action="mute" aria-label="Mute perc" aria-pressed="false">M</button>
+                <button type="button" class="track-btn" data-sound-track="perc" data-sound-action="solo" aria-label="Solo perc" aria-pressed="false">S</button>
+              </div>
+            </div>
             <div class="card-head-actions">
               <div class="wave-mini" title="Approximate percussion waveform and activity"><canvas id="wavePerc"></canvas></div>
               <button id="testPercBtn" class="btn-sm btn-active">▶ Test PERC</button>

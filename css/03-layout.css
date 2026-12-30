@@ -350,6 +350,21 @@
   flex-wrap: wrap;
 }
 
+.sound-track-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sound-track-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
 /* === v5.9: 4-SLOT CHAIN BAR & DELAY CHARACTER === */
 .seg-group--chain {
   border-color: rgba(74, 222, 128, 0.32);

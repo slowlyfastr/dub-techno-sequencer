@@ -440,6 +440,7 @@
       }
 
       function renderSequencerGrid() {
+        syncSoundMuteSolo();
         const grid = document.getElementById('sequencerGrid');
         grid.innerHTML = '';
         const bank = state.banks[state.activeBank];
@@ -480,7 +481,7 @@
           muteBtn.className = 'track-btn' + (mix.mute ? ' mute-on' : '');
           muteBtn.textContent = 'M';
           muteBtn.title = 'Mute';
-          muteBtn.addEventListener('click', () => { mix.mute = !mix.mute; renderSequencerGrid(); renderPerfTab(); syncJsonBox(); });
+          muteBtn.addEventListener('click', () => { toggleTrackMute(t.id); });
           meta.appendChild(muteBtn);
 
           const soloBtn = document.createElement('button');
@@ -1922,12 +1923,7 @@
           mBtn.type = 'button';
           mBtn.className = mix.mute ? 'mute-on' : '';
           mBtn.textContent = 'M';
-          mBtn.addEventListener('click', () => {
-            mix.mute = !mix.mute;
-            renderSequencerGrid();
-            renderPerfTab();
-            syncJsonBox();
-          });
+          mBtn.addEventListener('click', () => { toggleTrackMute(t.id); });
           const sBtn = document.createElement('button');
           sBtn.type = 'button';
           sBtn.className = mix.solo ? 'solo-on' : '';
@@ -1957,6 +1953,29 @@
 
           grid.appendChild(card);
         });
+      }
+
+      function syncSoundMuteSolo() {
+        document.querySelectorAll('#tab-sounds [data-sound-track]').forEach(btn => {
+          const action = btn.dataset.soundAction;
+          const active = Boolean(state.mixer[btn.dataset.soundTrack][action]);
+          btn.classList.toggle(`${action}-on`, active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      document.querySelectorAll('#tab-sounds [data-sound-track]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.soundAction === 'mute') toggleTrackMute(btn.dataset.soundTrack);
+          else toggleExclusiveSolo(btn.dataset.soundTrack);
+        });
+      });
+
+      function toggleTrackMute(trackId) {
+        state.mixer[trackId].mute = !state.mixer[trackId].mute;
+        renderSequencerGrid();
+        renderPerfTab();
+        syncJsonBox();
       }
 
       function toggleExclusiveSolo(trackId) {
