@@ -36,7 +36,7 @@ Brak ES modules — komunikacja wyłącznie przez obiekty globalne `window.*` i 
 ## Jak działa aplikacja obecnie
 
 ### Stan (`js/ui-seq.js`, `js/presets.js`)
-- Jedyne źródło prawdy w pamięci: `let state = deepClone(PRESETS.Kit_01_Chord_Dub)`. Brak `localStorage`/persistence — reload resetuje sesję.
+- Jedyne źródło prawdy w pamięci: `let state = deepClone(PRESETS.FM_Dub_115)`. Brak `localStorage`/persistence — reload resetuje sesję.
 - 4 banki (`A`–`D`), każdy zawiera 6 ścieżek (`kick`, `sub`, `chord`, `snare`, `ch`, `oh`) po 32 kroki (`loopLength`: `16` albo `32`, strony A: 1–16 / B: 17–32).
 - Krok: `{ active, vel, chance, transpose, filterOffset, delaySendLock }`.
 - `mixer[trackId]`: `{ vol, mute, solo, delaySend, reverbSend }`. `solo` jest exclusive (`toggleExclusiveSolo`).

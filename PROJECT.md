@@ -6,7 +6,7 @@ Wspólny kontekst produktowy dla `dub-techno-sequencer` (**v6.0.4**). Aplikacja 
 
 ### 1. Transport, banki i Chain
 - Odtwarzanie/stop (`Space` lub `▶ PLAY`; zatrzymanie resetuje playhead do kroku 1).
-- 9 presetów: `Kit_01_Chord_Dub` – `Kit_08_Midnight_Pad` + `Blank_Session`.
+- 9 presetów: `FM_Dub_115` – `Kit_08_Midnight_Pad` + `Blank_Session`.
 - BPM stepper `95–145` (z przyśpieszeniem przy przytrzymaniu), Swing `0–65%`, Master Gain `0–1.5`, Root (`E1`/`28`–`G3`/`55`), skala (`Dorian`/`Minor`/`Phrygian`).
 - 4 banki patternów (`A`–`D`), Copy/Paste między bankami, długość `16` lub `32` kroki (strony `A: 1–16` / `B: 17–32`).
 - Tryb `Chain` (4 sloty `A`–`D`, automatyczne przełączanie banku co pętlę; blokuje ręczny wybór banku).

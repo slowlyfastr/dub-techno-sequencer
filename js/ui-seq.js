@@ -24,7 +24,7 @@
         PRESETS
       } = window.DubPresets;
 
-      let state = deepClone(PRESETS.Kit_01_Chord_Dub);
+      let state = deepClone(PRESETS.FM_Dub_115);
       const dspDiagEnabled = new URLSearchParams(window.location.search).get('diag') === '1';
       const dspDiagRing = [];
       let dspDiagTimer = null;
@@ -1351,7 +1351,7 @@
         document.getElementById('reverbChar').value = normalizeReverbChar(state.reverbChar);
         document.getElementById('noiseType').value = state.noiseType || 'pink';
         document.getElementById('noiseFilterType').value = state.noiseFilterType || 'bandpass';
-        const pname = state.presetName || 'Kit_01_Chord_Dub';
+        const pname = state.presetName || 'FM_Dub_115';
         const pni = document.getElementById('presetNameInput');
         if (pni) pni.value = pname;
         const efn = document.getElementById('exportFileName');
@@ -1703,15 +1703,15 @@
             applyGroupedJson(parsed);
             state = applyKitKeep(deepClone(state), before);
           } else {
-            const nextState = Object.assign(deepClone(PRESETS.Kit_01_Chord_Dub), parsed);
-            if (!nextState.mixer) nextState.mixer = deepClone(PRESETS.Kit_01_Chord_Dub.mixer);
+            const nextState = Object.assign(deepClone(PRESETS.FM_Dub_115), parsed);
+            if (!nextState.mixer) nextState.mixer = deepClone(PRESETS.FM_Dub_115.mixer);
             nextState.mixer.perc = {
-              ...PRESETS.Kit_01_Chord_Dub.mixer.perc,
+              ...PRESETS.FM_Dub_115.mixer.perc,
               ...parsed.mixer?.perc
             };
             hatSendTracks.forEach(track => {
               nextState.mixer[track] = {
-                ...PRESETS.Kit_01_Chord_Dub.mixer[track],
+                ...PRESETS.FM_Dub_115.mixer[track],
                 ...parsed.mixer?.[track],
                 delaySend: parsed.mixer?.[track]?.delaySend ?? 0,
                 reverbSend: parsed.mixer?.[track]?.reverbSend ?? 0
