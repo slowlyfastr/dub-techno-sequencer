@@ -293,7 +293,7 @@
   "subSidechain": 0,
   "subFiltEnvAmt": 290,
   "kickEngine": "sub_boom",
-  "kickPitch": 45,
+  "kickPitch": 42,
   "kickDecay": 0.32,
   "kickDrive": 0,
   "snareEngine": "metal_hit",
@@ -397,7 +397,7 @@
   },
   "mixer": {
     "kick": {
-      "vol": 0.85,
+      "vol": 0.38,
       "mute": false,
       "solo": false,
       "delaySend": 0,
@@ -2714,14 +2714,14 @@
 		},
 		"mixer": {
 			"kick": {
-			"vol": 0.31,
+			"vol": 0.25,
 			"mute": false,
 			"solo": false,
 			"delaySend": 0,
 			"reverbSend": 0.04
 			},
 			"sub": {
-			"vol": 0.51,
+			"vol": 0.45,
 			"mute": false,
 			"solo": false,
 			"delaySend": 0,
@@ -3879,7 +3879,7 @@
       "reverbSend": 0.04
     },
     "sub": {
-      "vol": 0.58,
+      "vol": 0.27,
       "mute": false,
       "solo": false,
       "delaySend": 0,
@@ -5031,14 +5031,14 @@
   },
   "mixer": {
     "kick": {
-      "vol": 0.85,
+      "vol": 0.45,
       "mute": false,
       "solo": false,
       "delaySend": 0,
       "reverbSend": 0.04
     },
     "sub": {
-      "vol": 0.9,
+      "vol": 0.43,
       "mute": false,
       "solo": false,
       "delaySend": 0,
